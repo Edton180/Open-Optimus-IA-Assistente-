@@ -34,6 +34,13 @@ from optimus.tools.base import no_android
 URL_KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 ARQUIVOS_KOKORO = ("kokoro-v1.0.int8.onnx", "voices-v1.0.bin")
 URL_ELEVENLABS = "https://api.elevenlabs.io/v1/text-to-speech/"
+URL_ELEVENLABS_VOZES = "https://api.elevenlabs.io/v1/voices/"
+# Modelos da ElevenLabs, do preferido ao de reserva. A amostra de referência da
+# "Matheus" foi gerada no Eleven v4; se a conta não tiver o v4, cai para o multilíngue v2.
+MODELO_ELEVENLABS_EDTON = "eleven_v4"
+MODELO_ELEVENLABS_PADRAO = "eleven_multilingual_v2"
+# Ajustes salvos na própria voz (os mesmos do site da ElevenLabs), lidos uma vez por sessão.
+_AJUSTES_VOZ_CACHE: dict[str, dict] = {}
 # "Daniel": voz masculina madura e elegante da biblioteca padrão da ElevenLabs.
 VOZ_ELEVENLABS_PADRAO = "onwK4e9ZLuTAKqWW03F9"
 # "Matheus - Friendly and Energetic" (pt-BR) da biblioteca da ElevenLabs, cadastrada como Edton Braz.
@@ -260,6 +267,7 @@ class Falante:
 
         self.chave_elevenlabs = resolver(voz_cfg.get("elevenlabs_chave", "")) or ""
         self.voz_elevenlabs = voz_cfg.get("elevenlabs_voz", "") or VOZ_ELEVENLABS_PADRAO
+        self.modelo_elevenlabs = str(voz_cfg.get("elevenlabs_modelo", "") or "").strip()
         self.pedida = voz
         self.voz = escolher_voz(voz, online, self.chave_elevenlabs)
         self._perfil_edton = None
@@ -341,23 +349,60 @@ class Falante:
             return self.voz_elevenlabs
         return self.voz.base
 
+    def _ajustes_salvos(self, id_voz: str) -> dict:
+        """Ajustes padrão da voz na ElevenLabs (stability, similarity_boost, style...).
+        São eles que o site usa para gerar as amostras da biblioteca; usar os mesmos deixa a
+        fala igual à referência. Sem resposta, devolve {} e valem os ajustes locais."""
+        if id_voz in _AJUSTES_VOZ_CACHE:
+            return _AJUSTES_VOZ_CACHE[id_voz]
+        import httpx
+
+        ajustes: dict = {}
+        try:
+            resposta = httpx.get(URL_ELEVENLABS_VOZES + id_voz + "/settings",
+                                 headers={"xi-api-key": self.chave_elevenlabs}, timeout=15)
+            if resposta.status_code == 200:
+                dados = resposta.json() or {}
+                ajustes = {k: dados[k] for k in ("stability", "similarity_boost", "style",
+                                                 "use_speaker_boost", "speed")
+                           if isinstance(dados.get(k), (int, float, bool))}
+        except Exception:  # noqa: BLE001 - sem rede: usa os ajustes locais
+            ajustes = {}
+        _AJUSTES_VOZ_CACHE[id_voz] = ajustes
+        return ajustes
+
     def _elevenlabs_mp3(self, texto: str) -> bytes:
         import httpx
 
-        # Edton Braz: locução educativa moderna, clara e energética sem soar publicitária.
+        id_voz = self._id_elevenlabs()
         if self.voz.id == "edton-braz":
-            ajustes_voz = {"stability": 0.36, "similarity_boost": 0.82,
-                           "style": 0.68, "use_speaker_boost": True,
-                           "speed": max(0.9, min(1.2, self.velocidade * 1.08))}
+            # Fidelidade máxima à "Matheus" original: os ajustes da própria voz, semelhança
+            # alta e sem exagerar o estilo (estilo alto afasta a fala do timbre original).
+            ajustes_voz = {"stability": 0.5, "similarity_boost": 0.9, "style": 0.0,
+                           "use_speaker_boost": True}
+            ajustes_voz.update(self._ajustes_salvos(id_voz))
+            base = float(ajustes_voz.get("speed") or 1.0)
+            ajustes_voz["speed"] = max(0.7, min(1.2, base * self.velocidade))
+            modelos = [self.modelo_elevenlabs or MODELO_ELEVENLABS_EDTON, MODELO_ELEVENLABS_PADRAO]
         else:
             ajustes_voz = {"stability": 0.5, "similarity_boost": 0.8,
                            "speed": max(0.7, min(1.2, self.velocidade))}
-        resposta = httpx.post(
-            URL_ELEVENLABS + self._id_elevenlabs(), params={"output_format": "mp3_44100_128"},
-            headers={"xi-api-key": self.chave_elevenlabs, "Content-Type": "application/json"},
-            json={"text": texto, "model_id": "eleven_multilingual_v2",
-                  "voice_settings": ajustes_voz},
-            timeout=60)
+            modelos = [self.modelo_elevenlabs or MODELO_ELEVENLABS_PADRAO, MODELO_ELEVENLABS_PADRAO]
+        tentativas = []
+        for modelo in dict.fromkeys(modelos):
+            tentativas.append({"text": texto, "model_id": modelo, "voice_settings": ajustes_voz})
+            # Modelos novos podem recusar algum ajuste: tenta com os padrões da voz.
+            tentativas.append({"text": texto, "model_id": modelo})
+        resposta = None
+        for corpo in tentativas:
+            resposta = httpx.post(
+                URL_ELEVENLABS + id_voz, params={"output_format": "mp3_44100_128"},
+                headers={"xi-api-key": self.chave_elevenlabs, "Content-Type": "application/json"},
+                json=corpo, timeout=60)
+            # 400/404/422: modelo indisponível na conta ou ajuste recusado → próxima tentativa.
+            # Outros erros (chave, crédito, rede) vão para a voz de reserva.
+            if resposta.status_code not in (400, 404, 422):
+                break
         resposta.raise_for_status()
         return resposta.content
 
@@ -368,7 +413,8 @@ class Falante:
 
         async def gerar() -> bytes:
             edton = _normal(self.pedida) in ("edton", "edton braz", "edton-braz")
-            pitch = "+2Hz" if edton else "+0Hz"
+            # Mais claro e jovem, na direção da referência (tom médio ~235 Hz na amostra).
+            pitch = "+12Hz" if edton else "+0Hz"
             comunicador = edge_tts.Communicate(texto, self.voz.base, rate=taxa, pitch=pitch)
             pedacos = []
             async for parte in comunicador.stream():

@@ -4,6 +4,12 @@
 
 Correções do uso real (PC sem placa de vídeo, acesso pelo celular):
 
+- **Edton Braz igual à referência.** Com a chave da ElevenLabs, a voz agora usa o modelo Eleven v4
+  (o da amostra "Matheus") e os ajustes salvos na própria voz, com semelhança alta e sem estilo
+  exagerado. Antes usava o multilíngue v2 com estilo 0,68 e 8% mais rápida, o que afastava a fala
+  da referência. Se a conta não tiver o v4, cai para o multilíngue v2 sem perder a fala. Modelo
+  configurável em `voz.elevenlabs_modelo`. A reserva gratuita (Titan) ficou um pouco mais aguda.
+
 - **Modelo rápido só se estiver instalado.** Com pouca RAM o Optimus escolhia `qwen3.5:0.8b` mesmo
   sem ele no Ollama e dava erro. Agora usa o rápido configurado se existir, senão o menor modelo
   instalado, e por último o principal. Se o principal não estiver instalado, usa outro que esteja.
