@@ -5,17 +5,26 @@ from optimus.voice import tts
 
 def test_voz_cadastrada_e_achada_pelo_nome():
     voz = tts.buscar_voz("Edton Braz")
-    assert voz and voz.id == "edton-braz" and voz.base == tts.VOZ_EDTON_BRAZ
+    assert voz and voz.id == "edton-braz" and voz.offline and voz.motor == "kokoro"
+    assert voz.base == "pm_santa" and voz.tom == 3.0
     assert tts.buscar_voz("edton").id == "edton-braz"
 
 
-def test_sem_chave_cai_para_voz_brasileira():
-    voz = tts.escolher_voz("edton-braz", online=True, chave_elevenlabs="")
+def test_sem_chave_usa_a_voz_propria_offline(monkeypatch):
+    monkeypatch.setattr(tts, "kokoro_instalado", lambda: True)
+    voz = tts.escolher_voz("edton-braz", online=False, chave_elevenlabs="")
+    assert voz.id == "edton-braz" and voz.offline
+
+
+def test_sem_kokoro_cai_para_voz_masculina(monkeypatch):
+    monkeypatch.setattr(tts, "kokoro_instalado", lambda: False)
+    voz = tts.escolher_voz("edton-braz", online=False, chave_elevenlabs="")
     assert voz.id != "edton-braz" and voz.genero == "masculina"
 
 
 def test_com_chave_usa_o_id_da_voz_e_elite_usa_a_configurada():
-    cfg = Config({"voz": {"elevenlabs_chave": "x", "elevenlabs_voz": "OUTRA"}})
+    cfg = Config({"voz": {"elevenlabs_chave": "x", "elevenlabs_voz": "OUTRA",
+                          "edton_elevenlabs": True}})
     assert tts.Falante("edton-braz", config=cfg)._id_elevenlabs() == tts.VOZ_EDTON_BRAZ
     assert tts.Falante("elite", config=cfg)._id_elevenlabs() == "OUTRA"
 
@@ -70,7 +79,8 @@ def _falante_com_api(monkeypatch, respostas_post, ajustes=None, modelo=""):
     fila = list(respostas_post)
     monkeypatch.setattr(httpx, "post", lambda url, **kw: enviados.append((url, kw["json"]))
                         or fila.pop(0))
-    cfg = Config({"voz": {"elevenlabs_chave": "x", "elevenlabs_modelo": modelo}})
+    cfg = Config({"voz": {"elevenlabs_chave": "x", "elevenlabs_modelo": modelo,
+                          "edton_elevenlabs": True}})
     return tts.Falante("edton-braz", config=cfg), enviados
 
 

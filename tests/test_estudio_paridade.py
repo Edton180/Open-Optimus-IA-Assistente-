@@ -157,8 +157,8 @@ def test_perfil_edton_braz_tem_parametros_de_narracao_ptbr(monkeypatch, tmp_path
     perfil = vozes.obter("Edton Braz")
     assert perfil.id == "edton-braz"
     assert perfil.idioma == "pt-BR" and perfil.genero == "masculina"
-    assert perfil.base == "prime"
-    assert 1.0 < perfil.velocidade <= 1.15
+    assert perfil.base == "edton-braz"  # voz própria offline (tom e ritmo vêm dela)
+    assert perfil.velocidade == 1.0
     assert perfil.descricao and "micro-pausas" in perfil.descricao
 
     # Com pesos preparados, o perfil passa a usar o voice design do OmniVoice.

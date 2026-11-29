@@ -87,7 +87,7 @@ def baixar(config) -> dict:
     try:
         if git:
             try:
-                return git.atualizar()
+                return _dependencias_do_clone(git, git.atualizar(), config)
             except ErroGit as erro_git:
                 log.info("Atualização via Git falhou (%s); tentando modo GitHub.", erro_git)
         try:
@@ -101,6 +101,36 @@ def baixar(config) -> dict:
         return {"ok": False, "erro": str(erro)}
     except Exception as erro:  # noqa: BLE001
         return {"ok": False, "erro": f"Não consegui aplicar a atualização: {erro}"}
+
+
+def _dependencias_do_clone(git: Atualizador, resultado: dict, config) -> dict:
+    """No clone, o `git pull` troca o código mas não instala bibliotecas novas. Se o
+    pyproject.toml mudou, reinstala o pacote (modo editável) para puxar as dependências."""
+    anterior = resultado.get("commit_anterior") if resultado.get("mudou") else ""
+    if not anterior:
+        return resultado
+    try:
+        r = git._git("diff", "--name-only", anterior, "HEAD", "--", "pyproject.toml")
+        mudou = r.returncode == 0 and "pyproject.toml" in (r.stdout or "")
+    except Exception:  # noqa: BLE001
+        mudou = False
+    if not mudou:
+        return resultado
+    codigo, saida = _pip_editavel(str(pasta_programa(config)))
+    if codigo != 0:
+        return {**resultado, "aviso": "O código foi atualizado, mas não consegui instalar as "
+                                      "bibliotecas novas. Rode: pip install -e . na pasta do "
+                                      "Optimus. Detalhe: " + saida.strip()[-400:]}
+    return {**resultado, "dependencias": True}
+
+
+def _pip_editavel_padrao(pasta: str) -> tuple[int, str]:
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+                        "-e", pasta], capture_output=True, text=True, timeout=1200, check=False)
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+_pip_editavel = _pip_editavel_padrao
 
 
 def _por_release(decisao, config) -> dict:

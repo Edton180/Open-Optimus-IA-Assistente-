@@ -59,6 +59,7 @@ class Voz:
     efeito: str = ""  # "" | cyber | sussurro
     velocidade: float = 1.0
     reservas: tuple[str, ...] = field(default=())
+    tom: float = 0.0  # semitons (positivo = mais agudo), aplicado nas vozes offline
 
 
 VOZES: list[Voz] = [
@@ -75,11 +76,13 @@ VOZES: list[Voz] = [
     Voz("elite", "Elite", "masculina", "elevenlabs", False,
         "Ultrarrealista pela ElevenLabs (precisa de chave)", VOZ_ELEVENLABS_PADRAO,
         reservas=("prime", "titan", "sistema-masculina")),
-    Voz("edton-braz", "Edton Braz", "masculina", "elevenlabs", False,
-        "Narrador brasileiro jovem-adulto para vídeos educativos e tecnologia: claro, articulado, " \
-        "dinâmico e conversacional, com energia controlada e pausas naturais (ElevenLabs; " \
-        "sem chave usa a voz neural Titan ajustada)",
-        VOZ_EDTON_BRAZ, reservas=("titan", "prime", "sistema-masculina")),
+    # Voz própria do Optimus, offline e sem API: narrador brasileiro jovem, claro e animado.
+    # Estilo medido na referência (fala viva, ~7,5 sílabas/s, bastante variação de tom):
+    # base pm_santa (a mais expressiva) 3 semitons mais aguda, no mesmo ritmo.
+    Voz("edton-braz", "Edton Braz", "masculina", "kokoro", True,
+        "Própria do Optimus, offline: narrador brasileiro jovem, claro, animado e simpático, "
+        "para vídeos de tecnologia (opcional: ElevenLabs com voz.edton_elevenlabs)",
+        "pm_santa", tom=3.0, reservas=("titan", "prime", "sistema-masculina")),
     Voz("aurora", "Aurora", "feminina", "edge", False, "Feminina neural, online",
         "pt-BR-FranciscaNeural", reservas=("valkyrie", "sistema-feminina")),
     Voz("lyra", "Lyra", "feminina", "edge", False, "Feminina neural multilíngue, online",
@@ -254,6 +257,12 @@ def aplicar_efeito(amostras, taxa: int, efeito: str):
     return np.clip(y / pico * 0.9, -1, 1)
 
 
+# Opção da Edton Braz pela API da ElevenLabs (voz "Matheus"), só com voz.edton_elevenlabs.
+VOZ_EDTON_ELEVENLABS = Voz("edton-braz", "Edton Braz", "masculina", "elevenlabs", False,
+                           "Edton Braz pela ElevenLabs", VOZ_EDTON_BRAZ,
+                           reservas=("edton-braz", "sistema-masculina"))
+
+
 class Falante:
     """Gera e toca a fala. Pode ser interrompido com parar().
 
@@ -270,6 +279,10 @@ class Falante:
         self.modelo_elevenlabs = str(voz_cfg.get("elevenlabs_modelo", "") or "").strip()
         self.pedida = voz
         self.voz = escolher_voz(voz, online, self.chave_elevenlabs)
+        # A Edton Braz é própria do Optimus (offline). A ElevenLabs só entra se a pessoa pedir.
+        if (buscar_voz(voz) or self.voz).id == "edton-braz" and online and self.chave_elevenlabs \
+                and voz_cfg.get("edton_elevenlabs", False):
+            self.voz = VOZ_EDTON_ELEVENLABS
         self._perfil_edton = None
         # Quando o proprietário importar a própria amostra no Estúdio com o nome
         # "Edton Braz", o perfil pessoal substitui a voz pública de mesmo nome
@@ -338,9 +351,16 @@ class Falante:
 
             self._kokoro = Kokoro(str(pasta_vozes() / ARQUIVOS_KOKORO[0]),
                                   str(pasta_vozes() / ARQUIVOS_KOKORO[1]))
+        # Tom sem mudar a duração: gera mais devagar e acelera a reprodução pelo mesmo fator.
+        fator = 2 ** (self.voz.tom / 12) if self.voz.tom else 1.0
         amostras, taxa = self._kokoro.create(texto, voice=self.voz.base,
-                                             speed=self.velocidade * self.voz.velocidade,
+                                             speed=self.velocidade * self.voz.velocidade / fator,
                                              lang="pt-br")
+        if fator != 1.0 and len(amostras) > 1:
+            import numpy as np
+
+            amostras = np.interp(np.arange(0, len(amostras) - 1, fator),
+                                 np.arange(len(amostras)), amostras).astype("float32")
         return _wav_bytes(amostras, taxa)
 
     def _id_elevenlabs(self) -> str:

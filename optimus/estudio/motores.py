@@ -284,6 +284,17 @@ def _chave_elevenlabs(config) -> str:
         return ""
 
 
+def _edton_elevenlabs_ligada(config) -> bool:
+    try:
+        if config is None:
+            from optimus.config import carregar
+
+            config = carregar()
+        return bool(config.get("voz", "edton_elevenlabs", False))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _edton_pela_elevenlabs(perfil: Perfil, config):
     """A voz pronta "Edton Braz" é a "Matheus" da biblioteca da ElevenLabs. Com a chave da
     ElevenLabs configurada, o Estúdio usa essa voz original pela API (idêntica, em qualquer
@@ -292,6 +303,8 @@ def _edton_pela_elevenlabs(perfil: Perfil, config):
     from dataclasses import replace
 
     if perfil.id != "edton-braz" or perfil.tipo != "pronta" or not _chave_elevenlabs(config):
+        return None
+    if not _edton_elevenlabs_ligada(config):
         return None
     return replace(perfil, motor="elevenlabs", base="edton-braz", velocidade=1.0, tom=0.0,
                    efeito="")

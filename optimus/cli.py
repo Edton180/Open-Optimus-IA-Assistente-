@@ -317,6 +317,49 @@ def cmd_vozes(args) -> int:
     return 0
 
 
+def cmd_voz_diagnostico(args) -> int:
+    """Microfones, alto-falante e motores de voz: o que está pronto e como resolver o resto."""
+    from optimus.voice import tts
+
+    ok, aviso = _c("✓", "92"), _c("!", "93")
+    config = cfg.carregar()
+    print("Microfones:")
+    try:
+        import sounddevice
+
+        escolhido = str(config.get("escuta", "microfone", "") or "")
+        entradas = [(i, d) for i, d in enumerate(sounddevice.query_devices())
+                    if d.get("max_input_channels", 0) > 0]
+        for indice, disp in entradas:
+            marca = "→" if escolhido and escolhido in (str(indice), disp["name"]) else " "
+            print(f"  {marca} [{indice}] {disp['name']}")
+        if not entradas:
+            print(f"  {aviso} nenhum microfone encontrado")
+        print("  Para escolher: optimus config escuta.microfone NÚMERO_OU_NOME")
+    except Exception as erro:  # noqa: BLE001 - sem PortAudio/sounddevice
+        print(f"  {aviso} não consegui listar ({erro}). Instale: pip install sounddevice")
+    for nome, pronto, dica in (
+            ("Reconhecimento offline (faster-whisper)", _modulo_ok("faster_whisper"),
+             "pip install faster-whisper"),
+            ("Reprodução de áudio (miniaudio)", _modulo_ok("miniaudio"), "pip install miniaudio"),
+            ("Vozes offline Kokoro", tts.kokoro_instalado(), "optimus vozes --baixar"),
+            ("Vozes online Edge", tts.edge_instalado(), "pip install edge-tts"),
+            ("Voz do sistema (pyttsx3)", _modulo_ok("pyttsx3"), "pip install pyttsx3")):
+        print(f"{ok if pronto else aviso} {nome}{'' if pronto else ': ' + dica}")
+    chave = config.get("voz", "elevenlabs_chave", "")
+    atual = tts.escolher_voz(config.get("voz", "voz"), chave_elevenlabs=chave)
+    print(f"Voz em uso: {atual.nome} ({atual.motor})")
+    return 0
+
+
+def _modulo_ok(nome: str) -> bool:
+    try:
+        __import__(nome)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def cmd_doutor(args) -> int:
     from optimus import hardware
     from optimus.engine import criar_motor
@@ -552,6 +595,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--testar", action="store_true", help="fala uma frase de teste")
     p.set_defaults(func=cmd_vozes)
     sub.add_parser("doutor", help="diagnóstico").set_defaults(func=cmd_doutor)
+    sub.add_parser("voz-diagnostico", help="microfones e motores de voz").set_defaults(
+        func=cmd_voz_diagnostico)
     p = sub.add_parser("config", help="ver ou alterar configurações")
     p.add_argument("chave", nargs="?")
     p.add_argument("valor", nargs="?")

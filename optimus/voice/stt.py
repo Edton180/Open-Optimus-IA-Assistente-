@@ -75,6 +75,19 @@ def ouvir_android() -> str:
     return resultado.stdout.strip()
 
 
+def microfone_configurado():
+    """O microfone escolhido em escuta.microfone (número ou nome), ou None = o padrão."""
+    try:
+        from optimus.config import carregar
+
+        valor = str(carregar().get("escuta", "microfone", "") or "").strip()
+    except Exception:  # noqa: BLE001 - config ilegível: usa o padrão do sistema
+        return None
+    if not valor:
+        return None
+    return int(valor) if valor.isdigit() else valor
+
+
 def gravar_ate_silencio(limiar: float = 0.012, silencio_segundos: float = 1.1,
                         espera_inicial: float = 8.0, maximo: float = 30.0):
     """Grava do microfone até a pessoa parar de falar. Devolve numpy float32 ou None."""
@@ -84,7 +97,8 @@ def gravar_ate_silencio(limiar: float = 0.012, silencio_segundos: float = 1.1,
     bloco = 1024
     por_segundo = TAXA / bloco
     quadros, silencio, falou = [], 0, False
-    with sd.InputStream(samplerate=TAXA, channels=1, dtype="float32", blocksize=bloco) as fluxo:
+    with sd.InputStream(samplerate=TAXA, channels=1, dtype="float32", blocksize=bloco,
+                        device=microfone_configurado()) as fluxo:
         for indice in range(int(maximo * por_segundo)):
             dados, _ = fluxo.read(bloco)
             volume = float(np.sqrt(np.mean(dados ** 2)))

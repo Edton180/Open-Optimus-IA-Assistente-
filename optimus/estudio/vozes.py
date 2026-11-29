@@ -94,8 +94,7 @@ def _prontas() -> list[Perfil]:
                        "dicção nítida e coloquial, timbre médio/médio-agudo claro, projeção "
                        "próxima e seca, ritmo ágil sem atropelar, micro-pausas estratégicas, "
                        "perguntas curiosas, ênfase controlada em números e contrastes, "
-                       "fechamentos firmes e amigáveis. Com a chave da ElevenLabs em "
-                       "Configurações, usa a voz original (Matheus) pela API.")
+                       "fechamentos firmes e amigáveis. Voz própria do Optimus, offline.")
     instrucao_edton = omnivoice.instrucao(
         "narrador masculino jovem brasileiro, voz clara e brilhante, timbre médio-agudo, "
         "estilo educativo de ciência e tecnologia, conversacional e confiante, ritmo ágil, "
@@ -103,8 +102,8 @@ def _prontas() -> list[Perfil]:
     ) if motor_edton == "omnivoice" else ""
     saida.append(Perfil(
         "edton-braz", "Edton Braz", "pronta", motor_edton,
-        "" if motor_edton == "omnivoice" else "prime", "masculina", "pt-BR",
-        velocidade=1.08, tom=0.5, expressividade=0.75,
+        "" if motor_edton == "omnivoice" else "edton-braz", "masculina", "pt-BR",
+        velocidade=1.0, tom=0.0, expressividade=0.75,
         descricao=descricao_edton, instrucao=instrucao_edton))
     # Voz original do Optimus: um mordomo calmo e formal (não imita nenhuma voz existente).
     saida.append(Perfil("mordomo", "Mordomo", "pronta", "padrao", "nexus", "masculina",

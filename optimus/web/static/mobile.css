@@ -15,6 +15,8 @@
   .linha > label { min-width: 0 !important; width: 100%; }
   .linha > .botao { white-space: normal; min-height: 42px; }
   .botao { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+  /* Topo no celular: "Ao vivo" e "Gestos" numa linha só, sem quebrar a palavra. */
+  #botao-ao-vivo, #botao-gestos { white-space: nowrap; overflow-wrap: normal; padding: 6px 8px; }
   .campo, input, select, textarea { min-width: 0; max-width: 100%; }
   .selo { white-space: normal; overflow-wrap: anywhere; }
   .lista li { min-width: 0; flex-wrap: wrap; }

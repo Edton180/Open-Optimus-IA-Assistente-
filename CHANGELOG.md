@@ -4,6 +4,19 @@
 
 Correções do uso real (PC sem placa de vídeo, acesso pelo celular):
 
+- **Edton Braz é própria do Optimus e roda offline.** Sem API e sem chave: Kokoro `pm_santa`
+  3 semitons mais aguda (narrador jovem, claro e animado). A ElevenLabs virou opcional
+  (`voz.edton_elevenlabs`).
+- **Atualização pelo painel instala bibliotecas novas no clone do Git.** Antes o `git pull` trocava
+  o código e, se o `pyproject.toml` pedisse uma biblioteca nova, o Optimus quebrava ao reiniciar.
+- **`optimus voz-diagnostico` existe de verdade** (era citado e não existia): lista microfones e
+  motores de voz. A escolha `escuta.microfone` agora vale na gravação (antes era ignorada).
+- **Aparelhos na rede** funcionam no Linux sem `arp`/`ip` (lê `/proc/net/arp`).
+- **Modo demonstração:** não avisa mais "modelo não instalado", mostra o motor "demo" no painel,
+  responde "Como está o meu PC?" e "O que tem nos meus Downloads?" com os dados de verdade.
+- **Prints novos** de todas as telas (incluindo Estúdio, PDF, Biblioteca, ZIM, Módulos e
+  Laboratório) e topo do celular sem quebrar "Ao vivo"/"Gestos".
+
 - **Edton Braz igual à referência.** Com a chave da ElevenLabs, a voz agora usa o modelo Eleven v4
   (o da amostra "Matheus") e os ajustes salvos na própria voz, com semelhança alta e sem estilo
   exagerado. Antes usava o multilíngue v2 com estilo 0,68 e 8% mais rápida, o que afastava a fala

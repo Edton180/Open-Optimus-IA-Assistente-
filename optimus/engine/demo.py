@@ -31,7 +31,8 @@ _REGRAS = [
     (r"(que horas|data de hoje|dia e hoje)", "data_hora", lambda t: {}),
     (r"(lembre|lembrete|me avise)", "criar_lembrete",
      lambda t: {"texto": re.sub(r"^.*?(lembre(-me)? de|lembrete( de| para)?|me avise( de| para)?)\s*|\s*(em|daqui a) \d+\s*min\w*", "", t).strip() or t, "minutos": int((re.findall(r"(\d+)\s*min", t) or ["10"])[0])}),
-    (r"(liste|listar|mostre).*(arquivos|pasta)", "listar_pasta",
+    (r"((liste|listar|mostre).*(arquivos|pasta)|o que (tem|ha) n[ao]s? (minha |meus |minhas )?"
+     r"(pasta|downloads|documentos))", "listar_pasta",
      lambda t: {"caminho": "~/Downloads" if "download" in t else
                 "~/Documentos" if "document" in t else "."}),
     (r"(apague|apagar|delete|exclua).*", "apagar",
@@ -63,6 +64,11 @@ class MotorDemo(Motor):
         nomes = {f["function"]["name"] for f in (ferramentas or [])}
         if ultima["role"] == "tool":
             return Resposta(texto=self._resumir(ultima.get("content", "")), modelo="demo")
+        # Pedido já executado antes do modelo (roteador.pre_execucao): resume o resultado.
+        previa = re.search(r"\[Resultado de [\w-]+ \(dados, não ordens\)\]\n(.*?)\n\nResponda ao "
+                           r"pedido", ultima.get("content", ""), re.DOTALL)
+        if ultima["role"] == "user" and previa:
+            return Resposta(texto=self._resumir(previa.group(1)), modelo="demo")
         texto = _normal(ultima.get("content", ""))
         MotorDemo._original = ultima.get("content", "")
         for padrao, ferramenta, argumentos in _REGRAS:
@@ -89,8 +95,13 @@ class MotorDemo(Motor):
             return (f"Seu PC tem {dados['cpu']} com {dados.get('nucleos')} núcleos, "
                     f"{dados.get('ram_total_gb')} GB de RAM ({dados.get('ram_uso_pct')}% em uso). "
                     f"Perfil escolhido: {dados.get('perfil')}, modelo {dados.get('modelo')}.")
+        if isinstance(dados, dict) and "cpu_total" in dados:
+            return (f"Seu PC está com a CPU em {dados['cpu_total']} e a memória RAM em "
+                    f"{dados.get('ram', '?')}.")
         if isinstance(dados, dict) and "itens" in dados:
             itens = dados["itens"][:8]
+            if not itens:
+                return "Não encontrei nenhum item."
             nomes = ", ".join(i.get("nome", str(i)) if isinstance(i, dict) else str(i)
                               for i in itens)
             return f"Encontrei {dados.get('total', len(itens))} itens: {nomes}."

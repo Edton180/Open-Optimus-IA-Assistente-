@@ -103,6 +103,9 @@ PADRAO: dict[str, Any] = {
         # Modelo da ElevenLabs (vazio = eleven_v4 na Edton Braz e eleven_multilingual_v2 nas
         # outras; se a conta não tiver o modelo, o Optimus tenta o multilíngue v2 sozinho).
         "elevenlabs_modelo": "",
+        # A Edton Braz é própria do Optimus e roda offline. true = usar a voz "Matheus" da
+        # ElevenLabs no lugar dela (precisa de elevenlabs_chave).
+        "edton_elevenlabs": False,
         "velocidade": 1.0,
         "falar_respostas": True,
         # Modo "só executar": faz o que foi pedido e fica quieto (não fala as respostas).
@@ -151,7 +154,7 @@ PADRAO: dict[str, Any] = {
         "palmas": True,
         # Sensibilidade do microfone: 0.5 (pouca) a 2.0 (muita)
         "sensibilidade": 1.0,
-        # Dispositivo de entrada (vazio = o padrão do sistema; veja optimus voz-diagnostico)
+        # Microfone: número ou nome (vazio = o padrão do sistema; lista em optimus voz-diagnostico)
         "microfone": "",
         # Segundos de conversa sem repetir "Optimus"
         "janela_conversa": 25,
