@@ -100,6 +100,9 @@ PADRAO: dict[str, Any] = {
         # Voz Elite (ElevenLabs): chave da conta e id da voz (vazio = Daniel)
         "elevenlabs_chave": "",
         "elevenlabs_voz": "",
+        # Modelo da ElevenLabs (vazio = eleven_v4 na Edton Braz e eleven_multilingual_v2 nas
+        # outras; se a conta não tiver o modelo, o Optimus tenta o multilíngue v2 sozinho).
+        "elevenlabs_modelo": "",
         "velocidade": 1.0,
         "falar_respostas": True,
         # Modo "só executar": faz o que foi pedido e fica quieto (não fala as respostas).
