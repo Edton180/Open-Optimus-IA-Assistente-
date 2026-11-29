@@ -379,8 +379,20 @@ def rede_local(ctx):
         padrao = r"(\d+\.\d+\.\d+\.\d+)\s+([0-9a-f-]{17})"
         itens = [{"nome": ip, "mac": mac} for ip, mac in re.findall(padrao, saida.lower())]
         return {"total": len(itens), "itens": itens}
-    comando = ["ip", "neigh"] if shutil.which("ip") else ["arp", "-an"]
-    saida = subprocess.run(comando, capture_output=True, text=True, check=False).stdout
+    comando = ["ip", "neigh"] if shutil.which("ip") else ["arp", "-an"] if shutil.which("arp") \
+        else None
+    saida = ""
+    if comando:
+        saida = subprocess.run(comando, capture_output=True, text=True, check=False).stdout
+    else:
+        # Sem `ip` e sem `arp` (Linux mínimo, Termux): a tabela ARP também fica em /proc.
+        try:
+            linhas = Path("/proc/net/arp").read_text(encoding="utf-8").splitlines()[1:]
+            saida = "\n".join(f"{c[0]} lladdr {c[3]}" for c in (l.split() for l in linhas)
+                              if len(c) >= 4)
+        except OSError:
+            return {"erro": "Não achei os comandos 'ip' nem 'arp' para ver a rede. No Linux, "
+                            "instale o pacote iproute2 (ou net-tools)."}
     itens = vizinhos_da_rede(saida)
     return {"total": len(itens), "itens": itens}
 

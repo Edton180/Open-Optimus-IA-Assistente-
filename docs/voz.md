@@ -37,28 +37,22 @@ e **"confirmo"** nas críticas. Qualquer "não", "espera" ou "cancela" nega, mes
 | **Cyber** | masculina robótica | offline, com efeito de rádio | idem + numpy |
 | **Stealth** | feminina, baixa e abafada | offline, com efeito | idem + numpy |
 | **Elite** | masculina, cinematográfica | ElevenLabs (online) | chave da ElevenLabs em `voz.elevenlabs_chave` |
-| **Edton Braz** | masculina | brasileira, jovem, simpática e animada (ElevenLabs) | chave da ElevenLabs em `voz.elevenlabs_chave` |
+| **Edton Braz** | masculina, jovem e animada | própria do Optimus, offline (Kokoro) | arquivos de voz (o instalador baixa) |
 | Aurora, Lyra, Titan | fem., fem., masc. | neural, online (Edge) | internet |
 | Sistema (feminina/masculina) | ambos | voz do Windows (Maria, Daniel), espeak-ng no Linux, voz do Android | nada |
 
-A opção **Edton Braz** usa a voz “Matheus - Friendly and Energetic” da biblioteca da ElevenLabs
-(id `36rVQA1AOIPwpA3Hg1tC`). Com a chave da ElevenLabs em `voz.elevenlabs_chave`, o Optimus pede
-**essa mesma voz** à ElevenLabs, então o timbre é o da referência, não uma imitação:
+A **Edton Braz** é uma voz própria do Optimus e roda **offline, sem API e sem chave**. É um
+narrador brasileiro jovem, claro e animado, feito para vídeos de tecnologia: usa a voz Kokoro
+`pm_santa` (a mais expressiva) 3 semitons mais aguda, no mesmo ritmo. O estilo foi ajustado na
+direção de uma referência de narrador jovem e energético (fala viva, ~7,5 sílabas por segundo,
+bastante variação de tom), mas é outra pessoa: não é cópia nem imitação de uma voz existente.
 
-- usa o modelo **Eleven v4** (`eleven_v4`), o mesmo da amostra de referência; se a conta não tiver
-  acesso ao v4, tenta sozinho o `eleven_multilingual_v2`. Para fixar outro modelo:
-  `optimus config voz.elevenlabs_modelo eleven_v3`;
-- lê os ajustes salvos na própria voz (estabilidade, semelhança, estilo e velocidade), os mesmos
-  do site da ElevenLabs. Sem eles, usa semelhança alta (0,9) e estilo 0, que preservam o timbre.
+Para ter a **sua** voz de verdade como Edton Braz, importe no Estúdio uma amostra sua (com o seu
+consentimento) com o nome “Edton Braz”. Ela passa a valer em todo o Optimus, inclusive na conversa.
 
-O que ainda muda de uma geração para outra é o texto e a entonação de cada frase, como acontece no
-próprio site.
-
-**Sem chave** a Edton Braz usa uma voz de reserva gratuita (Titan pela internet, ou Prime offline),
-um pouco mais aguda e animada, mas **é outra voz**. A referência tem tom médio de ~235 Hz; as vozes
-gratuitas ficam perto de 115 a 140 Hz. Para uma voz própria sem a ElevenLabs, importe no Estúdio
-uma amostra da **sua** voz (com o seu consentimento) com o nome “Edton Braz”: ela passa a valer em
-todo o Optimus.
+Opcional: com a chave da ElevenLabs, `optimus config voz.edton_elevenlabs true` troca a Edton
+Braz pela voz “Matheus” da biblioteca da ElevenLabs (modelo Eleven v4, com queda para o
+`eleven_multilingual_v2`; outro modelo em `voz.elevenlabs_modelo`).
 
 Troque falando: *"Optimus, mude para a voz Edton Braz"* ou *"mude para a voz Matheus"*. Se a voz escolhida não estiver disponível, ele usa a reserva mais parecida e avisa.
 

@@ -1,12 +1,20 @@
 # Telas do sistema
 
-Capturas feitas no modo demonstração (`optimus --demo gui`), em um PC Linux com 4 núcleos e 16 GB de RAM,
+Capturas de 29/11/2026, feitas no modo demonstração (`optimus --demo gui`), em um PC Linux com 4 núcleos e 16 GB de RAM,
 sem placa de vídeo dedicada (perfil "médio"). As ferramentas executaram de verdade; as frases de resposta
 vêm de regras simples, sem modelo de IA.
 
 ## Início
 
 ![Início](imagens/telas/01-inicio.jpg)
+
+## Núcleo (HUD)
+
+![Núcleo](imagens/telas/00-nucleo-hud.jpg)
+
+Com uma ação esperando a sua decisão:
+
+![Confirmação no núcleo](imagens/telas/19-confirmacao-hud.jpg)
 
 ## Conversa usando ferramentas
 
@@ -32,9 +40,37 @@ Apagar, desligar, instalar e afins param e esperam a sua decisão.
 
 ![Memória](imagens/telas/07-memoria.jpg)
 
+## Biblioteca de documentos
+
+![Biblioteca](imagens/telas/21-biblioteca.jpg)
+
+## Estúdio de voz
+
+![Estúdio](imagens/telas/22-estudio.jpg)
+
+## Documentos e PDF
+
+![PDF](imagens/telas/23-pdf.jpg)
+
 ## Casa inteligente
 
 ![Casa](imagens/telas/08-casa.jpg)
+
+Câmeras com prévia periódica:
+
+![Câmeras](imagens/telas/20-cameras.jpg)
+
+## Central de módulos
+
+![Módulos](imagens/telas/24-modulos.jpg)
+
+## Laboratório de dados
+
+![Laboratório](imagens/telas/25-laboratorio.jpg)
+
+## Conhecimento offline (ZIM)
+
+![ZIM](imagens/telas/26-zim.jpg)
 
 ## Ações e segurança
 

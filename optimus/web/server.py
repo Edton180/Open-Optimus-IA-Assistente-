@@ -806,7 +806,8 @@ class Manipulador(BaseHTTPRequestHandler):
                 "hardware": optimus.hardware.para_dict(),
                 "perfil": optimus.perfil.para_dict(),
                 "resumo": resumo(optimus.hardware, optimus.perfil),
-                "motor": {"backend": optimus.config.get("motor", "backend"),
+                "motor": {"backend": ("demo" if getattr(optimus.motor, "nome", "") == "demo"
+                                      else optimus.config.get("motor", "backend")),
                           "disponivel": disponivel, "modelo": optimus.modelo_atual(),
                           "modelos": lista_modelos,
                           "destinos": estado.motor_destinos()},

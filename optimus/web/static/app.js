@@ -1359,6 +1359,7 @@ $("#baixar-atualizacao").addEventListener("click", async (ev) => {
     } else if (d.reiniciando) {
       ev.target.classList.add("oculto");
       estadoEl.textContent = "Atualização aplicada. Reiniciando o Optimus automaticamente…";
+      if (d.aviso) { estadoEl.textContent = "⚠️ " + d.aviso; await new Promise(r => setTimeout(r, 6000)); }
       await aguardarReinicioOptimus(estadoEl);
     } else {
       estadoEl.textContent = "✅ " + (d.mensagem || "Atualização aplicada.") +

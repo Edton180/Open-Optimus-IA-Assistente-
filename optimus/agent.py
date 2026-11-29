@@ -197,6 +197,8 @@ class Agente:
     def modelo_principal(self, avisar: bool = False) -> str:
         """O modelo configurado; se ele não estiver instalado, outro modelo instalado
         (o mais parecido no tamanho, sem passar do configurado) para não dar erro."""
+        if getattr(self.motor, "nome", "") == "demo":
+            return "demo"  # modo demonstração escolhido: não há modelo para trocar nem avisar
         nome = self.config.get("motor", "modelo") or (self.perfil.modelo if self.perfil else "")
         if self._instalado(nome):
             return nome

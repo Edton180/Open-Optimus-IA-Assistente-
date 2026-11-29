@@ -93,8 +93,10 @@ def _docker() -> dict:
             estado, detalhe = "disponivel", f"Daemon Docker respondendo · Engine {versao}"
         else:
             erro = (resultado.stderr or resultado.stdout or "").strip().splitlines()
-            detalhe_erro = erro[0][:240] if erro else "daemon não respondeu"
-            estado, detalhe = "instalado_parado", f"Docker CLI instalado, mas daemon indisponível: {detalhe_erro}"
+            detalhe_erro = erro[0][:80] if erro else "daemon não respondeu"
+            estado, detalhe = "instalado_parado", (
+                "Docker CLI instalado, mas daemon indisponível. Abra o Docker Desktop (Windows/Mac) "
+                f"ou rode: sudo systemctl start docker. Erro: {detalhe_erro}")
     except subprocess.TimeoutExpired:
         estado, detalhe = "instalado_parado", "Docker CLI instalado, mas o daemon excedeu o tempo de diagnóstico"
     except OSError as erro:

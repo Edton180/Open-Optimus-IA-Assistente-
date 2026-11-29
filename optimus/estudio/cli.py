@@ -34,7 +34,7 @@ def diagnostico() -> list[tuple[str, bool, str]]:
          comando_pip("sherpa-onnx<2")),
         ("Separar voz da música (Demucs)", _instalado("demucs"), comando_pip("demucs")),
         ("Audiolivro a partir de PDF (pypdf)", _instalado("pypdf"), comando_pip("pypdf")),
-        ("Vozes offline pt-BR (Kokoro)", tts.kokoro_instalado(), "optimus voz-diagnostico"),
+        ("Vozes offline pt-BR (Kokoro)", tts.kokoro_instalado(), "optimus vozes --baixar"),
         ("Vozes online em 18 idiomas (Edge)", tts.edge_instalado(), comando_pip("edge-tts")),
         ("Clonagem, criar voz e 600+ idiomas (OmniVoice)", _instalado("omnivoice"),
          comando_pip("omnivoice")),
