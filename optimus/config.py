@@ -146,6 +146,11 @@ PADRAO: dict[str, Any] = {
         "token_comando": "",
         # Chave do link da agenda (calendário do iPhone/Google). Criada sozinha; apague p/ trocar.
         "token_agenda": "",
+        # Certificado do endereço https (microfone no celular): renova sozinho antes de vencer
+        # e quando o IP do PC muda, sem precisar reiniciar o Optimus.
+        "certificado_auto": True,
+        "certificado_renovar_dias": 30,  # renova quando faltar isso (ou menos) para vencer
+        "certificado_verificar_horas": 12,  # de quanto em quanto tempo confere
     },
     "escuta": {
         # Escuta contínua do serviço (optimus servico): microfone sempre ligado esperando a

@@ -7,6 +7,11 @@ Correções do uso real (PC sem placa de vídeo, acesso pelo celular):
 - **Edton Braz é própria do Optimus e roda offline.** Sem API e sem chave: Kokoro `pm_santa`
   3 semitons mais aguda (narrador jovem, claro e animado). A ElevenLabs virou opcional
   (`voz.edton_elevenlabs`).
+- **Certificado do https se renova sozinho.** O endereço seguro do celular (microfone e câmera)
+  confere o certificado a cada 12 horas e o refaz quando falta 30 dias para vencer, quando venceu
+  ou quando o IP do PC mudou, sem reiniciar o Optimus. O painel mostra até quando ele vale e tem
+  o botão "Renovar agora". Configurável em `web.certificado_auto`, `web.certificado_renovar_dias`
+  e `web.certificado_verificar_horas`.
 - **Atualização pelo painel instala bibliotecas novas no clone do Git.** Antes o `git pull` trocava
   o código e, se o `pyproject.toml` pedisse uma biblioteca nova, o Optimus quebrava ao reiniciar.
 - **`optimus voz-diagnostico` existe de verdade** (era citado e não existia): lista microfones e

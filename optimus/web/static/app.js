@@ -1392,11 +1392,25 @@ function desenharCelular(d) {
   if (d.ligado) {
     if (d.url_seguro) partes.push(`✅ Acesso pelo celular ligado. No celular (mesma rede Wi-Fi), leia o QR code ou abra <code>${esc(d.url_seguro)}</code> e entre com a senha. Esse endereço seguro (https) libera o microfone e a câmera. Na primeira vez o navegador avisa sobre o certificado deste PC: toque em “Avançado” e “Continuar”. Sem microfone, também funciona <code>${esc(d.url)}</code>. Para usar de fora de casa (4G/5G ou outro Wi-Fi), ative o Cloudflare Tunnel na seção Acesso externo abaixo.`);
     else partes.push(`✅ Acesso pelo celular ligado. No celular (mesma rede Wi-Fi), leia o QR code ou abra <code>${esc(d.url)}</code> e entre com a senha. O microfone do celular só abre em https: instale <code>pip install cryptography</code> e religue o acesso para ganhar o endereço seguro. Para usar de fora de casa (4G/5G ou outro Wi-Fi), ative o Cloudflare Tunnel na seção Acesso externo abaixo.`);
+    const cert = d.certificado || {};
+    if (d.url_seguro && cert.existe) {
+      const data = (iso) => { try { return new Date(iso).toLocaleDateString("pt-BR"); } catch (e) { return iso; } };
+      partes.push(`🔒 Certificado do https vale até ${esc(data(cert.vence))} e se renova sozinho perto de vencer (ou se o IP do PC mudar), sem reiniciar. Depois de uma renovação o celular mostra o aviso do certificado mais uma vez. <button class="botao" id="renovar-certificado" type="button">Renovar agora</button>`);
+    }
     partes.push("Se o celular não abrir, libere o Optimus (Python) no firewall do computador para redes privadas.");
     if (!d.qr) partes.push("Para ver o QR code, instale: <code>pip install segno</code>");
   }
   partes.push(`Agenda: <code>${esc(d.agenda)}</code>`);
   estadoEl.innerHTML = partes.join("<br>");
+  const renovar = $("#renovar-certificado");
+  if (renovar) renovar.addEventListener("click", async () => {
+    renovar.disabled = true; renovar.textContent = "Renovando…";
+    try {
+      const r = await api("/api/certificado", { method: "POST" });
+      if (r.erro) { renovar.textContent = "⚠️ " + r.erro; return; }
+      desenharCelular(await api("/api/celular"));
+    } catch (e) { renovar.textContent = "⚠️ " + e.message; }
+  });
   $("#trocar-agenda").classList.remove("oculto");
   $("#desligar-celular").classList.toggle("oculto", !d.ligado);
   $("#ligar-celular").textContent = d.ligado ? "🔑 Trocar senha do celular" : "📶 Ligar acesso pelo celular";
