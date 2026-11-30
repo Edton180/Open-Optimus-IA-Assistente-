@@ -12,6 +12,7 @@ import logging
 import mimetypes
 import queue
 import re
+import ssl
 import subprocess
 import sys
 import threading
@@ -1252,13 +1253,28 @@ class Manipulador(BaseHTTPRequestHandler):
             ligado = rede or _servidor_celular is not None
             seguro = endereco_seguro() if ligado else ""
             agenda = f"{url}/api/agenda.ics?chave={celular.token_agenda(config)}"
+            from optimus.web import certificado
+
             return self._json({
                 "url": url, "rede": ligado, "ligado": ligado, "url_seguro": seguro,
+                "certificado": (certificado.situacao(_dias_renovar(config)) if seguro
+                                else {"existe": False}),
                 "tem_senha": bool(config.get("web", "senha", "")),
                 "qr": celular.qr_svg(seguro or url) if ligado else "",
                 "agenda": agenda, "agenda_qr": celular.qr_svg(agenda) if ligado else "",
                 "dica": "" if ligado else "O acesso pelo celular está desligado. Crie uma senha "
                                           "e clique em \"Ligar acesso pelo celular\"."})
+        if recurso == "certificado":
+            # Certificado do endereço https do celular: ver quando vence e renovar agora.
+            from optimus.web import certificado
+
+            config = optimus.config
+            if metodo == "POST":
+                return self._json(renovar_certificado(config, forcar=True))
+            return self._json({**certificado.situacao(_dias_renovar(config)),
+                               "automatico": config.get("web", "certificado_auto", True)
+                               is not False,
+                               "renovar_dias": _dias_renovar(config)})
         if recurso == "atualizacao":
             # Git (clone) ou pacote do GitHub (instalação sem Git).
             from optimus import autoatualizar
@@ -1481,11 +1497,76 @@ class ServidorHttps(ThreadingHTTPServer):
         return self.contexto.wrap_socket(sock, server_side=True,
                                          do_handshake_on_connect=False), endereco
 
+    def trocar_contexto(self, contexto) -> None:
+        """Certificado renovado: quem conectar daqui em diante já recebe o novo."""
+        self.contexto = contexto
+
     def handle_error(self, request, client_address):  # certificado recusado etc.: sem susto
         log.debug("Pedido https de %s falhou", client_address, exc_info=True)
 
 
 _servidor_https: ThreadingHTTPServer | None = None
+_parar_vigia_certificado = threading.Event()
+
+
+def _dias_renovar(config) -> int:
+    try:
+        return max(0, int(config.get("web", "certificado_renovar_dias", 30)))
+    except (TypeError, ValueError):
+        return 30
+
+
+def renovar_certificado(config, forcar: bool = False) -> dict:
+    """Confere o certificado do https e renova se precisar (ou se `forcar`), sem reiniciar.
+
+    Responde {"renovado": bool, "motivo": str, "certificado": situacao}."""
+    from optimus.web import celular, certificado
+
+    dias = _dias_renovar(config)
+    ips = [celular.ip_local()]
+    motivo = "pedido" if forcar else certificado.motivo_renovar(ips, dias_antes=dias)
+    renovado = False
+    erro = ""
+    if motivo:
+        arquivo = certificado.arquivos()[0]
+        antes = arquivo.read_bytes() if arquivo.exists() else b""
+        try:
+            ctx = certificado.contexto(ips, forcar=forcar, dias_antes=dias)
+        except (OSError, ValueError, ssl.SSLError) as falha:
+            ctx, erro = None, str(falha)
+        if ctx is None:
+            erro = erro or "Não consegui criar o certificado (falta cryptography ou openssl)."
+        else:
+            servidor = _servidor_https
+            if isinstance(servidor, ServidorHttps):
+                servidor.trocar_contexto(ctx)
+            renovado = arquivo.exists() and arquivo.read_bytes() != antes
+            if not renovado:
+                erro = "Não consegui renovar o certificado; o atual continua valendo."
+    resposta = {"renovado": renovado, "motivo": motivo,
+                "certificado": certificado.situacao(dias)}
+    if erro:
+        resposta["erro"] = erro
+    return resposta
+
+
+def _vigiar_certificado(config, parar: threading.Event) -> None:
+    """Fica conferindo o certificado enquanto o https estiver aberto."""
+    while True:
+        try:
+            horas = float(config.get("web", "certificado_verificar_horas", 12) or 12)
+        except (TypeError, ValueError):
+            horas = 12.0
+        if parar.wait(max(60.0, horas * 3600)):
+            return
+        if config.get("web", "certificado_auto", True) is False:
+            continue
+        try:
+            resultado = renovar_certificado(config)
+            if resultado.get("erro"):
+                log.warning("Renovação do certificado falhou: %s", resultado["erro"])
+        except Exception:  # noqa: BLE001 - a vigia nunca derruba o servidor
+            log.exception("Erro ao conferir o certificado do https")
 
 
 def porta_https(config, porta_http: int) -> int:
@@ -1494,7 +1575,7 @@ def porta_https(config, porta_http: int) -> int:
 
 def ligar_https(config, manipulador, porta: int) -> ThreadingHTTPServer | None:
     """Abre a porta https (para o microfone funcionar no celular). None se não der."""
-    global _servidor_https
+    global _servidor_https, _parar_vigia_certificado
     if config.get("web", "https", True) is False:
         return None
     if _servidor_https is not None:
@@ -1502,7 +1583,7 @@ def ligar_https(config, manipulador, porta: int) -> ThreadingHTTPServer | None:
     from optimus.web import celular, certificado
 
     try:
-        ctx = certificado.contexto([celular.ip_local()])
+        ctx = certificado.contexto([celular.ip_local()], dias_antes=_dias_renovar(config))
         if ctx is None:
             log.info("Sem https: instale o extra [celular] (cryptography) ou o openssl.")
             return None
@@ -1513,11 +1594,15 @@ def ligar_https(config, manipulador, porta: int) -> ThreadingHTTPServer | None:
     servidor.daemon_threads = True
     threading.Thread(target=servidor.serve_forever, daemon=True, name="optimus-https").start()
     _servidor_https = servidor
+    _parar_vigia_certificado = threading.Event()
+    threading.Thread(target=_vigiar_certificado, args=(config, _parar_vigia_certificado),
+                     daemon=True, name="optimus-certificado").start()
     return servidor
 
 
 def desligar_https() -> None:
     global _servidor_https
+    _parar_vigia_certificado.set()
     if _servidor_https is not None:
         _servidor_https.shutdown()
         _servidor_https.server_close()
