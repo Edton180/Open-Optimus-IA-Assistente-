@@ -55,6 +55,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ilha = $("#ilha");
+let falouAntes = false;
 const avatar = OptimusAvatar.criar($("#avatar"), {});
 let aberta = false, painel = null, fixa = false, vistos = new Set();
 
@@ -83,6 +84,7 @@ async function atualizar() {
     painel = await r.json();
   } catch { $("#status").textContent = "Optimus desligado"; avatar.expressao("dormindo"); return; }
   avatar.configurar(painel.aparencia);
+  if (painel.falando !== falouAntes) { falouAntes = !!painel.falando; avatar.falar(falouAntes); }
   $("#ponto").classList.toggle("vivo", !!painel.ocupado);
   if (painel.ocupado && avatar.atual !== "falando") avatar.expressao("pensando");
   const partes = [];

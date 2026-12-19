@@ -45,6 +45,22 @@ Funções de assistente de produtividade (ideias inspiradas no Kobi, código pr�
 - **Volume por programa:** "abaixa o Spotify para 30" (Linux com pactl, Windows com pycaw).
 - **Atalhos de voz:** frase ligada a teclas em `[[atalhos_voz]]` ("modo reunião" → ctrl+alt+m).
 - **Gravar a tela:** iniciar e parar; o vídeo vai para Vídeos/Optimus (ffmpeg).
+- **Personagem novo, de corpo inteiro:** desenho mais caprichado (degradês, sombras, bigodes,
+  sobrancelhas, piscadas) e boca que acompanha a voz de verdade enquanto ele fala, na tela,
+  na ilha do topo e no modo imersivo.
+- **Guarda-roupa** (menu 👕): 15 roupas, 16 chapéus, óculos, cachecol, gravata e medalha,
+  16 visuais prontos e um visual para cada persona. "Testar fala" mostra ele falando vestido.
+- **Mapa da memória:** os fatos que ele sabe de você ligados por assunto, com as fontes que
+  estudou, num desenho que dá para arrastar (`/api/memoria/mapa`).
+- **Otimização profunda do Windows:** `pc_otimizar_profundo` cria um ponto de restauração
+  antes (se não conseguir, não muda nada), guarda os valores antigos e muda plano de energia,
+  efeitos visuais, apps em segundo plano, dicas, gravação de jogos e DNS rápido.
+  `pc_otimizacao_desfazer` volta tudo.
+- **Notificações de outros apps** (Configurações > Geral): WhatsApp, Telegram e outros
+  aparecem no cartão Hoje e o Optimus lê quando você pede ("quem me mandou mensagem?").
+  Linux pelo D-Bus; Windows pela central de notificações (precisa de `winrt`).
+- **Instaladores:** `.deb` e AppImage (Linux), Inno Setup (Windows) e `.pkg` (macOS) em
+  `packaging/`, gerados pelo workflow `instaladores` ao criar uma tag `v*`.
 
 Varredura de 19/12/2026, modelos novos e funções trazidas do Open Ultron:
 

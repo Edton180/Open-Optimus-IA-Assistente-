@@ -27,10 +27,19 @@ os widgets.
 
 ## O personagem
 
-Desenho próprio do Optimus: 13 expressões que seguem o que ele está fazendo, 12 acessórios,
-cor do pelo e estilo dos olhos (Configurações > Geral).
+Desenho próprio do Optimus: 13 expressões que seguem o que ele está fazendo e a boca que
+acompanha a voz enquanto ele fala, com qualquer roupa.
 
 ![Personagem](imagens/telas/29-personagem.jpg)
+
+## Guarda-roupa
+
+Menu **👕 Guarda-roupa**: 16 visuais prontos (casual, executivo, gamer, chef, astronauta, mago,
+praia, inverno, festa, torcedor, cientista, dorminhoco, cowboy, realeza, artista) ou peça por
+peça (15 roupas, 16 chapéus, óculos, cachecol, gravata, cor do pelo e olhos). Cada persona pode
+ter o seu visual. **🔊 Testar fala** mostra ele falando com a roupa escolhida.
+
+![Guarda-roupa](imagens/telas/30-guarda-roupa.jpg)
 
 ## Núcleo (HUD)
 
@@ -63,6 +72,11 @@ Apagar, desligar, instalar e afins param e esperam a sua decisão.
 ## Memória, lembretes e base de conhecimento
 
 ![Memória](imagens/telas/07-memoria.jpg)
+
+**Mapa da memória:** o que ele sabe de você, ligado por assunto, com o que ele estudou em verde.
+Dá para arrastar os pontos.
+
+![Mapa da memória](imagens/telas/31-mapa-memoria.jpg)
 
 ## Biblioteca de documentos
 

@@ -157,6 +157,7 @@ function definirEstado(tipo, texto) {
   $("#orbe").className = "orbe " + tipo;
   $("#estado-texto").textContent = texto;
   Hud.estado(tipo);
+  if (window.OptimusEstado) window.OptimusEstado(tipo);
 }
 
 // ---------- Navegação ----------
@@ -175,7 +176,7 @@ function irPara(tela) {
   $$(".tela").forEach((t) => t.classList.toggle("ativa", t.id === "tela-" + tela));
   document.body.classList.toggle("fora-do-chat", tela !== "chat");
   app.classList.remove("lateral-aberta");
-  const carregar = { zim: carregarZim, personas: carregarPersonas, prompts: carregarPrompts, memoria: carregarMemoria, biblioteca: carregarBiblioteca, acoes: carregarAcoes, config: carregarConfig, casa: carregarCasa, estudio: () => window.carregarEstudio && window.carregarEstudio(), pdf: carregarPDF, modulos: carregarModulos, laboratorio: () => {} }[tela];
+  const carregar = { zim: carregarZim, personas: carregarPersonas, prompts: carregarPrompts, memoria: carregarMemoria, biblioteca: carregarBiblioteca, acoes: carregarAcoes, config: carregarConfig, casa: carregarCasa, estudio: () => window.carregarEstudio && window.carregarEstudio(), pdf: carregarPDF, modulos: carregarModulos, guardaroupa: () => window.carregarGuardaRoupa && window.carregarGuardaRoupa(), laboratorio: () => {} }[tela];
   if (carregar) carregar();
 }
 
@@ -1098,7 +1099,7 @@ const PARE = /^(pare|para|parar|chega|silêncio|silencio|cala a boca|já chega|s
 function abrirJanela() { aoVivo.janelaAte = Date.now() + 25000; }
 function avisoVoz(texto, html) { if (html) $("#rodape-voz").innerHTML = texto; else $("#rodape-voz").textContent = texto; }
 
-Voz.ev.onNivel = (tipo, n) => Hud.nivel(n);
+Voz.ev.onNivel = (tipo, n) => { Hud.nivel(n); if (tipo === "fala" && window.OptimusFalaNivel) window.OptimusFalaNivel(n); };
 Voz.ev.onEstado = (s) => { if (s === "falando") definirEstado("falando", "Falando…"); };
 Voz.ev.onFimFala = () => { if (!estado.ocupado) definirEstado("pronto", "Pronto"); if (aoVivo.ligado) abrirJanela(); };
 Voz.ev.onErro = (m) => { avisoVoz("⚠️ " + m); };
@@ -1238,7 +1239,52 @@ async function carregarMemoria() {
   const [f, l, c] = await Promise.all([api("/api/memoria"), api("/api/lembretes"), api("/api/conhecimento")]);
   $("#lista-fatos").innerHTML = f.fatos.map((x) => `<li><span>${esc(x.texto)}</span><button class="icone" data-fato="${x.id}">🗑️</button></li>`).join("") || '<li class="sutil">Nada guardado ainda. Diga "lembre que…".</li>';
   $("#lista-lembretes").innerHTML = l.lembretes.map((x) => `<li><span>${esc(x.texto)}<br><small class="sutil">${quando(x.quando)}${x.repetir_minutos ? " · repete a cada " + x.repetir_minutos + " min" : ""}</small></span><button class="icone" data-lembrete="${x.id}">🗑️</button></li>`).join("") || '<li class="sutil">Nenhum lembrete pendente.</li>';
+  desenharMapaMemoria().catch(() => {});
   $("#lista-conhecimento").innerHTML = c.fontes.map((x) => `<li><span>📖 ${esc(x.titulo)}<br><small class="sutil">${esc(x.fonte)} · ${x.trechos} trechos</small></span><button class="icone" data-fonte="${esc(x.fonte)}">🗑️</button></li>`).join("") || '<li class="sutil">Nada estudado ainda.</li>';
+}
+// Mapa da memória: layout de forças simples (sem biblioteca), arrastável.
+async function desenharMapaMemoria() {
+  const d = await api("/api/memoria/mapa");
+  const svg = $("#mapa-memoria"), W = svg.clientWidth || 800, H = 380;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (d.nos.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".6">Guarde alguns fatos para ver o mapa.</text>`; return; }
+  const nos = d.nos.map((n, i) => ({ ...n, x: W / 2 + Math.cos(i * 2.4) * (40 + i * 6), y: H / 2 + Math.sin(i * 2.4) * (30 + i * 4), vx: 0, vy: 0 }));
+  const por = Object.fromEntries(nos.map((n) => [n.id, n]));
+  const lig = d.ligacoes.map(([a, b]) => [por[a], por[b]]).filter(([a, b]) => a && b);
+  por.voce.fixo = true; por.voce.x = W / 2; por.voce.y = H / 2;
+  for (let passo = 0; passo < 260; passo++) {
+    for (const a of nos) for (const b of nos) {
+      if (a === b) continue;
+      const dx = a.x - b.x, dy = a.y - b.y, d2 = Math.max(80, dx * dx + dy * dy), f = 1600 / d2;
+      a.vx += dx * f / Math.sqrt(d2); a.vy += dy * f / Math.sqrt(d2);
+    }
+    for (const [a, b] of lig) {
+      const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 1, f = (dist - 90) * 0.02;
+      a.vx += dx / dist * f; a.vy += dy / dist * f; b.vx -= dx / dist * f; b.vy -= dy / dist * f;
+    }
+    for (const n of nos) {
+      if (n.fixo) { n.vx = n.vy = 0; continue; }
+      n.x = Math.max(30, Math.min(W - 30, n.x + n.vx * 0.5)); n.y = Math.max(20, Math.min(H - 20, n.y + n.vy * 0.5));
+      n.vx *= 0.6; n.vy *= 0.6;
+    }
+  }
+  const cor = { centro: "var(--acento)", assunto: "var(--primaria2)", fato: "var(--primaria)", fonte: "var(--verde)" };
+  const raio = { centro: 16, assunto: 9, fato: 6, fonte: 7 };
+  const desenhar = () => {
+    svg.innerHTML = lig.map(([a, b]) => `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--borda)" stroke-width="1.4"/>`).join("") +
+      nos.map((n, i) => `<g data-no="${i}" style="cursor:grab"><circle cx="${n.x}" cy="${n.y}" r="${raio[n.tipo]}" fill="${cor[n.tipo]}"/>` +
+        `<text x="${n.x}" y="${n.y - raio[n.tipo] - 4}" text-anchor="middle" font-size="${n.tipo === "fato" ? 11 : 12.5}" font-weight="${n.tipo === "fato" ? 400 : 700}" fill="currentColor">${esc(n.rotulo.length > 34 ? n.rotulo.slice(0, 33) + "…" : n.rotulo)}</text>` +
+        `<title>${esc(n.rotulo)}</title></g>`).join("");
+  };
+  desenhar();
+  let arrastando = null;
+  svg.onpointerdown = (e) => { const g = e.target.closest("[data-no]"); if (g) { arrastando = nos[+g.dataset.no]; svg.setPointerCapture(e.pointerId); } };
+  svg.onpointermove = (e) => {
+    if (!arrastando) return;
+    const r = svg.getBoundingClientRect();
+    arrastando.x = (e.clientX - r.left) * W / r.width; arrastando.y = (e.clientY - r.top) * H / r.height; desenhar();
+  };
+  svg.onpointerup = () => { arrastando = null; };
 }
 $("#tela-memoria").addEventListener("click", async (e) => {
   const f = e.target.closest("[data-fato]"); const l = e.target.closest("[data-lembrete]"); const c = e.target.closest("[data-fonte]");

@@ -1,0 +1,74 @@
+name: Instaladores
+
+# Monta os instaladores (Windows .exe, Linux .deb e AppImage, macOS .pkg).
+# Roda à mão (Actions > Instaladores > Run workflow) ou numa tag de versão; na tag, anexa
+# os arquivos na release.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: .deb
+        run: bash packaging/linux/construir_deb.sh
+      - name: AppImage
+        run: |
+          sudo apt-get update && sudo apt-get install -y libfuse2
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          APPIMAGE_EXTRACT_AND_RUN=1 bash packaging/linux/construir_appimage.sh "$PWD/appimagetool"
+      - name: Conferir o .deb
+        run: |
+          dpkg-deb --info dist/*.deb
+          sudo apt-get install -y ./dist/*.deb
+          optimus --help | head -5
+      - uses: actions/upload-artifact@v4
+        with: { name: instaladores-linux, path: dist/* }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalador .exe (Inno Setup)
+        shell: pwsh
+        run: |
+          $versao = (Select-String -Path optimus/__init__.py -Pattern '__version__ = "(.+)"').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force fonte | Out-Null
+          git archive HEAD -o fonte.zip
+          Expand-Archive fonte.zip -DestinationPath fonte
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DVersao=$versao" "/DFonte=$PWD\fonte" packaging\windows\optimus.iss
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item fonte\dist\*.exe dist\
+      - uses: actions/upload-artifact@v4
+        with: { name: instaladores-windows, path: dist/*.exe }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: .pkg
+        run: bash packaging/macos/construir_pkg.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: instaladores-macos, path: dist/*.pkg }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

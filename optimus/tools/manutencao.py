@@ -9,6 +9,7 @@ e disco), usado pelo laço de avisos do app.
 from __future__ import annotations
 
 import json
+import re
 import os
 import shutil
 import sys
@@ -292,3 +293,137 @@ def inicializacao_reativar(ctx, nome: str = ""):
     manifesto.remove(item)
     _gravar_manifesto(manifesto)
     return {"mensagem": f"'{item['nome']}' volta a abrir com o sistema."}
+
+
+# --------------------------------------------------------------------------- otimização profunda
+# Só Windows. Antes de mexer em qualquer coisa cria um ponto de restauração; se o Windows não
+# deixar (sem administrador, proteção do sistema desligada), não muda nada. Os valores
+# antigos ficam num backup e `pc_otimizacao_desfazer` devolve tudo.
+_VISUAL = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects"
+_FUNDO = r"HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications"
+_DICAS = r"HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager"
+_JOGO = r"HKCU\System\GameConfigStore"
+
+AJUSTES_PROFUNDOS: dict[str, dict[str, Any]] = {
+    "energia": {"nome": "Plano de energia de alto desempenho"},
+    "efeitos": {"nome": "Efeitos visuais no modo desempenho",
+                "registro": [(_VISUAL, "VisualFXSetting", "REG_DWORD", "2")]},
+    "segundo_plano": {"nome": "Apps da loja sem rodar em segundo plano",
+                      "registro": [(_FUNDO, "GlobalUserDisabled", "REG_DWORD", "1")]},
+    "dicas": {"nome": "Sem dicas, sugestões e propagandas do Windows",
+              "registro": [(_DICAS, "SubscribedContent-338389Enabled", "REG_DWORD", "0"),
+                           (_DICAS, "SubscribedContent-310093Enabled", "REG_DWORD", "0"),
+                           (_DICAS, "SystemPaneSuggestionsEnabled", "REG_DWORD", "0")]},
+    "gravacao_jogos": {"nome": "Gravação de jogos em segundo plano desligada",
+                       "registro": [(_JOGO, "GameDVR_Enabled", "REG_DWORD", "0")]},
+    "dns": {"nome": "Cache de DNS limpo"},
+}
+
+
+def _backup_otimizacao() -> Path:
+    pasta = pasta_base() / "otimizacao"
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta / "backup.json"
+
+
+def _ler_registro(rodar, chave: str, valor: str) -> str | None:
+    r = rodar(["reg", "query", chave, "/v", valor])
+    if r.returncode != 0:
+        return None
+    for linha in r.stdout.splitlines():
+        partes = linha.split()
+        if partes and partes[0] == valor and len(partes) >= 3:
+            return partes[-1]
+    return None
+
+
+def _rodar_padrao(args: list[str]):
+    import subprocess
+
+    return subprocess.run(args, capture_output=True, text=True, check=False, timeout=600)
+
+
+def criar_ponto_restauracao(rodar=None) -> tuple[bool, str]:
+    rodar = rodar or _rodar_padrao
+    r = rodar(["powershell", "-NoProfile", "-Command",
+               "Checkpoint-Computer -Description 'Optimus antes da otimizacao' "
+               "-RestorePointType MODIFY_SETTINGS"])
+    if r.returncode != 0:
+        detalhe = (r.stderr or r.stdout or "").strip().splitlines()
+        return False, (detalhe[-1] if detalhe else "o Windows recusou")[:200]
+    return True, "Ponto de restauração criado."
+
+
+@ferramenta(
+    "pc_otimizar_profundo",
+    "Otimização profunda do Windows: cria um ponto de restauração e só então aplica ajustes "
+    "(alto desempenho, efeitos visuais, apps em segundo plano, dicas do Windows, gravação de "
+    "jogos, cache de DNS). Sem 'ajustes' aplica todos. Precisa abrir o Optimus como "
+    "administrador. Dá para desfazer com pc_otimizacao_desfazer.",
+    {"ajustes": texto("Quais, separados por vírgula: " + ", ".join(AJUSTES_PROFUNDOS))},
+    grupo="sistema", risco=CRITICO, obrigatorios=[],
+)
+def pc_otimizar_profundo(ctx, ajustes: str = "", rodar=None):
+    if sistema() != "windows":
+        return {"erro": "A otimização profunda é só para Windows. No Linux e no macOS use "
+                        "pc_examinar e pc_limpar_temporarios."}
+    rodar = rodar or _rodar_padrao
+    escolhidos = [a.strip() for a in (ajustes or "").split(",") if a.strip()] or list(AJUSTES_PROFUNDOS)
+    desconhecidos = [a for a in escolhidos if a not in AJUSTES_PROFUNDOS]
+    if desconhecidos:
+        return {"erro": f"Não conheço: {', '.join(desconhecidos)}. Opções: "
+                        + ", ".join(AJUSTES_PROFUNDOS)}
+    ok, msg = criar_ponto_restauracao(rodar)
+    if not ok:
+        return {"erro": "Não mudei nada: não consegui criar o ponto de restauração ("
+                        f"{msg}). Abra o Optimus como administrador e confira se a Proteção do "
+                        "Sistema está ligada no disco C:."}
+    backup: dict[str, Any] = {"quando": time.time(), "registro": [], "energia": None}
+    feitos, falhas = [], []
+    for nome in escolhidos:
+        ajuste = AJUSTES_PROFUNDOS[nome]
+        if nome == "energia":
+            atual = rodar(["powercfg", "/getactivescheme"]).stdout
+            guid = next(iter(re.findall(r"[0-9a-fA-F-]{36}", atual or "")), None)
+            backup["energia"] = guid
+            r = rodar(["powercfg", "/setactive", "SCHEME_MIN"])
+        elif nome == "dns":
+            r = rodar(["ipconfig", "/flushdns"])
+        else:
+            r = None
+            for chave, valor, tipo, dado in ajuste["registro"]:
+                backup["registro"].append([chave, valor, tipo, _ler_registro(rodar, chave, valor)])
+                r = rodar(["reg", "add", chave, "/v", valor, "/t", tipo, "/d", dado, "/f"])
+                if r.returncode != 0:
+                    break
+        (feitos if r is not None and r.returncode == 0 else falhas).append(ajuste["nome"])
+    _backup_otimizacao().write_text(json.dumps(backup, ensure_ascii=False, indent=2), "utf-8")
+    saida = {"ponto_restauracao": msg, "feitos": feitos,
+             "mensagem": "Pronto. Alguns ajustes só aparecem depois de sair e entrar de novo no "
+                         "Windows. Para voltar: 'desfaz a otimização' ou o ponto de restauração."}
+    if falhas:
+        saida["falhas"] = falhas
+    return saida
+
+
+@ferramenta(
+    "pc_otimizacao_desfazer",
+    "Desfaz a última otimização profunda do Windows (volta os valores antigos e o plano de "
+    "energia). Para desfazer tudo de uma vez, use também o ponto de restauração do Windows.",
+    grupo="sistema", risco=CRITICO, obrigatorios=[],
+)
+def pc_otimizacao_desfazer(ctx, rodar=None):
+    arquivo = _backup_otimizacao()
+    if not arquivo.exists():
+        return {"erro": "Não há otimização para desfazer."}
+    rodar = rodar or _rodar_padrao
+    backup = json.loads(arquivo.read_text("utf-8"))
+    for chave, valor, tipo, antigo in reversed(backup.get("registro", [])):
+        if antigo is None:
+            rodar(["reg", "delete", chave, "/v", valor, "/f"])
+        else:
+            rodar(["reg", "add", chave, "/v", valor, "/t", tipo, "/d", str(int(antigo, 0)), "/f"])
+    if backup.get("energia"):
+        rodar(["powercfg", "/setactive", backup["energia"]])
+    arquivo.rename(arquivo.with_suffix(".desfeito.json"))
+    return {"mensagem": "Voltei os ajustes de antes da otimização."}

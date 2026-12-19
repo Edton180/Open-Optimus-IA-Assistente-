@@ -1,4 +1,5 @@
 // Cartão "Hoje" do painel: personagem, próximos compromissos, tarefas, timers e música.
+// O personagem segue o estado do Optimus e mexe a boca com o volume da voz (lip-sync).
 (() => {
   const caixa = document.getElementById("hoje-avatar");
   if (!caixa || !window.OptimusAvatar) return;
@@ -6,17 +7,45 @@
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };
+  let painel = null, falando = false;
+
+  // Visual da persona escolhida no topo; sem visual próprio, o padrão.
+  function visualAtual() {
+    if (!painel) return {};
+    const chave = typeof estado !== "undefined" ? estado.persona : "";
+    return Object.assign({}, painel.aparencia, (painel.visuais || {})[chave] || {});
+  }
+  window.OptimusVisualAtual = visualAtual;
+
+  // Avisa o servidor para a ilha do topo e o modo imersivo também mexerem a boca.
+  function avisarFala(sim) {
+    if (sim === falando) return;
+    falando = sim;
+    fetch("/api/painel/fala", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ falando: sim }) }).catch(() => {});
+  }
+  let silencio = null;
+  window.OptimusFalaNivel = (n) => {
+    avatar.nivel(n);
+    if (n > 0.07) { clearTimeout(silencio); avisarFala(true); }
+    else { clearTimeout(silencio); silencio = setTimeout(() => avisarFala(false), 900); }
+  };
+  window.OptimusEstado = (tipo) => {
+    const mapa = { ouvindo: "ouvindo", pensando: "pensando", executando: "pensando", erro: "erro", falando: "falando" };
+    if (tipo === "falando") return avatar.expressao("falando");
+    avatar.nivel(0);
+    if (mapa[tipo]) avatar.expressao(mapa[tipo]);
+    else if (["pensando", "falando", "ouvindo"].includes(avatar.atual)) avatar.expressao("feliz", 3);
+  };
+  document.getElementById("persona")?.addEventListener("change", () => avatar.configurar(visualAtual()));
 
   async function atualizar() {
-    let p;
     try {
       const r = await fetch("/api/painel", { credentials: "same-origin" });
       if (!r.ok) return;
-      p = await r.json();
+      painel = await r.json();
     } catch { avatar.expressao("dormindo"); return; }
-    avatar.configurar(p.aparencia || {});
-    if (p.ocupado) avatar.expressao("pensando");
-    else if (avatar.atual === "pensando") avatar.expressao("feliz", 4);
+    const p = painel;
+    avatar.configurar(visualAtual());
     document.getElementById("hoje-saudacao").textContent = `${saudacao()}${p.usuario ? ", " + p.usuario : ""}!`;
     document.getElementById("hoje-data").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }) +
       (p.clima?.temperatura != null ? ` · ${Math.round(p.clima.temperatura)}°` : "");
@@ -25,6 +54,7 @@
     for (const e of (p.agenda || []).slice(0, 2)) itens.push(`<li>📅 ${esc(e.quando || "")} ${esc(e.titulo || e.texto || "")}</li>`);
     if (p.proximo_lembrete) itens.push(`<li>⏰ ${esc(p.proximo_lembrete.quando)} ${esc(p.proximo_lembrete.texto)}</li>`);
     for (const t of (p.tarefas || []).slice(0, 3)) itens.push(`<li class="${t.atrasada ? "atrasada" : ""}">☐ ${esc(t.titulo)}</li>`);
+    for (const n of (p.notificacoes || []).slice(0, 2)) itens.push(`<li>💬 <b>${esc(n.app)}</b> ${esc(n.titulo)}</li>`);
     const m = p.musica?.faixa;
     if (m) itens.push(`<li class="musica">${m.capa ? `<img src="${esc(m.capa)}" alt="">` : "♪"} <span>${esc(m.musica)} <span class="sutil">· ${esc(m.artista)}</span></span></li>`);
     document.getElementById("hoje-itens").innerHTML = itens.join("") || '<li class="sutil">Nada marcado. Peça "cria uma tarefa…"</li>';

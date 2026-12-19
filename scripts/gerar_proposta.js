@@ -29,7 +29,8 @@ const linhas = bloco.split("\n").filter((l) => l.startsWith("| ") && !l.startsWi
 const telas = [
   ["00-nucleo-hud.jpg", "Núcleo do Optimus"], ["01-inicio.jpg", "Início com o cartão Hoje"],
   ["27-assistente-no-topo.jpg", "Ilha no topo da tela e widgets"], ["28-imersivo.jpg", "Modo imersivo"],
-  ["29-personagem.jpg", "O personagem: expressões e acessórios"],
+  ["29-personagem.jpg", "O personagem: expressões e visuais prontos"],
+  ["30-guarda-roupa.jpg", "Guarda-roupa do personagem"], ["31-mapa-memoria.jpg", "Mapa da memória"],
   ["02-conversa.jpg", "Conversa com comandos instantâneos"], ["03-confirmacao.jpg", "Confirmação de ação crítica"],
   ["19-confirmacao-hud.jpg", "Confirmação no núcleo"], ["05-personas.jpg", "Personas"],
   ["06-prompts.jpg", "Biblioteca de prompts"], ["07-memoria.jpg", "Memória e lembretes"],
@@ -57,10 +58,10 @@ paginasTelas += `<section class="pagina telas celular">${celular
 
 const novidades = [
   ["Assistente no topo da tela", "Ilha discreta no topo do PC com hora, timers, tarefas, música e um campo para pedir. Widgets e modo imersivo."],
-  ["Personagem próprio", "13 expressões que acompanham o que ele faz, 12 acessórios e cores à escolha."],
+  ["Personagem que fala", "Boca no ritmo da voz, 13 expressões e guarda-roupa com roupas, chapéus e 16 visuais prontos."],
   ["Produtividade", "Tarefas com prazo e subtarefas, Pomodoro, Google Agenda, Todoist e o bom dia completo."],
   ["Música e conexões", "Spotify, caixas e TVs da casa, WhatsApp, e-mails, automações, Smart Life e Claude Code ou Codex."],
-  ["Cuidar do PC", "Alerta de PC no limite, limpeza segura, inicialização, gravação de tela e atalhos de voz."],
+  ["Cuidar do PC", "Otimização do Windows com ponto de restauração, alertas, limpeza segura e instaladores prontos."],
 ];
 
 const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">

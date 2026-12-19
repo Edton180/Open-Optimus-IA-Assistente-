@@ -269,10 +269,13 @@ PADRAO: dict[str, Any] = {
     "spotify": {"client_id": "", "refresh_token": ""},
     # Todoist: token em todoist.com > Configurações > Integrações > Desenvolvedor.
     "todoist": {"token": ""},
-    # Visual do personagem: cor do pelo, olhos (redondos | grandes | pontinhos) e acessório
-    # (nenhum, aureola, oculos, oculos_escuros, chapeu, cartola, coroa, laco, fone, cachecol,
-    # gravata, bone, flor).
-    "aparencia": {"cor": "#e8a96b", "olhos": "redondos", "acessorio": "nenhum"},
+    # Notificações de outros apps no painel (só leitura, nada sai do PC). Desligado por padrão.
+    "notificacoes": {"ativo": False, "apps": ["whatsapp", "telegram"]},
+    # Visual do personagem (tela Guarda-roupa): cor do pelo, olhos (redondos | grandes |
+    # pontinhos), visual pronto (casual, executivo, gamer, chef, astronauta, mago, praia...) e
+    # peças soltas: roupa, chapeu, rosto e pescoco. "acessorio" é o campo antigo.
+    "aparencia": {"cor": "#e8a96b", "olhos": "redondos", "acessorio": "nenhum", "visual": "",
+                  "roupa": "", "chapeu": "", "rosto": "", "pescoco": ""},
     # Bom dia completo: música para começar a tocar no Spotify (vazio = sem música).
     "despertar": {"musica": ""},
     "presenca": {
