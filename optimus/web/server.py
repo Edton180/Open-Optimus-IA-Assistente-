@@ -43,7 +43,7 @@ _reinicio_solicitado = threading.Event()
 API_CONTRATO = 3
 ESTATICOS = Path(__file__).parent / "static"
 _SEGREDOS = ("chave_api", "token", "senha", "elevenlabs_chave", "token_comando",
-             "token_agenda", "refresh_token", "calendarios_ics")
+             "token_agenda", "refresh_token", "calendarios_ics", "chave_local")
 
 
 class Tarefa:

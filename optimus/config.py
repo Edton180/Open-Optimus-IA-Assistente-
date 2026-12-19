@@ -267,6 +267,8 @@ PADRAO: dict[str, Any] = {
     "agenda": {"calendarios_ics": []},
     # Spotify (optimus spotify login <client_id>). O token fica só no PC.
     "spotify": {"client_id": "", "refresh_token": ""},
+    # Todoist: token em todoist.com > Configurações > Integrações > Desenvolvedor.
+    "todoist": {"token": ""},
     # Visual do personagem: cor do pelo, olhos (redondos | grandes | pontinhos) e acessório
     # (nenhum, aureola, oculos, oculos_escuros, chapeu, cartola, coroa, laco, fone, cachecol,
     # gravata, bone, flor).
