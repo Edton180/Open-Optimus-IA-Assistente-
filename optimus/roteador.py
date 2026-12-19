@@ -79,6 +79,8 @@ INTENCOES: list[tuple[str, list[str]]] = [
      r"\borganiz", ["organizar_desfazer"]),
     (r"\bbibliotec", ["biblioteca_indexar", "biblioteca_listar", "biblioteca_esquecer",
                        "consultar_conhecimento"]),
+    (r"\b(bom dia completo|protocolo despertar|resumo do (meu )?dia|briefing|me atualiza|"
+     r"como (esta|vai) (o )?meu dia)", ["bom_dia"]),
     (r"\b(minha agenda|na agenda|compromisso|calendario|reuniao|reunioes|meu dia|"
      r"minha semana|o que tenho (hoje|amanha))",
      ["agenda_ver", "listar_lembretes", "tarefas_listar"]),

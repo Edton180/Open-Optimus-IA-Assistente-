@@ -117,6 +117,24 @@ def gravar_ate_silencio(limiar: float = 0.012, silencio_segundos: float = 1.1,
     return np.concatenate(quadros).flatten()
 
 
+def gravar_enquanto(segurando, maximo: float = 60.0):
+    """Grava enquanto a tecla estiver segurada (segurando: threading.Event). Começa no mesmo
+    instante, então pega a frase desde a primeira palavra. Devolve numpy float32 ou None."""
+    import numpy as np
+    import sounddevice as sd
+
+    bloco = 1024
+    quadros = []
+    with sd.InputStream(samplerate=TAXA, channels=1, dtype="float32", blocksize=bloco,
+                        device=microfone_configurado()) as fluxo:
+        for _ in range(int(maximo * TAXA / bloco)):
+            if not segurando.is_set():
+                break
+            dados, _ = fluxo.read(bloco)
+            quadros.append(dados.copy())
+    return np.concatenate(quadros).flatten() if quadros else None
+
+
 def contem_palavra_ativacao(texto: str, palavra: str,
                             aprendidas: list[str] | None = None) -> tuple[bool, str]:
     """Procura a palavra de ativação (aceita variações comuns do Whisper e as que o usuário

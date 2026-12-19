@@ -23,6 +23,18 @@ Funções de assistente de produtividade (ideias inspiradas no Kobi, código pr�
 - **"Toca na caixa da sala":** caixas e TVs DLNA/UPnP e Chromecast na rede, ou Spotify Connect.
 - **Silêncio em tela cheia:** em jogo ou vídeo em tela cheia os avisos aparecem sem falar.
 - **Ensinar o chamado:** `optimus ensinar-chamado` grava 4 vezes como você chama o Optimus e testa.
+- **Entalho no topo da tela:** `optimus entalho` abre uma ilha sem borda, sempre no topo, que
+  abre ao passar o mouse (hora, timers, próximo lembrete, tarefas, Spotify com capa e botões,
+  trabalhos do Claude Code ao vivo e um campo para pedir). Arrasta com o mouse e some em tela cheia.
+- **Personagem próprio:** o hamster da logo com 13 expressões (ouvindo, pensando, falando,
+  feliz, surpreso, cansado, dormindo, erro, sucesso, triste, confuso, apaixonado), brincadeiras
+  quando fica parado (mosquinha, bolinha, cochilo), 12 acessórios, cor e olhos (Configurações).
+- **Widgets:** `optimus widget relogio|clima|agenda|tarefas|notas|pc --tamanho p|m|g`.
+- **Modo imersivo:** `optimus imersivo` em tela cheia com o personagem grande e os painéis.
+- **Segurar para falar:** `optimus voz --segurar f8`; um toque rápido cancela.
+- **Bom dia completo:** "protocolo despertar" fala clima, dólar, manchetes, agenda e tarefas e
+  pode começar uma música (`despertar.musica`).
+- Janelas usam o pywebview: `pip install "optimus-assistente[janela]"`.
 
 Varredura de 19/12/2026, modelos novos e funções trazidas do Open Ultron:
 

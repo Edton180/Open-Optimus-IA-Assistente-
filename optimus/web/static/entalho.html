@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimus · entalho</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, "Segoe UI", sans-serif; }
+  html, body { margin: 0; background: transparent; overflow: hidden; user-select: none; }
+  #ilha { margin: 0 auto; width: 300px; min-height: 40px; background: #0d0f14; color: #eef1f7;
+    border-radius: 0 0 22px 22px; box-shadow: 0 6px 24px #0007; transition: width .25s, border-radius .25s;
+    padding: 4px 12px 6px; box-sizing: border-box; }
+  #ilha.aberta { width: 500px; border-radius: 0 0 26px 26px; }
+  .linha { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+  #avatar { width: 32px; height: 32px; flex: none; }
+  .aberta #avatar { width: 64px; height: 64px; }
+  #hora { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #status { flex: 1; font-size: 12.5px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ponto { width: 8px; height: 8px; border-radius: 50%; background: #3a3f4b; flex: none; }
+  .ponto.vivo { background: #3fd07a; box-shadow: 0 0 8px #3fd07a; }
+  #detalhes { display: none; padding: 6px 2px 4px; font-size: 13px; }
+  .aberta #detalhes { display: grid; gap: 8px; }
+  .cartao { background: #171a22; border-radius: 12px; padding: 8px 10px; }
+  .cartao h4 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; }
+  #musica { display: none; gap: 10px; align-items: center; }
+  #musica img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
+  #musica button { background: #262b36; color: inherit; border: 0; border-radius: 8px; width: 30px; height: 28px; cursor: pointer; }
+  form { display: flex; gap: 6px; }
+  input { flex: 1; background: #171a22; border: 1px solid #2a2f3a; color: inherit; border-radius: 10px; padding: 7px 10px; font: inherit; }
+  input:focus { outline: 2px solid #4a9dff; }
+  #resposta { white-space: pre-wrap; max-height: 120px; overflow: auto; }
+  .atrasada { color: #ff8a80; }
+  .arrastar { -webkit-app-region: drag; cursor: grab; }
+</style>
+</head>
+<body>
+<div id="ilha" class="pywebview-drag-region" tabindex="0" aria-label="Optimus no topo da tela">
+  <div class="linha">
+    <div id="avatar" aria-hidden="true"></div>
+    <span id="hora">--:--</span>
+    <span id="status" aria-live="polite">Olá!</span>
+    <span id="ponto" class="ponto" title="Estado"></span>
+  </div>
+  <div id="detalhes">
+    <div class="cartao" id="musica"><img id="capa" alt=""><div style="flex:1;min-width:0"><b id="faixa"></b><div id="artista" style="opacity:.7"></div></div>
+      <button data-acao="anterior" aria-label="Anterior">⏮</button><button data-acao="pausar" aria-label="Pausar">⏸</button><button data-acao="tocar" aria-label="Tocar">▶</button><button data-acao="proxima" aria-label="Próxima">⏭</button></div>
+    <div class="cartao"><h4>Agora</h4><div id="agora">—</div></div>
+    <div class="cartao" id="cartao-trabalhos" hidden><h4>Claude Code / Codex</h4><div id="trabalhos"></div></div>
+    <form id="pedido"><input id="texto" placeholder="Peça algo ao Optimus…" aria-label="Pedido"><button hidden>Enviar</button></form>
+    <div class="cartao" id="cartao-resposta" hidden><div id="resposta"></div></div>
+  </div>
+</div>
+<script src="avatar.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ilha = $("#ilha");
+const avatar = OptimusAvatar.criar($("#avatar"), {});
+let aberta = false, painel = null, fixa = false, vistos = new Set();
+
+function abrir(sim) {
+  if (aberta === sim || (!sim && fixa)) return;
+  aberta = sim; ilha.classList.toggle("aberta", sim);
+  if (window.pywebview?.api?.tamanho) window.pywebview.api.tamanho(sim);
+}
+ilha.addEventListener("mouseenter", () => abrir(true));
+ilha.addEventListener("mouseleave", () => { if (!document.activeElement || document.activeElement.id !== "texto") abrir(false); });
+ilha.addEventListener("click", () => abrir(true));
+ilha.addEventListener("keydown", (e) => { if (e.key === "Escape") { fixa = false; abrir(false); } });
+
+function relogio() {
+  const d = new Date();
+  $("#hora").textContent = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+setInterval(relogio, 1000); relogio();
+
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+async function atualizar() {
+  try {
+    const r = await fetch("/api/painel", { credentials: "same-origin" });
+    if (!r.ok) throw new Error(r.status);
+    painel = await r.json();
+  } catch { $("#status").textContent = "Optimus desligado"; avatar.expressao("dormindo"); return; }
+  avatar.configurar(painel.aparencia);
+  $("#ponto").classList.toggle("vivo", !!painel.ocupado);
+  if (painel.ocupado && avatar.atual !== "falando") avatar.expressao("pensando");
+  const partes = [];
+  if (painel.timers.length) partes.push("⏱ " + painel.timers.map((t) => `${t.nome} ${mmss(t.restante_seg)}`).join(" · "));
+  if (painel.musica?.faixa) partes.push("♪ " + painel.musica.faixa.musica);
+  if (painel.proximo_lembrete) partes.push(`⏰ ${painel.proximo_lembrete.quando} ${painel.proximo_lembrete.texto}`);
+  if (painel.clima?.temperatura != null) partes.push(`${Math.round(painel.clima.temperatura)}°`);
+  $("#status").textContent = partes[0] || (painel.usuario ? `Oi, ${painel.usuario}!` : `${painel.nome} pronto`);
+  const data = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const tarefas = painel.tarefas.slice(0, 3).map((t) => `<div class="${t.atrasada ? "atrasada" : ""}">☐ ${esc(t.titulo)}</div>`).join("");
+  $("#agora").innerHTML = `<div>${esc(data)}${painel.clima ? ` · ${esc(painel.clima.cidade)} ${Math.round(painel.clima.temperatura)}°, chuva ${painel.clima.chuva_pct ?? "?"}%` : ""}</div>` +
+    partes.slice(1).map((p) => `<div>${esc(p)}</div>`).join("") + tarefas;
+  const m = painel.musica?.faixa;
+  $("#musica").style.display = m ? "flex" : "none";
+  if (m) { $("#capa").src = m.capa || ""; $("#faixa").textContent = m.musica; $("#artista").textContent = m.artista; }
+  $("#cartao-trabalhos").hidden = !painel.trabalhos.length;
+  $("#trabalhos").innerHTML = painel.trabalhos.map((t) => `<div><b>${esc(t.programa)}</b>: ${esc(t.tarefa)}<pre style="margin:4px 0 0;white-space:pre-wrap;opacity:.75;font-size:11px">${esc(t.andamento)}</pre></div>`).join("");
+  for (const a of painel.avisos) {
+    const chave = a.texto + a.quando;
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    if (Date.now() / 1000 - a.quando < 30) { $("#status").textContent = a.texto; avatar.expressao(a.tipo === "alerta_pc" ? "surpreso" : "feliz", 6); }
+  }
+}
+setInterval(atualizar, 3000); atualizar();
+
+document.querySelectorAll("#musica button").forEach((b) => b.addEventListener("click", async (e) => {
+  e.stopPropagation();
+  await fetch("/api/painel/musica", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: b.dataset.acao }) });
+  setTimeout(atualizar, 800);
+}));
+
+$("#texto").addEventListener("focus", () => { fixa = true; abrir(true); });
+$("#texto").addEventListener("blur", () => { fixa = false; });
+$("#pedido").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const texto = $("#texto").value.trim();
+  if (!texto) return;
+  $("#texto").value = ""; avatar.expressao("pensando");
+  $("#cartao-resposta").hidden = false; $("#resposta").textContent = "…";
+  try {
+    const r = await fetch("/api/enviar", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto }) });
+    const { tarefa } = await r.json();
+    let desde = 0;
+    for (;;) {
+      await new Promise((ok) => setTimeout(ok, 600));
+      const d = await (await fetch(`/api/tarefa/${tarefa}?desde=${desde}`, { credentials: "same-origin" })).json();
+      desde = d.total;
+      for (const ev of d.eventos) {
+        if (ev.tipo === "final") { $("#resposta").textContent = ev.texto; avatar.expressao("falando", 3); setTimeout(() => avatar.expressao("feliz", 4), 3000); }
+        if (ev.tipo === "erro") { $("#resposta").textContent = ev.texto; avatar.expressao("erro", 5); }
+        if (ev.tipo === "confirmacao") $("#resposta").textContent = "Preciso da sua confirmação na janela principal do Optimus.";
+      }
+      if (d.terminou) break;
+    }
+  } catch (erro) { $("#resposta").textContent = "Não consegui falar com o Optimus."; avatar.expressao("erro", 5); }
+});
+</script>
+</body>
+</html>

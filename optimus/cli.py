@@ -132,12 +132,15 @@ def cmd_gui(args) -> int:
 
 
 def cmd_voz(args) -> int:
-    from optimus.voice.conversa import conversar_por_voz
+    from optimus.voice.conversa import conversar_por_voz, conversar_segurando
 
     optimus = _criar(args)
     agente = optimus.criar_agente(ao_evento=_mostrar_evento)
     try:
-        conversar_por_voz(agente, optimus.config)
+        if getattr(args, "segurar", ""):
+            conversar_segurando(agente, optimus.config, args.segurar)
+        else:
+            conversar_por_voz(agente, optimus.config)
     except KeyboardInterrupt:
         print("\nAté logo!")
     except (ImportError, OSError) as erro:
@@ -702,7 +705,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--porta", type=int, default=0)
     p.add_argument("--sem-navegador", action="store_true")
     p.set_defaults(func=cmd_gui)
-    sub.add_parser("voz", help="conversa por voz").set_defaults(func=cmd_voz)
+    p = sub.add_parser("voz", help="conversa por voz")
+    p.add_argument("--segurar", metavar="TECLA", default="",
+                   help="segure a tecla para falar (ex.: f8); toque rápido cancela")
+    p.set_defaults(func=cmd_voz)
+    sub.add_parser("entalho", help="o Optimus no topo da tela (abre ao passar o mouse)"
+                   ).set_defaults(func=lambda a: __import__("optimus.janelas", fromlist=["x"])
+                                  .abrir_entalho())
+    p = sub.add_parser("widget", help="widget na área de trabalho")
+    p.add_argument("tipo", choices=["relogio", "clima", "agenda", "tarefas", "notas", "pc"])
+    p.add_argument("--tamanho", choices=["p", "m", "g"], default="m")
+    p.set_defaults(func=lambda a: __import__("optimus.janelas", fromlist=["x"])
+                   .abrir_widget(a.tipo, a.tamanho))
+    sub.add_parser("imersivo", help="tela cheia com o personagem e os painéis"
+                   ).set_defaults(func=lambda a: __import__("optimus.janelas", fromlist=["x"])
+                                  .abrir_imersivo())
     p = sub.add_parser("tarefa", help="modo autônomo")
     p.add_argument("objetivo")
     p.set_defaults(func=cmd_tarefa)

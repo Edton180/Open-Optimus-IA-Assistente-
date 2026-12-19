@@ -14,7 +14,7 @@ from optimus.config import pasta_base
 from optimus.tools import (  # noqa: F401
     agentes, arquivos, assistente, atualizacao, biblioteca, casa, codigo, controle, copiados,
     desktop, deepsearch, estudio, internet, lan, memoria, modelos, pdf, pdf_suite, piloto, produtividade, rede_wifi, rotinas, sistema, laboratorio_dados,
-    utilitarios, tarefas, manutencao, programadores, agenda, musica,
+    utilitarios, tarefas, manutencao, programadores, agenda, musica, despertar,
 )
 from optimus.tools.base import Contexto, Ferramenta, ferramenta, registradas
 

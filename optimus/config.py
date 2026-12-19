@@ -47,6 +47,8 @@ PADRAO: dict[str, Any] = {
         "nome": "Optimus",
         "usuario": "",
         "idioma": "pt-BR",
+        # Cidade do clima no entalho, nos widgets e no bom dia (ex.: "São Paulo").
+        "cidade": "",
         # Texto de sistema. Pode ser trocado livremente pelo usuário.
         "personalidade": PERSONALIDADE_PADRAO,
     },
@@ -265,6 +267,12 @@ PADRAO: dict[str, Any] = {
     "agenda": {"calendarios_ics": []},
     # Spotify (optimus spotify login <client_id>). O token fica só no PC.
     "spotify": {"client_id": "", "refresh_token": ""},
+    # Visual do personagem: cor do pelo, olhos (redondos | grandes | pontinhos) e acessório
+    # (nenhum, aureola, oculos, oculos_escuros, chapeu, cartola, coroa, laco, fone, cachecol,
+    # gravata, bone, flor).
+    "aparencia": {"cor": "#e8a96b", "olhos": "redondos", "acessorio": "nenhum"},
+    # Bom dia completo: música para começar a tocar no Spotify (vazio = sem música).
+    "despertar": {"musica": ""},
     "presenca": {
         # Em jogos e vídeos em tela cheia, o Optimus guarda os avisos falados para depois.
         "silencio_tela_cheia": True,
