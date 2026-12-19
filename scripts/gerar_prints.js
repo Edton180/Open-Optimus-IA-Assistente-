@@ -1,5 +1,6 @@
 // Refaz os prints de docs/imagens/telas com o painel rodando no modo demonstração.
 //
+//   OPTIMUS_HOME=/tmp/prints python scripts/semear_demo.py   (tarefas e lembretes de exemplo)
 //   OPTIMUS_HOME=/tmp/prints python -m optimus --demo gui --porta 8799 --sem-navegador
 //   node scripts/gerar_prints.js [http://127.0.0.1:8799]
 //
@@ -79,6 +80,47 @@ async function perguntar(pagina, texto, ms = 2500) {
     await espera(900);
     await salvar(pc, nome);
   }
+
+  // Assistente no topo: ilha aberta + widgets sobre um "papel de parede", como no PC.
+  const mesa = await nav.newPage({ viewport: { width: 1440, height: 900 } });
+  await mesa.setContent(`<body style="margin:0;height:100vh;overflow:hidden;color-scheme:dark;background:
+    radial-gradient(900px 600px at 20% 20%,#3b2a6b,transparent 60%),
+    radial-gradient(900px 700px at 90% 90%,#0f4d6b,transparent 60%),#0b1020">
+    <iframe id="ilha" src="${BASE}/entalho.html" style="position:absolute;left:460px;top:0;width:520px;height:440px;border:0;background:transparent" allowtransparency></iframe>
+    <iframe src="${BASE}/widget.html?tipo=relogio" style="position:absolute;right:40px;top:110px;width:280px;height:120px;border:0"></iframe>
+    <iframe src="${BASE}/widget.html?tipo=tarefas" style="position:absolute;right:40px;top:250px;width:280px;height:160px;border:0"></iframe>
+    <iframe src="${BASE}/widget.html?tipo=pc" style="position:absolute;right:40px;top:430px;width:280px;height:120px;border:0"></iframe>
+    <iframe src="${BASE}/widget.html?tipo=notas" style="position:absolute;left:40px;bottom:40px;width:300px;height:120px;border:0"></iframe>
+  </body>`);
+  await espera(2500);
+  const ilha = mesa.frames().find((f) => f.url().includes("entalho"));
+  await ilha.hover("#ilha");
+  await espera(900);
+  await salvar(mesa, "27-assistente-no-topo.jpg");
+
+  const imersivo = await nav.newPage({ viewport: { width: 1440, height: 900 } });
+  await imersivo.goto(`${BASE}/imersivo.html`, { waitUntil: "networkidle" });
+  await espera(2000);
+  await salvar(imersivo, "28-imersivo.jpg");
+
+  // O personagem: expressões e acessórios (desenho próprio, avatar.js).
+  const galeria = await nav.newPage({ viewport: { width: 1440, height: 600 } });
+  await galeria.goto(`${BASE}/widget.html?tipo=relogio`, { waitUntil: "networkidle" });
+  await galeria.evaluate(async (base) => {
+    await new Promise((ok) => { const s = document.createElement("script"); s.src = base + "/avatar.js"; s.onload = ok; document.head.appendChild(s); });
+    const A = window.OptimusAvatar;
+    const cel = (svg, nome) => `<figure style="margin:0;text-align:center"><div style="width:118px;height:118px;margin:auto">${svg}</div><figcaption style="font-size:13px;opacity:.75">${nome}</figcaption></figure>`;
+    const cores = ["#e8a96b", "#c9c2b8", "#7a5236"], olhos = ["redondos", "grandes", "pontinhos"];
+    document.body.innerHTML = `<div style="box-sizing:border-box;height:100vh;padding:34px 48px;color:#eef1f7;font-family:Inter,system-ui,sans-serif;background:
+      radial-gradient(900px 500px at 10% 0%,rgba(139,108,255,.18),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(255,179,107,.12),transparent 60%),#05080f">
+      <h2 style="margin:0 0 4px">O personagem do Optimus</h2><p style="margin:0 0 18px;opacity:.65">13 expressões que seguem o que ele está fazendo, 12 acessórios, cor do pelo e estilo dos olhos.</p>
+      <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:10px 6px">
+      ${A.EXPRESSOES.map((e) => cel(A.svg({}, e), e)).join("")}
+      ${A.ACESSORIOS.filter((a) => a !== "nenhum").map((a, i) => cel(A.svg({ acessorio: a, olhos: olhos[i % 3], cor: cores[i % 3] }, "feliz"), a)).join("")}
+      </div></div>`;
+  }, BASE);
+  await espera(600);
+  await salvar(galeria, "29-personagem.jpg");
 
   const cel = await nav.newPage({ viewport: { width: 540, height: 1098 }, isMobile: true,
     hasTouch: true, deviceScaleFactor: 1 });

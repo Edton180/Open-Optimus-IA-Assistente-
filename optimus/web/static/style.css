@@ -483,3 +483,59 @@ body.modo-hud #lateral { background: rgba(4,11,20,.96); border-right-color: rgba
 .pdf-operacao-topo small { color:var(--sutil); letter-spacing:.08em; }
 .pdf-operacao-topo h3 { margin:4px 0; }
 @media(max-width:650px) { .pdf-ferramentas-grid { grid-template-columns:1fr; } .pdf-operacao-topo { align-items:flex-start; flex-direction:column; } }
+
+/* ============================================================ Visual 0.2 (repaginado)
+   Vidro escuro, cantos mais redondos, destaque âmbar (a cor do personagem) e o cartão
+   "Hoje" com o personagem no painel. Fica no fim para sobrepor o visual antigo. */
+:root {
+  --fundo: #05080f; --fundo2: rgba(10,15,27,.78); --cartao: rgba(255,255,255,.04);
+  --cartao2: rgba(255,255,255,.07); --borda: rgba(150,175,225,.14);
+  --primaria: #4cc9ff; --primaria2: #8b6cff; --acento: #ffb36b;
+  --raio: 18px; --sombra: 0 18px 50px rgba(0,0,0,.45);
+}
+:root[data-theme="light"] { --acento: #d9822b; --fundo2: rgba(255,255,255,.86); --cartao: #fff; --cartao2: #eef3fa; }
+html, body { font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+body { background:
+  radial-gradient(900px 520px at 8% -10%, rgba(139,108,255,.16), transparent 60%),
+  radial-gradient(800px 480px at 100% 0%, rgba(76,201,255,.12), transparent 60%),
+  radial-gradient(700px 500px at 60% 120%, rgba(255,179,107,.08), transparent 60%), var(--fundo); }
+#lateral, #painel { background: var(--fundo2); backdrop-filter: blur(18px) saturate(1.2); }
+#principal { background: transparent; }
+#topo { background: rgba(6,10,19,.55); backdrop-filter: blur(14px); }
+.menu button { border-radius: 12px; padding: 10px 12px; transition: background .15s, color .15s; }
+.menu button.ativo { background: linear-gradient(90deg, rgba(76,201,255,.18), rgba(139,108,255,.08));
+  box-shadow: inset 3px 0 0 var(--acento); }
+.botao { border-radius: 12px; }
+.botao.primario { background: linear-gradient(135deg, var(--primaria), var(--primaria2) 70%);
+  box-shadow: 0 8px 24px rgba(76,201,255,.22); }
+.botao.primario:hover { filter: brightness(1.08); }
+.campo { border-radius: 12px; background: rgba(0,0,0,.25); }
+.campo:focus { border-color: var(--primaria); box-shadow: 0 0 0 3px rgba(76,201,255,.15); }
+.cartao, .hw, .sugestoes button { border-radius: var(--raio); }
+.sugestoes button { transition: transform .15s, border-color .15s; }
+.sugestoes button:hover { transform: translateY(-1px); border-color: var(--acento); }
+.msg.optimus .avatar { background: linear-gradient(135deg, var(--acento), var(--primaria2)); }
+#boas-vindas h1 span { background: linear-gradient(90deg, var(--primaria), var(--primaria2), var(--acento));
+  -webkit-background-clip: text; background-clip: text; }
+
+/* Topo: o título não invade o estado do modelo */
+.hud-titulo b { white-space: nowrap; }
+body.modo-hud #modelo-texto { max-width: 22vw; }
+@media (max-width: 1500px) { body.modo-hud .hud-titulo { display: none; } }
+
+/* Cartão Hoje: personagem + agenda, tarefas, música e atalhos para as janelas */
+.hoje { background: linear-gradient(160deg, rgba(255,179,107,.10), rgba(139,108,255,.08) 60%, transparent);
+  border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px; margin-bottom: 18px; }
+.hoje-topo { display: flex; gap: 12px; align-items: center; }
+.hoje-avatar { width: 64px; height: 64px; flex: none; }
+.hoje-avatar svg { width: 100%; height: 100%; }
+.hoje-topo b { font-size: 15px; }
+.hoje-itens { list-style: none; margin: 12px 0 0; padding: 0; font-size: 13px; display: grid; gap: 6px; }
+.hoje-itens li { display: flex; gap: 8px; align-items: baseline; }
+.hoje-itens li.atrasada { color: var(--vermelho); }
+.hoje-itens .musica { display: flex; gap: 8px; align-items: center; }
+.hoje-itens .musica img { width: 28px; height: 28px; border-radius: 6px; }
+.hoje-atalhos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.hoje-atalhos a { text-decoration: none; color: var(--texto); font-size: 11.5px; padding: 4px 9px; border-radius: 99px;
+  border: 1px solid var(--borda); background: var(--cartao); }
+.hoje-atalhos a:hover { border-color: var(--acento); }

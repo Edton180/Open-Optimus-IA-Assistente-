@@ -798,6 +798,16 @@
   </main>
 
   <aside id="painel">
+    <section id="hoje" class="hoje" aria-label="Hoje">
+      <div class="hoje-topo"><div id="hoje-avatar" class="hoje-avatar"></div>
+        <div><b id="hoje-saudacao">Olá!</b><div id="hoje-data" class="sutil"></div></div></div>
+      <ul id="hoje-itens" class="hoje-itens"></ul>
+      <div class="hoje-atalhos">
+        <a href="/entalho.html" target="_blank" rel="noopener" title="Ilha no topo da tela (no PC: optimus entalho)">Topo</a>
+        <a href="/imersivo.html" target="_blank" rel="noopener" title="No PC: optimus imersivo">Imersivo</a>
+        <a href="/widget.html?tipo=tarefas" target="_blank" rel="noopener" title="No PC: optimus widget tarefas">Widgets</a>
+      </div>
+    </section>
     <h3>Sistema</h3>
     <div class="aneis">
       <div class="anel" id="anel-cpu"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="valor" cx="18" cy="18" r="15.5"/></svg><b>0%</b><span>CPU</span></div>
@@ -830,7 +840,9 @@
 <script src="/voz.js"></script>
 <script src="/gestos.js"></script>
 <script src="/hud.js"></script>
+<script src="/avatar.js"></script>
 <script src="/app.js"></script>
+<script src="/hoje.js"></script>
 <script src="/estudio.js"></script>
 </body>
 </html>
