@@ -166,6 +166,8 @@ modelo** (`optimus config motor.modelo nome-do-modelo`). Detalhes em [docs/motor
 
 ## Documentação
 
+Proposta comercial (PDF, com todas as telas): [docs/proposta/proposta-comercial.pdf](docs/proposta/proposta-comercial.pdf). Para refazer: `node scripts/gerar_prints.js` e depois `node scripts/gerar_proposta.js`.
+
 | Documento | Assunto |
 |---|---|
 | [docs/instalacao.md](docs/instalacao.md) | Windows, Linux, macOS, Android, instalação manual e requisitos |
