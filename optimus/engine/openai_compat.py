@@ -22,6 +22,7 @@ from optimus.engine.base import (
     limpar_pensamento,
     prazos,
 )
+from optimus.protecao_nuvem import eh_nuvem, proteger_mensagens
 
 
 class MotorOpenAI(Motor):
@@ -34,13 +35,18 @@ class MotorOpenAI(Motor):
         self.url = url if url.endswith("/v1") else url + "/v1"
         self.chave_api = chave_api
         self.tempo_limite = tempo_limite
+        # Na nuvem, chaves, cartões, códigos de verificação e CPF saem mascarados.
+        self.nuvem = eh_nuvem(self.url)
 
     def _cabecalhos(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.chave_api}"} if self.chave_api else {}
 
     def _corpo(self, mensagens, modelo, opcoes) -> dict[str, Any]:
         opcoes = opcoes or {}
-        corpo: dict[str, Any] = {"model": modelo, "messages": _para_openai(mensagens)}
+        convertidas = _para_openai(mensagens)
+        if self.nuvem:
+            convertidas = proteger_mensagens(convertidas)
+        corpo: dict[str, Any] = {"model": modelo, "messages": convertidas}
         if opcoes.get("temperatura") is not None:
             corpo["temperature"] = opcoes["temperatura"]
         # Limite de tamanho da resposta (0 = sem limite): bound no tempo e no custo.

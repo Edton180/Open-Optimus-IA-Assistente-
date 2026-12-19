@@ -21,7 +21,7 @@ def test_notebook_8gb():
 def test_placa_de_video_manda_na_escolha():
     perfil = escolher_perfil(pc(16, placa=Placa("nvidia", "RTX 4090", 24)))
     assert perfil.usa_gpu and perfil.nome == "ultra"
-    assert perfil.modelo == "qwen3.5:27b"
+    assert perfil.modelo == "qwen3.8:27b"
     assert perfil.modelo_rapido == "qwen3.5:2b"
 
 

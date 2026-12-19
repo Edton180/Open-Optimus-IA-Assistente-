@@ -1,6 +1,6 @@
 # Telas do sistema
 
-Capturas de 29/11/2026, feitas no modo demonstração (`optimus --demo gui`), em um PC Linux com 4 núcleos e 16 GB de RAM,
+Capturas de 19/12/2026 (refaça com `node scripts/gerar_prints.js`), feitas no modo demonstração (`optimus --demo gui`), em um PC Linux com 4 núcleos e 16 GB de RAM,
 sem placa de vídeo dedicada (perfil "médio"). As ferramentas executaram de verdade; as frases de resposta
 vêm de regras simples, sem modelo de IA.
 

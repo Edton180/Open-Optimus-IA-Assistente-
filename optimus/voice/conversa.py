@@ -13,6 +13,7 @@ import time
 from optimus.safety import interpretar_confirmacao
 from optimus.voice.stt import (Ouvinte, contem_palavra_ativacao, gravar_ate_silencio,
                                ouvir_android)
+from optimus.voice import voz_id
 from optimus.voice.tts import Falante
 
 JANELA_CONVERSA = 25.0
@@ -34,7 +35,18 @@ def conversar_por_voz(agente, config, ao_texto=print) -> None:
         if ouvinte is None:
             return ouvir_android()
         audio = gravar_ate_silencio()
-        return ouvinte.transcrever(audio) if audio is not None else ""
+        if audio is None:
+            return ""
+        if voz_id.ativa(config):
+            try:
+                dono, nota = voz_id.e_o_dono(audio, voz_id.limiar(config))
+            except voz_id.ErroVozId as erro:
+                ao_texto(f"[voz id] {erro}")
+                dono, nota = True, 0.0
+            if not dono:  # TV, vídeo ou outra pessoa: ignora sem nem transcrever
+                ao_texto(f"[voz id] voz de outra pessoa ignorada (semelhança {nota})")
+                return ""
+        return ouvinte.transcrever(audio)
 
     def confirmar_por_voz(chamada, avaliacao) -> bool:
         exigencia = ' Diga "confirmo" para continuar.' if avaliacao.nivel >= 2 else \

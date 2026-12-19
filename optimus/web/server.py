@@ -1314,6 +1314,17 @@ class Manipulador(BaseHTTPRequestHandler):
         if recurso == "ouvir" and metodo == "POST":
             tamanho = int(self.headers.get("Content-Length") or 0)
             audio = self.rfile.read(tamanho)
+            from optimus.voice import voz_id
+
+            if voz_id.ativa(optimus.config):
+                try:
+                    dono, nota = voz_id.e_o_dono(audio, voz_id.limiar(optimus.config))
+                except Exception as erro:  # noqa: BLE001  sem o modelo: não bloqueia a fala
+                    log.warning("Voz ID falhou: %s", erro)
+                    dono, nota = True, 0.0
+                if not dono:
+                    return self._json({"texto": "", "ignorado": "voz de outra pessoa",
+                                       "semelhanca": nota})
             try:
                 texto = estado.ouvinte().transcrever(audio)
             except ImportError:

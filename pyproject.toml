@@ -35,7 +35,8 @@ pdf = [
     "openpyxl>=3.1", "python-pptx>=1.0", "pyHanko>=0.25",
 ]
 # Controle de mouse, teclado e capturas de tela
-desktop = ["pyautogui>=0.9", "mss>=9.0", "pyperclip>=1.8"]
+desktop = ["pyautogui>=0.9", "mss>=9.0", "pyperclip>=1.8",
+           "pywinauto>=0.6.8; sys_platform == 'win32'"]
 # Cofre do sistema para as chaves de API (Windows, macOS e Linux)
 seguranca = ["keyring>=25"]
 # Estúdio de voz: transcrever, legendar, traduzir e dublar (ffmpeg incluído), vozes em

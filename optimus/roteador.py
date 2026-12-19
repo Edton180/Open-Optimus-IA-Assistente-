@@ -22,6 +22,10 @@ def normal(texto: str) -> str:
 
 # (regex sobre o texto normalizado, ferramentas). A ordem define a prioridade.
 INTENCOES: list[tuple[str, list[str]]] = [
+    (r"\b(o que (tem|aparece|esta|ta) na (minha )?tela|(ve|veja|olh\w*|le|leia|ler) (a |minha |"
+     r"essa )?tela|modo piloto|piloto|clic\w* (no|na|em) |aperta?r? o botao|preench\w* o campo|"
+     r"escrev\w* no campo)",
+     ["ver_tela", "piloto_ler_janela", "piloto_clicar", "piloto_digitar", "captura_tela"]),
     (r"\b(atualiz|versao (nova|mais nova|anterior)|nova versao|update|voltar? (a|para a) versao|"
      r"desfaz(er)? a atualiza)",
      ["atualizacao_verificar", "atualizacao_baixar", "atualizacao_voltar"]),
@@ -187,9 +191,27 @@ _PRE = [
 ]
 
 
-def pre_execucao(texto: str) -> tuple[str, dict[str, Any]] | None:
+_CORTESIA_INICIO = re.compile(
+    r"^(?:(?:ola|oi|opa|bom dia|boa tarde|boa noite|e ai|ei|ey|hey|ok|okay|alo)\b[,!. ]*)*"
+    r"(?:optimus\b[,!. ]*)?"
+    r"(?:(?:me diz|me diga|me fala|me conta|diz ai|por favor|pfv|pf)\b[,:]? *)?")
+_CORTESIA_FIM = re.compile(r"[,!. ]*\b(?:por favor|pfv|pf|por gentileza|optimus|obrigado|valeu)$")
+
+
+def limpar_cortesia(texto: str) -> str:
+    """Texto normalizado sem saudação, nome do assistente e "por favor" nas pontas.
+
+    "Olá Optimus, que horas são, por favor?" vira "que horas sao": assim o roteador rápido
+    entende o pedido sem precisar do modelo.
+    """
     t = normal(texto).rstrip("?!. ")
-    t = re.sub(r"^(optimus|ei optimus|ok optimus|ola optimus)[, ]*", "", t)
+    for _ in range(2):
+        t = _CORTESIA_FIM.sub("", _CORTESIA_INICIO.sub("", t, count=1)).strip(" ,!.?")
+    return t
+
+
+def pre_execucao(texto: str) -> tuple[str, dict[str, Any]] | None:
+    t = limpar_cortesia(texto)
     for padrao, ferramenta, chave in _PRE:
         achado = re.match(padrao, t)
         if achado:
@@ -224,11 +246,12 @@ def roteador_rapido(texto: str) -> tuple[str, dict[str, Any]] | None:
     achado = _IMAGEM.match((texto or "").strip())
     if achado:
         return "gerar_imagem", {"descricao": achado.group("d").strip(" .!?")}
-    t = normal(texto).rstrip("?!. ")
-    t = re.sub(r"^(optimus|ei optimus|ok optimus)[, ]*", "", t)
-    if re.fullmatch(r"(que horas sao|que hora e|me diz as horas|horas)( agora)?", t):
+    t = limpar_cortesia(texto)
+    if re.fullmatch(r"(que horas sao|que hora e|qual a hora|quais as horas|as horas|horas)"
+                    r"( agora| ai)?", t):
         return "data_hora", {}
-    if re.fullmatch(r"(que dia e hoje|qual a data de hoje|que dia e hoje\??)", t):
+    if re.fullmatch(r"(que dia e hoje|qual a data( de hoje)?|que dia (da semana )?e hoje|"
+                    r"qual e a data de hoje|que data e hoje)", t):
         return "data_hora", {}
     achado = re.fullmatch(r"(abr[ae]|abrir)( o| a)? (\w+)", t)
     if achado and achado.group(3) in _SITES:
@@ -241,13 +264,44 @@ def roteador_rapido(texto: str) -> tuple[str, dict[str, Any]] | None:
     if re.fullmatch(r"(cancel[ae]r?|apag[ae]r?|remov[ae]r?|exclu[ia]r?|limp[ae]r?)( todos)?"
                     r"( os)?( meus)? (lembretes|alarmes)( todos)?", t):
         return "cancelar_lembretes", {}
-    achado = re.fullmatch(r"(aumenta|abaixa|baixa|diminui)( o)? volume", t)
+    achado = re.fullmatch(r"(aument\w*|sob\w*|abaix\w*|baix\w*|diminu\w*|desc\w*)( o| um pouco o)?"
+                          r" (volume|som)( um pouco)?", t)
     if achado:
-        return "volume", {"acao": "aumentar" if achado.group(1) == "aumenta" else "baixar"}
-    if re.fullmatch(r"(pausa|pause|para a musica|tocar|toca|play|proxima( musica)?|"
-                    r"musica anterior|volta a musica)", t):
-        acao = ("pausar" if t.startswith("pau") or t.startswith("para") else
-                "proxima" if t.startswith("prox") else
-                "anterior" if "anterior" in t or t.startswith("volta") else "tocar")
+        subir = achado.group(1).startswith(("aument", "sob"))
+        return "volume", {"acao": "aumentar" if subir else "baixar"}
+    achado = re.fullmatch(r"(volume|som)( em| para| pra| no)? (?P<v>\d{1,3})( ?%| por cento)?", t)
+    if achado:
+        return "volume", {"acao": "definir", "valor": min(100, int(achado.group("v")))}
+    if re.fullmatch(r"(mut\w*|silenci\w*|tir\w* o som|(coloc|po)\w* no mudo|mudo)", t):
+        return "volume", {"acao": "mudo"}
+    achado = re.fullmatch(r"(brilho|luminosidade)( da tela)?( em| para| pra| no)? (?P<v>\d{1,3})"
+                          r"( ?%| por cento)?", t)
+    if achado:
+        return "brilho", {"valor": int(achado.group("v"))}
+    if re.fullmatch(r"(pausa|pause|pausar|para|parar)( a)? (musica|midia|video)|pausa|pause|"
+                    r"(tocar|toca|play|continua|continuar|despausa)( a)?( musica| midia)?|"
+                    r"(proxima|pula|pular|avanca)( a)?( musica| faixa)?|"
+                    r"(musica|faixa) (anterior|passada)|volta( a)? (musica|faixa)", t):
+        acao = ("pausar" if t.startswith(("pau", "para")) else
+                "proxima" if t.startswith(("prox", "pul", "avan")) else
+                "anterior" if "anterior" in t or "passada" in t or t.startswith("volta") else
+                "tocar")
         return "midia", {"acao": acao}
+    if re.fullmatch(r"(gera|gere|gerar|cria|crie|criar|me (da|de|manda))( uma)? (nova )?senha"
+                    r"( (forte|segura|aleatoria|nova))?", t):
+        return "gerar_senha", {}
+    if re.fullmatch(r"(joga|jogue|jogar|tira|tire)?( uma)? ?(cara ou coroa|moeda)", t):
+        return "sortear", {"tipo": "moeda"}
+    if re.fullmatch(r"(rola|role|rolar|joga|jogue|jogar)( um)? dado", t):
+        return "sortear", {"tipo": "dado"}
+    achado = re.fullmatch(r"(quanto e|quanto da|calcul[ae]|calcular|conta)( a conta)?:? "
+                          r"(?P<e>[\d\s+\-*/x().,^%]*\d[\d\s+\-*/x().,^%]*)", t)
+    if achado and re.search(r"\d\s*[+\-*/x^%]\s*[\d(]", achado.group("e")):
+        return "calcular", {"expressao": achado.group("e").strip()}
+    if re.fullmatch(r"(o que (tem|aparece|esta|ta) na|(ve|veja|olha|le|leia|descreve)) "
+                    r"(a |minha |essa )?tela( agora)?", t):
+        return "ver_tela", {}
+    if re.fullmatch(r"(tir\w*|faz\w*|faca|captur\w*)( um| uma)? (print|captura|screenshot)"
+                    r"( da tela)?|print( da tela)?", t):
+        return "captura_tela", {}
     return None

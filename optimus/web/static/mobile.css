@@ -47,3 +47,12 @@
   .cartao { min-width: 0; }
   .grade { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 }
+/* Celular estreito (até 480 px): os botões do topo descem para uma segunda linha em vez de
+   ficar por cima do "Pronto" e do nome do modelo. */
+@media (max-width: 480px) {
+  #topo { flex-wrap: wrap; row-gap: 6px; }
+  #topo .orbe-area { flex: 1 1 0; }
+  #topo .orbe-area > div { min-width: 0; overflow: hidden; }
+  #estado-texto, #modelo-texto { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topo-direita { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
+}

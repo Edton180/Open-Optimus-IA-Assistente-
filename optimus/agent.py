@@ -103,6 +103,25 @@ class Cancelado(Exception):
     """O usuário cancelou o pedido."""
 
 
+def frase_rapida(nome: str, dados: dict[str, Any]) -> str:
+    """Resposta curta, pronta para falar, de um comando resolvido sem o modelo."""
+    if nome == "data_hora" and "hora" in dados:
+        return f"São {dados['hora']} de {dados.get('dia_semana', '')}, {dados.get('data', '')}."
+    if nome == "gerar_senha" and "senha" in dados:
+        tamanho = dados.get("tamanho", len(dados["senha"]))
+        return f"Senha nova com {tamanho} caracteres: {dados['senha']}"
+    if nome == "sortear" and "resultado" in dados:
+        return f"Deu {dados['resultado']}."
+    if nome == "calcular" and "resultado" in dados:
+        valor = dados["resultado"]
+        if isinstance(valor, float) and valor.is_integer():
+            valor = int(valor)
+        return f"{dados.get('expressao', '')} = {valor}"
+    if nome == "ver_tela" and dados.get("descricao"):
+        return str(dados["descricao"])
+    return str(dados.get("mensagem") or "Feito.")
+
+
 @dataclass
 class Agente:
     config: Any
@@ -409,16 +428,23 @@ class Agente:
         rapido = roteador_rapido(texto)
         if rapido and rapido[0] in self.ferramentas:
             chamada = ChamadaFerramenta(rapido[0], rapido[1])
-            dados = json.loads(self.executar_chamada(chamada))
+            try:
+                dados = json.loads(self.executar_chamada(chamada))
+            except (TypeError, ValueError):
+                dados = {"erro": "resposta inválida da ferramenta"}
+            if not isinstance(dados, dict):
+                dados = {"mensagem": str(dados)}
             if "erro" not in dados:
-                resposta = (f"São {dados['hora']} de {dados['dia_semana']}, {dados['data']}."
-                            if chamada.nome == "data_hora" else dados.get("mensagem", "Feito."))
+                resposta = frase_rapida(chamada.nome, dados)
                 self._emitir("resposta", texto=resposta, modelo="roteador rápido")
                 return resposta
-            if chamada.nome == "gerar_imagem":  # sem gerador: o modelo não resolveria melhor
+            # Pedido óbvio que falhou (sem som, sem gerador...): o modelo não resolveria melhor,
+            # e mandar para ele só faz o usuário esperar. Negado/cancelado também para aqui.
+            resposta = f"Não consegui: {dados['erro']}"
+            if chamada.nome == "gerar_imagem":
                 resposta = f"Não consegui criar a imagem: {dados['erro']}"
-                self._emitir("resposta", texto=resposta, modelo="roteador rápido")
-                return resposta
+            self._emitir("resposta", texto=resposta, modelo="roteador rápido")
+            return resposta
 
         modelo = self.escolher_modelo(texto, por_voz, persona)
         pequeno = 0 < tamanho_modelo(modelo) <= 4.5

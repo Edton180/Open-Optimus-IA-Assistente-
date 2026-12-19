@@ -110,6 +110,10 @@ PADRAO: dict[str, Any] = {
         "falar_respostas": True,
         # Modo "só executar": faz o que foi pedido e fica quieto (não fala as respostas).
         "so_executar": False,
+        # Voz ID: só responde à voz cadastrada do dono (optimus voz-id cadastrar). A TV ou
+        # outra pessoa dizendo "Optimus" é ignorada. Limiar: 0.4 (tolerante) a 0.7 (rígido).
+        "so_minha_voz": False,
+        "voz_id_limiar": 0.5,
     },
     "internet": {
         "buscador": "duckduckgo",
@@ -200,19 +204,31 @@ PADRAO: dict[str, Any] = {
         "url": "http://127.0.0.1:7860",
         "online": True,
     },
+    "telegram": {
+        # Conversar pelo celular (optimus telegram). Token do @BotFather, de preferência no
+        # cofre: optimus chaves definir telegram.token
+        "token": "",
+        # Ids do Telegram que podem falar com o Optimus (o bot diz o seu id na 1ª mensagem).
+        "permitidos": [],
+        # Quando você manda áudio, a resposta também volta em áudio.
+        "responder_com_voz": True,
+    },
     "provedores": {
         # Modo "IA grátis automática" (motor.backend = "gratis"): usa estes provedores na
         # ordem; se um bater no limite gratuito ou cair, passa para o próximo sozinho. No
         # fim, tenta a IA local (Ollama), se estiver ligada. Só entram os que têm chave.
-        "gratis": ["groq", "gemini", "cerebras", "openrouter"],
+        # nvidia = build.nvidia.com: chave grátis (nvapi-...) com os modelos Nemotron.
+        "gratis": ["groq", "gemini", "nvidia", "cerebras", "openrouter"],
         # Chaves (de preferência guardadas no cofre: optimus chaves definir provedores.groq_chave)
         "groq_chave": "",
         "gemini_chave": "",
+        "nvidia_chave": "",
         "cerebras_chave": "",
         "openrouter_chave": "",
         # Modelo de cada provedor: <nome>_modelo = "..." (vazio = o padrão do provedor)
         "groq_modelo": "",
         "gemini_modelo": "",
+        "nvidia_modelo": "",
         "cerebras_modelo": "",
         "openrouter_modelo": "",
     },

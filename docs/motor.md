@@ -28,6 +28,17 @@ os que têm chave. O modelo de cada um pode ser trocado em `<nome>_modelo`.
 
 ## Provedores na nuvem
 
+**NVIDIA grátis:** crie uma chave em build.nvidia.com (começa com `nvapi-`) e rode
+`optimus chaves definir provedores.nvidia_chave`. Ela entra na IA grátis automática com os
+modelos Nemotron.
+
+**Modelo aposentado:** quando um provedor desliga um modelo (como o `gpt-5-mini` em
+dezembro de 2026), o Optimus percebe o erro, escolhe um parecido na lista do provedor e
+repete o pedido.
+
+**Privacidade:** antes de sair do PC, chaves de API, tokens, cartões, códigos de verificação e
+CPF são trocados por marcadores. A IA local recebe o texto original.
+
 Basta pôr o nome em `motor.backend` e a chave: `openai`, `anthropic`, `gemini`, `groq`,
 `openrouter`, `deepseek`, `mistral`, `cerebras`, `qwen` (Alibaba), `moonshot` (Kimi), `zai`
 (GLM), `nvidia` (NIM), `xai` (Grok), `together`, `fireworks`, `sambanova` e `huggingface`.
