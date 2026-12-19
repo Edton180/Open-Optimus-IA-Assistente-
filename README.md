@@ -76,17 +76,19 @@ frases de resposta vêm de regras simples, sem modelo de IA. Com o Ollama, as re
 | Grupo | O que faz |
 |---|---|
 | Motor de IA | Ollama, llama.cpp, LM Studio, vLLM ou qualquer API compatível com OpenAI. Modelos de **várias famílias** (Qwen, Gemma, Llama, DeepSeek, Phi, Mistral, gpt-oss) com o melhor de cada uma para o seu PC, e **aviso para trocar por um maior quando o hardware melhora**. **Escolhe o modelo pelo hardware** (6 perfis, de 0,8 a 35 bilhões de parâmetros), modelo rápido para voz, **guarda de recursos** (troca para o modelo leve se faltar RAM, prioridade baixa, modo econômico), lê chamadas de ferramenta escritas no texto por modelos pequenos |
-| Outras IAs e PCs | Usa a placa de vídeo de outro PC da rede, OpenAI, Claude, Gemini, Groq, OpenRouter, DeepSeek, Mistral; ordem de prioridade e troca automática se um falhar |
+| Outras IAs e PCs | Usa a placa de vídeo de outro PC da rede, OpenAI, Claude, Gemini, Groq, **NVIDIA (Nemotron grátis)**, OpenRouter, DeepSeek, Mistral; ordem de prioridade e troca automática se um falhar; **troca sozinho um modelo que o provedor aposentou**; chaves, cartões, códigos 2FA e CPF são **mascarados antes de ir para a nuvem** |
 | Agente autônomo | Ciclo de ferramentas (ReAct), **modo autônomo** que planeja e executa até concluir (`optimus tarefa "..."`), roteador rápido para comandos óbvios, proteção contra laços |
 | Internet | Pesquisa com buscadores de reserva (DuckDuckGo, Bing, Wikipédia), notícias do Google Notícias, leitura de páginas, clima (sem chave de API), **gerar imagens** (Stable Diffusion do PC ou gerador online gratuito) |
 | Controle do PC | Arquivos e pastas (listar, ler, criar, copiar, mover, apagar, buscar), comandos (PowerShell/bash), abrir programas e sites, processos, energia (desligar, reiniciar, suspender, bloquear), teclado, mouse, prints e área de transferência |
 | Casa inteligente | Home Assistant (Wi-Fi, Bluetooth, Zigbee, Matter, **infravermelho**), **comandos encadeados** ("apague a sala e ligue o ventilador"), relatório com **sugestões** (calor, umidade, portas abertas), **Alexa** falando avisos, pré-visualização periódica de câmeras (Home Assistant, HTTP snapshot, RTSP e **webcams por cabo**; não é streaming/NVR), **tomadas e lâmpadas TP-Link Kasa compatíveis sem Home Assistant**, vizinhos de rede conhecidos pelo cache ARP e aparelhos Bluetooth compatíveis |
-| Voz | **Conversa ao vivo** no navegador: escuta contínua, palavra "Optimus", **duas palmas**, interrupção com "pare", resposta falada frase por frase enquanto chega. Reconhecimento do navegador ou offline (Whisper). **Gestos pela câmera** (✋ parar, 👍 aprovar, 👎 negar, ✌️ ao vivo, ☝️ falar). Vozes **Prime, Valkyrie, Nexus, Cyber, Stealth**, **Edton Braz** (própria do Optimus, offline), Aurora, Lyra, Titan e **Elite** (ElevenLabs); troque falando "mude para a voz Nexus". Confirmação por voz |
+| Voz | **Conversa ao vivo** no navegador: escuta contínua, palavra "Optimus", **duas palmas**, interrupção com "pare", resposta falada frase por frase enquanto chega. Reconhecimento do navegador ou offline (Whisper). **Gestos pela câmera** (✋ parar, 👍 aprovar, 👎 negar, ✌️ ao vivo, ☝️ falar). Vozes **Prime, Valkyrie, Nexus, Cyber, Stealth**, **Edton Braz** (própria do Optimus, offline), Aurora, Lyra, Titan e **Elite** (ElevenLabs); troque falando "mude para a voz Nexus". Confirmação por voz. **Voz ID**: responde só à sua voz, ignora a TV e outras pessoas (`optimus voz-id cadastrar`) |
 | Estúdio de voz | **Narração**, **clonagem de voz** (com consentimento), vozes criadas por descrição, **transcrição** (TXT/SRT/VTT), **legendas** traduzidas (queimadas ou em faixa), **dublagem de vídeos** com a sua voz, a voz original ou uma voz para cada pessoa, **audiolivros** (M4B com capítulos), **histórias e podcasts com várias vozes**, separar voz da música, **ditado em qualquer programa**, marca d'água de IA, glossário, dicionário de pronúncia, tela própria no `optimus gui`, API compatível com a OpenAI e **servidor MCP**. Motores OmniVoice (600+ idiomas, voz por descrição), Chatterbox, Piper e servidor remoto, gerenciador de modelos, receitas e pastas observadas. **Português do Brasil em primeiro lugar** |
 | Dia a dia | Senha forte, sorteios, dias até uma data, cotação de moedas, **textos rápidos** ("copia meu pix"), **caderno de notas**, desligar o PC em X minutos, **modo só executar**, QR code para o celular e **lembretes no calendário do iPhone** |
 | Memória | Fatos de longo prazo, **base de conhecimento** que aprende com sites, arquivos e PDFs e é consultada sozinha, lembretes e alarmes (com repetição) |
 | Interface | Painel web local com histórico, **projetos**, **personas**, **biblioteca de prompts**, **conversa em grupo** (várias personas respondem), uso de CPU/RAM ao vivo, registro de ações, tema escuro, funciona no celular e pode virar app (PWA) |
 | Segurança | 4 níveis de risco, 3 modos (seguro, equilibrado, autônomo), confirmação estrita (negação sempre vence), comandos que destroem o sistema bloqueados, registro de tudo com senhas mascaradas, senha para acesso pela rede |
+| Tela e piloto | **"O que tem na minha tela?"** com um modelo de visão do próprio PC (a imagem não sai do computador). **Modo piloto** no Windows: lê botões e campos da janela pelo nome e clica ou digita (nunca em campo de senha) |
+| Celular | **Telegram**: mande texto ou áudio e receba a resposta em texto e voz (`optimus telegram`); só os seus ids conversam |
 | Extensível | Plugins: um arquivo `.py` com `@ferramenta` vira uma nova habilidade |
 
 ## Instalação rápida
@@ -155,8 +157,8 @@ pesando no PC?"*, *"crie um arquivo com a lista de compras"*.
 | médio | até 10 GB | `qwen3.5:4b` | 8.192 | small |
 | forte | até 20 GB | `qwen3.5:9b` | 16.384 | small |
 | forte (CPU) | 22 GB+ sem placa | `qwen3.5:35b-a3b` (MoE, rápido na CPU) | 16.384 | small |
-| ultra | até 40 GB de VRAM | `qwen3.5:27b` | 32.768 | large-v3-turbo |
-| máximo | acima | `qwen3.5:35b-a3b` | 32.768 | large-v3-turbo |
+| ultra | até 40 GB de VRAM | `qwen3.8:27b` | 32.768 | large-v3-turbo |
+| máximo | acima | `qwen4:35b-a3b` | 32.768 | large-v3-turbo |
 
 Memória útil = VRAM da placa (se tiver 4 GB ou mais) ou a RAM que sobra para o sistema não travar.
 Cada perfil tem alternativas caso o modelo não exista no seu Ollama, e você pode trocar por **qualquer
