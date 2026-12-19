@@ -95,3 +95,106 @@ def conversar_por_voz(agente, config, ao_texto=print) -> None:
         if voz_cfg.get("falar_respostas", True) and not voz_cfg.get("so_executar", False):
             falante.falar(resposta)
         ultima_resposta = time.monotonic()
+
+
+TOQUE_RAPIDO = 0.35  # segundos: menos que isso é um toque, que cancela
+
+
+class SegurarParaFalar:
+    """Segurar a tecla grava o pedido; um toque rápido cancela a fala e o pedido em andamento.
+    A parte da tecla é separada do microfone para poder ser testada sem hardware."""
+
+    def __init__(self, gravar, ao_pedido, ao_cancelar, relogio=time.monotonic):
+        import threading
+
+        self._gravar, self._ao_pedido, self._ao_cancelar = gravar, ao_pedido, ao_cancelar
+        self._relogio = relogio
+        self.segurando = threading.Event()
+        self._inicio = 0.0
+        self._fio = None
+        self._audio = None
+
+    def apertou(self) -> None:
+        import threading
+
+        if self.segurando.is_set():
+            return  # repetição automática do teclado
+        self._inicio = self._relogio()
+        self.segurando.set()
+
+        def gravar():
+            self._audio = self._gravar(self.segurando)
+
+        self._fio = threading.Thread(target=gravar, daemon=True)
+        self._fio.start()
+
+    def soltou(self) -> None:
+        if not self.segurando.is_set():
+            return
+        self.segurando.clear()
+        duracao = self._relogio() - self._inicio
+        if self._fio:
+            self._fio.join(timeout=2)
+        if duracao < TOQUE_RAPIDO:
+            self._ao_cancelar()
+        elif self._audio is not None:
+            self._ao_pedido(self._audio)
+
+
+def _tecla(nome: str):
+    from pynput import keyboard  # type: ignore[import-not-found]
+
+    nome = (nome or "f8").strip().lower()
+    if len(nome) == 1:
+        return keyboard.KeyCode.from_char(nome)
+    return getattr(keyboard.Key, nome)
+
+
+def conversar_segurando(agente, config, tecla: str = "f8", ao_texto=print) -> None:
+    """Modo segurar para falar: sem palavra de ativação. Segure a tecla e fale; solte para
+    mandar. Um toque rápido na tecla cala a resposta e cancela o pedido em andamento."""
+    import queue
+    import threading
+
+    from pynput import keyboard  # type: ignore[import-not-found]
+
+    from optimus.voice.stt import gravar_enquanto
+
+    voz_cfg = config["voz"]
+    falante = Falante(voz_cfg.get("voz") or "valkyrie", voz_cfg.get("velocidade", 1.0),
+                      config=config)
+    ouvinte = Ouvinte(voz_cfg.get("modelo_stt") or
+                      (agente.perfil.modelo_stt if agente.perfil else "small"))
+    pedidos: queue.Queue = queue.Queue()
+    cancelar = threading.Event()
+    agente.cancelado = cancelar.is_set
+
+    def ao_cancelar():
+        cancelar.set()
+        falante.parar()
+        ao_texto("[cancelado]")
+
+    controle = SegurarParaFalar(gravar_enquanto, pedidos.put, ao_cancelar)
+    alvo = _tecla(tecla)
+    ouvinte_teclado = keyboard.Listener(
+        on_press=lambda k: controle.apertou() if k == alvo else None,
+        on_release=lambda k: controle.soltou() if k == alvo else None)
+    ouvinte_teclado.start()
+    ao_texto(f"Segure {tecla.upper()} e fale; solte para mandar. Toque rápido cancela. "
+             "Ctrl+C sai.")
+    historico: list[dict] = []
+    while True:
+        audio = pedidos.get()
+        pedido = ouvinte.transcrever(audio).strip()
+        if not pedido:
+            continue
+        cancelar.clear()
+        ao_texto(f"[você] {pedido}")
+        resposta = agente.responder(pedido, historico, por_voz=True)
+        historico = (historico + [{"role": "user", "content": pedido},
+                                  {"role": "assistant", "content": resposta}])[-20:]
+        ao_texto(f"[optimus] {resposta}")
+        if cancelar.is_set():
+            continue
+        if voz_cfg.get("falar_respostas", True) and not voz_cfg.get("so_executar", False):
+            threading.Thread(target=falante.falar, args=(resposta,), daemon=True).start()

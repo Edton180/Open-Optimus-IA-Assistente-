@@ -43,7 +43,7 @@ _reinicio_solicitado = threading.Event()
 API_CONTRATO = 3
 ESTATICOS = Path(__file__).parent / "static"
 _SEGREDOS = ("chave_api", "token", "senha", "elevenlabs_chave", "token_comando",
-             "token_agenda", "refresh_token", "calendarios_ics")
+             "token_agenda", "refresh_token", "calendarios_ics", "chave_local")
 
 
 class Tarefa:
@@ -803,6 +803,17 @@ class Manipulador(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(dados)
                 return
+        if recurso == "painel" and ident == "musica" and metodo == "POST":
+            from optimus.tools.musica import spotify_executar
+
+            acao = str(self._corpo().get("acao", ""))
+            if acao not in ("tocar", "pausar", "proxima", "anterior"):
+                return self._json({"erro": "ação inválida"}, 400)
+            return self._json(spotify_executar(optimus.config, acao))
+        if recurso == "painel" and metodo == "GET":
+            from optimus.web import painel
+
+            return self._json(painel.montar(estado))
         if recurso == "estado":
             memoria = psutil.virtual_memory()
             motor = optimus.motor

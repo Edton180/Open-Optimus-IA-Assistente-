@@ -402,3 +402,117 @@ def test_chamado_ensinado():
     achou, resto = contem_palavra_ativacao("ótimo, que horas são", "optimus", formas)
     assert achou and resto == "que horas sao"
     assert contem_palavra_ativacao("ótimo dia", "optimus")[0] is False
+
+
+# --------------------------------------------------------------------------- etapa 2
+def test_painel_junta_o_que_o_entalho_mostra(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from optimus.tools import utilitarios
+    from optimus.web import painel
+
+    monkeypatch.setattr(utilitarios, "_base", lambda: tmp_path)
+    utilitarios.nota_criar(None, "comprar café")
+    cfg = Config()
+    cfg.definir("aparencia", "acessorio", "coroa")
+    banco = Banco(tmp_path / "db.sqlite")
+    banco.criar_timer("pizza", 600)
+    banco.criar_tarefa("pagar luz", prazo=time.time() - 10)
+    banco.criar_lembrete("reunião", time.time() + 3600)
+    estado = SimpleNamespace(optimus=SimpleNamespace(config=cfg, banco=banco),
+                             tarefas={"x": SimpleNamespace(estado="executando")}, avisos=[])
+    p = painel.montar(estado)
+    assert p["aparencia"]["acessorio"] == "coroa" and p["ocupado"] is True
+    assert p["timers"][0]["nome"] == "pizza" and p["tarefas_atrasadas"] == 1
+    assert p["proximo_lembrete"]["texto"] == "reunião" and p["notas"] == ["comprar café"]
+    assert "musica" not in p and "clima" not in p  # sem Spotify nem cidade: não busca
+
+
+def test_painel_cache_nao_espera_a_internet(monkeypatch):
+    from optimus.web import painel
+
+    monkeypatch.setattr(painel, "_cache", {})
+    chamadas = []
+
+    def buscar():
+        chamadas.append(1)
+        return {"temperatura": 30}
+
+    assert painel._em_cache("x", 60, buscar) is None  # primeira vez: busca em segundo plano
+    for _ in range(50):
+        if painel._cache["x"][1]:
+            break
+        time.sleep(0.02)
+    assert painel._em_cache("x", 60, buscar) == {"temperatura": 30} and len(chamadas) == 1
+
+
+def test_segurar_para_falar_e_toque_cancela():
+    from optimus.voice.conversa import SegurarParaFalar
+
+    agora = [0.0]
+    pedidos, cancelou = [], []
+
+    def gravar(segurando):
+        return "audio" if segurando.is_set() else None
+
+    c = SegurarParaFalar(gravar, pedidos.append, lambda: cancelou.append(1),
+                         relogio=lambda: agora[0])
+    c.apertou()
+    c.apertou()  # repetição do teclado não grava de novo
+    agora[0] = 2.0
+    c.soltou()
+    assert pedidos == ["audio"] and not cancelou
+    c.apertou()
+    agora[0] = 2.1
+    c.soltou()
+    assert cancelou == [1] and pedidos == ["audio"]
+
+
+def test_bom_dia_junta_tudo_e_pula_o_que_falha(ctx):
+    from optimus.tools import despertar
+
+    ctx.config.definir("geral", "usuario", "Kaik")
+    ctx.config.definir("geral", "cidade", "Goiânia")
+    ctx.banco.criar_tarefa("pagar luz", prazo=time.time() - 60)
+    agora = dt.datetime(2026, 12, 21, 7, 30)
+
+    def sem_internet(*_a, **_k):
+        raise httpx.ConnectError("offline")
+
+    r = despertar.montar_bom_dia(ctx, agora=agora, buscar={
+        "clima": lambda c, cidade: {"cidade": "Goiânia, Goiás",
+                                    "agora": {"temperature_2m": 24.4},
+                                    "proximos_dias": {"temperature_2m_max": [31],
+                                                      "precipitation_probability_max": [70]}},
+        "cotacao": sem_internet,
+        "noticias": lambda c, a: {"fonte": "Google Notícias",
+                                  "itens": [{"nome": "Chuva forte no Centro-Oeste - G1"}]},
+        "agenda": lambda c, d: {"itens": [{"titulo": "Dentista", "quando": "21/12 15:00"}]},
+    })
+    t = r["texto"]
+    assert t.startswith("Bom dia, Kaik! Hoje é segunda, 21 de dezembro")
+    assert "24 graus, máxima de 31 e 70% de chance de chuva" in t
+    assert "dólar" not in t and "Chuva forte no Centro-Oeste;" not in t
+    assert "Manchetes: Chuva forte no Centro-Oeste." in t and "Dentista às 15:00" in t
+    assert "1 tarefa pendente, 1 atrasada" in t
+    assert r["fontes"] == ["open-meteo.com", "Google Notícias"]
+
+
+def test_entalho_muda_de_tamanho_e_centraliza():
+    from optimus import janelas
+
+    class Janela:
+        def __init__(self):
+            self.chamadas = []
+
+        def resize(self, w, h):
+            self.chamadas.append(("resize", w, h))
+
+        def move(self, x, y):
+            self.chamadas.append(("move", x, y))
+
+    api = janelas._ApiEntalho()
+    api.janela, api.largura_tela = Janela(), 1920
+    api.tamanho(True)
+    assert api.janela.chamadas == [("resize", 520, 420), ("move", 700, 0)]
+    assert janelas.abrir_widget("inexistente") == 1

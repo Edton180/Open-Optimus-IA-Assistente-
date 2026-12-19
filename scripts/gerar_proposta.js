@@ -27,7 +27,9 @@ const linhas = bloco.split("\n").filter((l) => l.startsWith("| ") && !l.startsWi
   .map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
 
 const telas = [
-  ["00-nucleo-hud.jpg", "Núcleo do Optimus"], ["01-inicio.jpg", "Início"],
+  ["00-nucleo-hud.jpg", "Núcleo do Optimus"], ["01-inicio.jpg", "Início com o cartão Hoje"],
+  ["27-assistente-no-topo.jpg", "Ilha no topo da tela e widgets"], ["28-imersivo.jpg", "Modo imersivo"],
+  ["29-personagem.jpg", "O personagem: expressões e acessórios"],
   ["02-conversa.jpg", "Conversa com comandos instantâneos"], ["03-confirmacao.jpg", "Confirmação de ação crítica"],
   ["19-confirmacao-hud.jpg", "Confirmação no núcleo"], ["05-personas.jpg", "Personas"],
   ["06-prompts.jpg", "Biblioteca de prompts"], ["07-memoria.jpg", "Memória e lembretes"],
@@ -54,12 +56,11 @@ paginasTelas += `<section class="pagina telas celular">${celular
   .map((t, j) => fig(t, telas.length + j + 1)).join("")}</section>`;
 
 const novidades = [
-  ["Comandos instantâneos", "Hora, data, volume, brilho, música, senha, contas, sorteios e \"o que tem na minha tela\" respondem na hora, sem esperar a IA, mesmo com \"olá\" ou \"por favor\" na frase."],
-  ["Modelos de dezembro de 2026", "Qwen 4, Qwen 3.8, Gemma 4 com visão, Qwen3-VL e LFM3. O Optimus escolhe o melhor que cabe no PC e troca sozinho um modelo de nuvem que o provedor aposentou."],
-  ["Voz ID", "Responde só à voz do dono: TV, vídeos e visitas dizendo \"Optimus\" são ignorados. Funciona offline."],
-  ["Visão da tela e modo piloto", "Descreve a tela com IA do próprio PC e, no Windows, clica em botões e preenche campos pelo nome, com confirmação e sem tocar em campos de senha."],
-  ["Telegram", "Converse pelo celular com texto ou áudio e receba a resposta em texto e voz."],
-  ["Privacidade na nuvem", "Chaves, cartões, códigos de verificação e CPF são mascarados antes de qualquer pedido sair para uma IA na nuvem. NVIDIA Nemotron grátis na IA grátis automática."],
+  ["Assistente no topo da tela", "Ilha discreta no topo do PC com hora, timers, tarefas, música e um campo para pedir. Widgets e modo imersivo."],
+  ["Personagem próprio", "13 expressões que acompanham o que ele faz, 12 acessórios e cores à escolha."],
+  ["Produtividade", "Tarefas com prazo e subtarefas, Pomodoro, Google Agenda, Todoist e o bom dia completo."],
+  ["Música e conexões", "Spotify, caixas e TVs da casa, WhatsApp, e-mails, automações, Smart Life e Claude Code ou Codex."],
+  ["Cuidar do PC", "Alerta de PC no limite, limpeza segura, inicialização, gravação de tela e atalhos de voz."],
 ];
 
 const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">

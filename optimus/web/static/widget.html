@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimus · widget</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, "Segoe UI", sans-serif; }
+  html, body { margin: 0; height: 100%; background: transparent; }
+  .w { box-sizing: border-box; height: 100%; padding: 14px 16px; border-radius: 18px; background: #0d0f14e6;
+    color: #eef1f7; overflow: hidden; display: flex; flex-direction: column; gap: 6px; }
+  h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; opacity: .6; }
+  .grande { font-size: clamp(28px, 18vw, 72px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .sutil { opacity: .65; font-size: 13px; }
+  ul { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+  .atrasada { color: #ff8a80; }
+  .barra { height: 8px; border-radius: 6px; background: #262b36; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: #4a9dff; }
+</style>
+</head>
+<body>
+<div class="w pywebview-drag-region" id="w" aria-live="polite"></div>
+<script>
+const tipo = new URLSearchParams(location.search).get("tipo") || "relogio";
+const w = document.getElementById("w");
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const lista = (itens, vazio) => itens.length ? `<ul>${itens.join("")}</ul>` : `<div class="sutil">${vazio}</div>`;
+let painel = {};
+
+const desenhos = {
+  relogio() {
+    const d = new Date();
+    return `<div class="grande">${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</div>
+      <div class="sutil">${d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</div>`;
+  },
+  clima() {
+    const c = painel.clima;
+    if (!c) return `<h3>Clima</h3><div class="sutil">Defina a cidade em Configurações > Geral.</div>`;
+    return `<h3>${esc(c.cidade)}</h3><div class="grande">${Math.round(c.temperatura)}°</div>
+      <div class="sutil">Máx ${Math.round(c.max)}° · mín ${Math.round(c.min)}° · chuva ${c.chuva_pct ?? "?"}%</div>
+      <div class="sutil" style="font-size:11px">Fonte: ${esc(c.fonte)}, ${esc(c.atualizado)}</div>`;
+  },
+  agenda() {
+    const itens = (painel.agenda || []).map((e) => `<li>${esc(e.quando)} · ${esc(e.titulo)}</li>`);
+    if (painel.proximo_lembrete) itens.push(`<li>⏰ ${esc(painel.proximo_lembrete.quando)} · ${esc(painel.proximo_lembrete.texto)}</li>`);
+    return `<h3>Agenda</h3>` + lista(itens, "Nada nos próximos dias.");
+  },
+  tarefas() {
+    return `<h3>Tarefas</h3>` + lista((painel.tarefas || []).map((t) => `<li class="${t.atrasada ? "atrasada" : ""}">${esc(t.titulo)}</li>`), "Nenhuma tarefa pendente.");
+  },
+  notas() {
+    return `<h3>Anotações</h3>` + lista((painel.notas || []).map((n) => `<li>${esc(n)}</li>`), 'Diga "anota que…" para começar.');
+  },
+  pc() {
+    const u = painel.uso || {};
+    const barra = (rotulo, v) => `<div class="sutil">${rotulo} ${Math.round(v || 0)}%</div><div class="barra"><i style="width:${v || 0}%"></i></div>`;
+    return `<h3>Meu PC</h3>${barra("Processador", u.cpu)}${barra("Memória", u.ram)}`;
+  },
+};
+
+function desenhar() { w.innerHTML = (desenhos[tipo] || desenhos.relogio)(); }
+async function atualizar() {
+  try { painel = await (await fetch("/api/painel", { credentials: "same-origin" })).json(); } catch { /* fica com o último */ }
+  desenhar();
+}
+setInterval(tipo === "relogio" ? desenhar : atualizar, tipo === "relogio" ? 1000 : 15000);
+atualizar();
+</script>
+</body>
+</html>

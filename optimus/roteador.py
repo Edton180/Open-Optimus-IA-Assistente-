@@ -79,6 +79,8 @@ INTENCOES: list[tuple[str, list[str]]] = [
      r"\borganiz", ["organizar_desfazer"]),
     (r"\bbibliotec", ["biblioteca_indexar", "biblioteca_listar", "biblioteca_esquecer",
                        "consultar_conhecimento"]),
+    (r"\b(bom dia completo|protocolo despertar|resumo do (meu )?dia|briefing|me atualiza|"
+     r"como (esta|vai) (o )?meu dia)", ["bom_dia"]),
     (r"\b(minha agenda|na agenda|compromisso|calendario|reuniao|reunioes|meu dia|"
      r"minha semana|o que tenho (hoje|amanha))",
      ["agenda_ver", "listar_lembretes", "tarefas_listar"]),
@@ -95,9 +97,18 @@ INTENCOES: list[tuple[str, list[str]]] = [
                    "inicializacao_reativar"]),
     (r"\b(claude code|codex|manda (pro|para o) (claude|codex)|trabalho \d+|como esta o trabalho)",
      ["programar_com", "trabalhos_ver", "trabalho_parar"]),
-    (r"\b(spotify|fila|o que (ta|esta) tocando|que musica|caixa|caixinha|chromecast|dlna|"
+    (r"\b(spotify|fila|o que (ta|esta) tocando|que musica|caixa(?! de entrada)|caixinha|chromecast|dlna|"
      r"toca (na|no)|tocar (na|no))",
      ["spotify", "caixas_procurar", "tocar_na_caixa", "midia"]),
+    (r"\b(whats|zap|manda (uma )?mensagem|mande (uma )?mensagem|avisa (a|o) )",
+     ["whatsapp_preparar"]),
+    (r"\b(e-?mails?|caixa de entrada|gmail|outlook)", ["emails_ler"]),
+    (r"\btodoist", ["todoist"]),
+    (r"\b(automac|zapier|webhook|n8n|ifttt|\bmake\b)", ["automacao_disparar"]),
+    (r"\b(smart ?life|tuya)", ["smartlife_controlar"]),
+    (r"\b(volume do|volume da|abaixa o|aumenta o|muta o|desmuta o)", ["volume_programa", "volume"]),
+    (r"\b(grav\w* (a )?tela|grava(cao|r) de tela|parar? (a )?grava)", ["gravar_tela"]),
+    (r"\b(atalho|modo reuniao|modo jogo)", ["atalho_de_voz"]),
     (r"\b(habito|habitos|meta diaria|sequencia de dias|dias seguidos|streak)",
      ["habito_criar", "habito_marcar", "habitos_listar", "habito_apagar"]),
     (r"\b(rotina|rotinas|sequencia de passos|automatiz|quando eu disser|ao dizer)",

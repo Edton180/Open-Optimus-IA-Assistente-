@@ -8,6 +8,30 @@ vêm de regras simples, sem modelo de IA.
 
 ![Início](imagens/telas/01-inicio.jpg)
 
+O cartão **Hoje**, no painel da direita, mostra o personagem, timers, o próximo lembrete, as
+tarefas (atrasadas em vermelho) e a música; os botões abrem a ilha do topo, o modo imersivo e
+os widgets.
+
+## Assistente no topo da tela e widgets
+
+`optimus entalho` abre a ilha sem borda no topo da tela; ela abre ao passar o mouse.
+`optimus widget relogio|clima|agenda|tarefas|notas|pc` cria widgets soltos na área de trabalho.
+
+![Assistente no topo](imagens/telas/27-assistente-no-topo.jpg)
+
+## Modo imersivo
+
+`optimus imersivo` em tela cheia, com o personagem grande e os painéis do dia.
+
+![Imersivo](imagens/telas/28-imersivo.jpg)
+
+## O personagem
+
+Desenho próprio do Optimus: 13 expressões que seguem o que ele está fazendo, 12 acessórios,
+cor do pelo e estilo dos olhos (Configurações > Geral).
+
+![Personagem](imagens/telas/29-personagem.jpg)
+
 ## Núcleo (HUD)
 
 ![Núcleo](imagens/telas/00-nucleo-hud.jpg)

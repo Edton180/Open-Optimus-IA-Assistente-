@@ -23,6 +23,28 @@ Funções de assistente de produtividade (ideias inspiradas no Kobi, código pr�
 - **"Toca na caixa da sala":** caixas e TVs DLNA/UPnP e Chromecast na rede, ou Spotify Connect.
 - **Silêncio em tela cheia:** em jogo ou vídeo em tela cheia os avisos aparecem sem falar.
 - **Ensinar o chamado:** `optimus ensinar-chamado` grava 4 vezes como você chama o Optimus e testa.
+- **Entalho no topo da tela:** `optimus entalho` abre uma ilha sem borda, sempre no topo, que
+  abre ao passar o mouse (hora, timers, próximo lembrete, tarefas, Spotify com capa e botões,
+  trabalhos do Claude Code ao vivo e um campo para pedir). Arrasta com o mouse e some em tela cheia.
+- **Personagem próprio:** o hamster da logo com 13 expressões (ouvindo, pensando, falando,
+  feliz, surpreso, cansado, dormindo, erro, sucesso, triste, confuso, apaixonado), brincadeiras
+  quando fica parado (mosquinha, bolinha, cochilo), 12 acessórios, cor e olhos (Configurações).
+- **Widgets:** `optimus widget relogio|clima|agenda|tarefas|notas|pc --tamanho p|m|g`.
+- **Modo imersivo:** `optimus imersivo` em tela cheia com o personagem grande e os painéis.
+- **Segurar para falar:** `optimus voz --segurar f8`; um toque rápido cancela.
+- **Bom dia completo:** "protocolo despertar" fala clima, dólar, manchetes, agenda e tarefas e
+  pode começar uma música (`despertar.musica`).
+- Janelas usam o pywebview: `pip install "optimus-assistente[janela]"`.
+- **WhatsApp:** "manda para a mãe que chego às 8h" abre a conversa com o texto pronto;
+  quem aperta enviar é você. Contatos em `[[contatos]]`.
+- **E-mails:** lê os novos do Gmail, Outlook, Yahoo e iCloud (IMAP, só leitura, com "senha de
+  app"), sem marcar como lido. Contas em `[[emails]]`.
+- **Todoist:** listar, criar com prazo em português e concluir (`todoist.token`).
+- **Automações:** dispara webhooks do Zapier, Make, n8n ou IFTTT pelo nome, sempre com "sim".
+- **Smart Life/Tuya:** liga e desliga lâmpadas e tomadas na rede local (`pip install tinytuya`).
+- **Volume por programa:** "abaixa o Spotify para 30" (Linux com pactl, Windows com pycaw).
+- **Atalhos de voz:** frase ligada a teclas em `[[atalhos_voz]]` ("modo reunião" → ctrl+alt+m).
+- **Gravar a tela:** iniciar e parar; o vídeo vai para Vídeos/Optimus (ffmpeg).
 
 Varredura de 19/12/2026, modelos novos e funções trazidas do Open Ultron:
 

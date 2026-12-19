@@ -57,6 +57,8 @@ ainda está chegando, e para quando você diz *"pare"*.
 
 | | |
 |---|---|
+| ![Assistente no topo](docs/imagens/telas/27-assistente-no-topo.jpg) **Ilha no topo da tela e widgets na área de trabalho** | ![Personagem](docs/imagens/telas/29-personagem.jpg) **O personagem: 13 expressões e 12 acessórios** |
+| ![Modo imersivo](docs/imagens/telas/28-imersivo.jpg) **Modo imersivo em tela cheia** | ![Início](docs/imagens/telas/01-inicio.jpg) **Cartão "Hoje" com tarefas, lembretes e timers** |
 | ![Confirmação no núcleo](docs/imagens/telas/19-confirmacao-hud.jpg) **Aprovar ou negar ações (clique ou voz)** | <img src="docs/imagens/telas/18-celular-ao-vivo.jpg" width="220" alt="Celular ao vivo"> **Ao vivo no celular** |
 | ![Conversa](docs/imagens/telas/02-conversa.jpg) **Conversa com ferramentas** | ![Confirmação](docs/imagens/telas/03-confirmacao.jpg) **Confirmação de ação crítica** |
 | ![Estúdio](docs/imagens/telas/22-estudio.jpg) **Estúdio de voz: narrar, legendar, dublar** | ![PDF](docs/imagens/telas/23-pdf.jpg) **Documentos e PDF** |
@@ -89,6 +91,11 @@ frases de resposta vêm de regras simples, sem modelo de IA. Com o Ollama, as re
 | Segurança | 4 níveis de risco, 3 modos (seguro, equilibrado, autônomo), confirmação estrita (negação sempre vence), comandos que destroem o sistema bloqueados, registro de tudo com senhas mascaradas, senha para acesso pela rede |
 | Tela e piloto | **"O que tem na minha tela?"** com um modelo de visão do próprio PC (a imagem não sai do computador). **Modo piloto** no Windows: lê botões e campos da janela pelo nome e clica ou digita (nunca em campo de senha) |
 | Celular | **Telegram**: mande texto ou áudio e receba a resposta em texto e voz (`optimus telegram`); só os seus ids conversam |
+| Assistente no topo | **Ilha no topo da tela** que abre ao passar o mouse (hora, timers, lembrete, tarefas, Spotify com capa, trabalhos do Claude Code ao vivo e um campo para pedir), **personagem próprio** com 13 expressões e 12 acessórios, **widgets** (relógio, clima, agenda, tarefas, notas, PC), **modo imersivo**, **segurar uma tecla para falar** e silêncio quando um jogo ou vídeo está em tela cheia |
+| Produtividade | **Tarefas** com prioridade, prazo, repetição e subtarefas; **Pomodoro**; **Google Agenda** pelo link iCal; **bom dia completo** (clima, dólar, manchetes, agenda, tarefas e música); **Todoist** |
+| Música e caixas | **Spotify** (tocar, fila, aparelhos, trocar onde toca), caixas e TVs **DLNA/UPnP e Chromecast** ("toca na caixa da sala"), **volume por programa** ("abaixa o Spotify para 30") |
+| Conexões | **WhatsApp** com a mensagem pronta (você aperta enviar), **e-mails** do Gmail, Outlook, Yahoo e iCloud (só leitura), **automações** Zapier, Make, n8n e IFTTT, **Smart Life/Tuya** na rede local, **Claude Code e Codex** trabalhando no seu projeto |
+| Cuidar do PC | **Alerta** quando CPU, memória ou disco passam do limite, **limpeza de temporários**, tirar e devolver programas da inicialização, **gravar a tela**, **atalhos de voz** ligados a teclas e **permissões por tipo de ação** |
 | Extensível | Plugins: um arquivo `.py` com `@ferramenta` vira uma nova habilidade |
 
 ## Instalação rápida

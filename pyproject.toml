@@ -37,6 +37,8 @@ pdf = [
 # Controle de mouse, teclado e capturas de tela
 desktop = ["pyautogui>=0.9", "mss>=9.0", "pyperclip>=1.8",
            "pywinauto>=0.6.8; sys_platform == 'win32'"]
+# Entalho no topo da tela, widgets e modo imersivo (janelas sem borda) e segurar para falar
+janela = ["pywebview>=5", "pynput>=1.7"]
 # Cofre do sistema para as chaves de API (Windows, macOS e Linux)
 seguranca = ["keyring>=25"]
 # Estúdio de voz: transcrever, legendar, traduzir e dublar (ffmpeg incluído), vozes em

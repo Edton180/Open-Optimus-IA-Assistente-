@@ -702,6 +702,10 @@
         <div data-painel="geral" class="painel ativo">
           <div class="linha"><label>Nome do assistente<input name="geral.nome" class="campo"></label>
             <label>Como devo te chamar<input name="geral.usuario" class="campo" placeholder="seu nome"></label></div>
+          <div class="linha"><label>Cidade do clima<input name="geral.cidade" class="campo" placeholder="ex.: São Paulo"></label>
+            <label>Cor do personagem<input name="aparencia.cor" type="color" class="campo"></label>
+            <label>Olhos<select name="aparencia.olhos" class="campo"><option value="redondos">Redondos</option><option value="grandes">Grandes</option><option value="pontinhos">Pontinhos</option></select></label>
+            <label>Acessório<select name="aparencia.acessorio" class="campo"><option value="nenhum">Nenhum</option><option value="aureola">Auréola</option><option value="oculos">Óculos</option><option value="oculos_escuros">Óculos escuros</option><option value="chapeu">Chapéu</option><option value="cartola">Cartola</option><option value="coroa">Coroa</option><option value="laco">Laço</option><option value="fone">Fone</option><option value="cachecol">Cachecol</option><option value="gravata">Gravata</option><option value="bone">Boné</option><option value="flor">Flor</option></select></label></div>
           <label>Personalidade padrão (prompt de sistema)<textarea name="geral.personalidade" class="campo" rows="7"></textarea></label>
           <label>Modo do agente
             <select name="agente.modo" class="campo">
@@ -794,6 +798,16 @@
   </main>
 
   <aside id="painel">
+    <section id="hoje" class="hoje" aria-label="Hoje">
+      <div class="hoje-topo"><div id="hoje-avatar" class="hoje-avatar"></div>
+        <div><b id="hoje-saudacao">Olá!</b><div id="hoje-data" class="sutil"></div></div></div>
+      <ul id="hoje-itens" class="hoje-itens"></ul>
+      <div class="hoje-atalhos">
+        <a href="/entalho.html" target="_blank" rel="noopener" title="Ilha no topo da tela (no PC: optimus entalho)">Topo</a>
+        <a href="/imersivo.html" target="_blank" rel="noopener" title="No PC: optimus imersivo">Imersivo</a>
+        <a href="/widget.html?tipo=tarefas" target="_blank" rel="noopener" title="No PC: optimus widget tarefas">Widgets</a>
+      </div>
+    </section>
     <h3>Sistema</h3>
     <div class="aneis">
       <div class="anel" id="anel-cpu"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="valor" cx="18" cy="18" r="15.5"/></svg><b>0%</b><span>CPU</span></div>
@@ -826,7 +840,9 @@
 <script src="/voz.js"></script>
 <script src="/gestos.js"></script>
 <script src="/hud.js"></script>
+<script src="/avatar.js"></script>
 <script src="/app.js"></script>
+<script src="/hoje.js"></script>
 <script src="/estudio.js"></script>
 </body>
 </html>

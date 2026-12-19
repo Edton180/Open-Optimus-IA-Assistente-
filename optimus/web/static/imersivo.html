@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimus · modo imersivo</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, "Segoe UI", sans-serif; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 45%, #18243d, #05070b 70%); color: #eef1f7;
+    display: grid; grid-template-columns: 1fr minmax(260px, 38vw) 1fr; grid-template-rows: auto 1fr auto auto; gap: 16px; padding: 24px; box-sizing: border-box; }
+  header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; }
+  #hora { font-size: clamp(40px, 7vw, 96px); font-weight: 700; font-variant-numeric: tabular-nums; }
+  #data { opacity: .7; font-size: 18px; }
+  #avatar { grid-column: 2; grid-row: 2; align-self: center; aspect-ratio: 1; filter: drop-shadow(0 0 40px #4a9dff55); }
+  .coluna { display: grid; gap: 16px; align-content: center; }
+  .cartao { background: #ffffff0d; border: 1px solid #ffffff14; border-radius: 18px; padding: 14px 16px; backdrop-filter: blur(6px); }
+  .cartao h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .6; }
+  .grande { font-size: 34px; font-weight: 700; }
+  ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .atrasada { color: #ff8a80; }
+  #musica img { width: 64px; height: 64px; border-radius: 10px; float: left; margin-right: 12px; }
+  footer { grid-column: 1 / -1; text-align: center; opacity: .55; font-size: 13px; }
+  #fala { grid-column: 1 / -1; text-align: center; font-size: 20px; min-height: 1.4em; }
+  @media (max-width: 800px) { body { grid-template-columns: 1fr; } #avatar { grid-column: 1; grid-row: auto; max-width: 60vw; justify-self: center; } }
+</style>
+</head>
+<body>
+<header><div id="hora">--:--</div><div id="data"></div></header>
+<div class="coluna">
+  <div class="cartao" id="c-clima"><h3>Clima</h3><div id="clima">—</div></div>
+  <div class="cartao"><h3>Meu PC</h3><div id="pc">—</div></div>
+</div>
+<div id="avatar" aria-hidden="true"></div>
+<div class="coluna">
+  <div class="cartao"><h3>Tarefas</h3><div id="tarefas">—</div></div>
+  <div class="cartao" id="musica" hidden><h3>Tocando</h3><div id="faixa"></div></div>
+</div>
+<div id="fala" aria-live="polite"></div>
+<footer>Esc para sair · fale "Optimus" para chamar</footer>
+<script src="avatar.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const avatar = OptimusAvatar.criar($("#avatar"), {});
+const vistos = new Set();
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (window.pywebview?.api?.fechar) window.pywebview.api.fechar(); else history.back(); } });
+setInterval(() => {
+  const d = new Date();
+  $("#hora").textContent = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  $("#data").textContent = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+}, 1000);
+
+async function atualizar() {
+  let p;
+  try { p = await (await fetch("/api/painel", { credentials: "same-origin" })).json(); } catch { avatar.expressao("dormindo"); return; }
+  avatar.configurar(p.aparencia);
+  if (p.ocupado) avatar.expressao("pensando");
+  else if (avatar.atual === "pensando") avatar.expressao("feliz", 4);
+  $("#clima").innerHTML = p.clima ? `<div class="grande">${Math.round(p.clima.temperatura)}°</div>${esc(p.clima.cidade)} · chuva ${p.clima.chuva_pct ?? "?"}%<div style="opacity:.5;font-size:11px">${esc(p.clima.fonte)}, ${esc(p.clima.atualizado)}</div>` : "Defina a cidade em Configurações > Geral.";
+  $("#pc").innerHTML = `Processador ${Math.round(p.uso.cpu)}% · Memória ${Math.round(p.uso.ram)}%`;
+  $("#tarefas").innerHTML = p.tarefas.length ? `<ul>${p.tarefas.map((t) => `<li class="${t.atrasada ? "atrasada" : ""}">${esc(t.titulo)}</li>`).join("")}</ul>` : "Tudo em dia.";
+  const m = p.musica?.faixa;
+  $("#musica").hidden = !m;
+  if (m) $("#faixa").innerHTML = `${m.capa ? `<img src="${esc(m.capa)}" alt="">` : ""}<b>${esc(m.musica)}</b><br>${esc(m.artista)}`;
+  for (const a of p.avisos) {
+    const chave = a.texto + a.quando;
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    if (Date.now() / 1000 - a.quando < 30) { $("#fala").textContent = a.texto; avatar.expressao("surpreso", 5); }
+  }
+}
+setInterval(atualizar, 3000); atualizar();
+</script>
+</body>
+</html>
