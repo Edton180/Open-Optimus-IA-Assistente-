@@ -423,6 +423,79 @@ def cmd_config(args) -> int:
     return 0
 
 
+def cmd_telegram(args) -> int:
+    from optimus import telegram
+
+    optimus = _criar(args)
+    try:
+        telegram.rodar(optimus)
+    except ValueError as erro:
+        print(erro)
+        return 1
+    except KeyboardInterrupt:
+        print("\nAté logo!")
+    return 0
+
+
+def cmd_voz_id(args) -> int:
+    """Voz ID: cadastra a voz do dono para o Optimus ignorar a TV e outras pessoas."""
+    from optimus.voice import voz_id
+
+    config = cfg.carregar()
+    acao = args.acao
+    if acao in ("ligar", "desligar"):
+        if acao == "ligar" and not voz_id.cadastrada():
+            print("Cadastre a sua voz primeiro: optimus voz-id cadastrar")
+            return 1
+        config.definir("voz", "so_minha_voz", acao == "ligar")
+        config.salvar()
+        print("Voz ID ligada: só respondo à sua voz." if acao == "ligar"
+              else "Voz ID desligada: respondo a qualquer voz.")
+        return 0
+    if acao == "apagar":
+        print("Impressão de voz apagada." if voz_id.apagar() else "Nenhuma voz cadastrada.")
+        config.definir("voz", "so_minha_voz", False)
+        config.salvar()
+        return 0
+    if acao == "estado":
+        print(f"Voz cadastrada: {'sim' if voz_id.cadastrada() else 'não'}  ·  "
+              f"ligada: {'sim' if voz_id.ativa(config) else 'não'}  ·  "
+              f"limiar: {voz_id.limiar(config)}")
+        return 0
+    from optimus.voice.stt import gravar_ate_silencio
+
+    try:
+        if acao == "cadastrar":
+            frases = ["Optimus, que horas são agora?",
+                      "Hoje eu quero organizar os meus arquivos e ouvir música.",
+                      "Abra o navegador e pesquise as notícias de tecnologia."]
+            audios = []
+            for i, frase in enumerate(frases, 1):
+                input(f"[{i}/3] Aperte Enter e leia em voz alta: \"{frase}\" ")
+                audio = gravar_ate_silencio()
+                if audio is None:
+                    print("Não ouvi nada. Rode de novo perto do microfone.")
+                    return 1
+                audios.append(audio)
+            resultado = voz_id.cadastrar(audios)
+            config.definir("voz", "so_minha_voz", True)
+            config.salvar()
+            print(f"{resultado['mensagem']} (coerência {resultado['coerencia']})")
+            return 0
+        input("Aperte Enter e fale uma frase para testar: ")
+        audio = gravar_ate_silencio()
+        if audio is None:
+            print("Não ouvi nada.")
+            return 1
+        dono, nota = voz_id.e_o_dono(audio, voz_id.limiar(config))
+        print(f"{'É você' if dono else 'Não parece você'} (semelhança {nota}, "
+              f"limiar {voz_id.limiar(config)}).")
+        return 0
+    except voz_id.ErroVozId as erro:
+        print(erro)
+        return 1
+
+
 def cmd_aprender(args) -> int:
     optimus = _criar()
     from optimus.tools.memoria import aprender
@@ -597,6 +670,12 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("doutor", help="diagnóstico").set_defaults(func=cmd_doutor)
     sub.add_parser("voz-diagnostico", help="microfones e motores de voz").set_defaults(
         func=cmd_voz_diagnostico)
+    sub.add_parser("telegram", help="conversar com o Optimus pelo Telegram (texto e áudio)"
+                   ).set_defaults(func=cmd_telegram)
+    p = sub.add_parser("voz-id", help="responder só à sua voz (ignora TV e outras pessoas)")
+    p.add_argument("acao", nargs="?", default="estado",
+                   choices=["cadastrar", "testar", "ligar", "desligar", "apagar", "estado"])
+    p.set_defaults(func=cmd_voz_id)
     p = sub.add_parser("config", help="ver ou alterar configurações")
     p.add_argument("chave", nargs="?")
     p.add_argument("valor", nargs="?")

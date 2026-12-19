@@ -1,5 +1,5 @@
 {
- "versao": 20261122,
+ "versao": 20261219,
  "nota": "confirmado=false: nome no Ollama ainda não conferido; não é recomendado automaticamente, só listado em novidades.",
  "modelos": [
   {
@@ -337,53 +337,57 @@
   {
    "nome": "gemma4:e2b",
    "familia": "Gemma (Google)",
-   "memoria_gb": 2.5,
+   "memoria_gb": 5.0,
    "tipo": "visao",
    "descricao": "Gemma 4 de bolso: roda até no celular, entende áudio",
    "laboratorio": "Google",
    "licenca": "Apache-2.0",
-   "confirmado": false,
+   "confirmado": true,
    "capacidades": [
-    "vision"
+    "vision",
+    "tools"
    ]
   },
   {
    "nome": "gemma4:e4b",
    "familia": "Gemma (Google)",
-   "memoria_gb": 4.0,
+   "memoria_gb": 7.0,
    "tipo": "visao",
    "descricao": "Gemma 4 leve, entende imagem e áudio",
    "laboratorio": "Google",
    "licenca": "Apache-2.0",
-   "confirmado": false,
+   "confirmado": true,
    "capacidades": [
-    "vision"
+    "vision",
+    "tools"
    ]
   },
   {
    "nome": "gemma4:12b",
    "familia": "Gemma (Google)",
-   "memoria_gb": 9.0,
+   "memoria_gb": 8.5,
    "tipo": "visao",
    "descricao": "Gemma 4 intermediário, imagem e áudio",
    "laboratorio": "Google",
    "licenca": "Apache-2.0",
-   "confirmado": false,
+   "confirmado": true,
    "capacidades": [
-    "vision"
+    "vision",
+    "tools"
    ]
   },
   {
    "nome": "gemma4:26b-a4b",
    "familia": "Gemma (Google)",
-   "memoria_gb": 17.0,
+   "memoria_gb": 17.5,
    "tipo": "visao",
    "descricao": "Gemma 4 MoE: rápido com muita RAM",
    "laboratorio": "Google",
    "licenca": "Apache-2.0",
-   "confirmado": false,
+   "confirmado": true,
    "capacidades": [
-    "vision"
+    "vision",
+    "tools"
    ]
   },
   {
@@ -394,48 +398,55 @@
    "descricao": "O maior Gemma 4",
    "laboratorio": "Google",
    "licenca": "Apache-2.0",
-   "confirmado": false,
+   "confirmado": true,
    "capacidades": [
-    "vision"
+    "vision",
+    "tools"
    ]
   },
   {
    "nome": "qwen3.6:27b",
    "familia": "Qwen",
-   "memoria_gb": 18.0,
+   "memoria_gb": 19.5,
    "tipo": "geral",
    "descricao": "Qwen 3.6, forte em programação e agentes",
    "laboratorio": "Alibaba",
    "licenca": "Apache-2.0",
-   "confirmado": false,
+   "confirmado": true,
    "capacidades": [
-    "tools"
+    "tools",
+    "vision",
+    "thinking"
    ]
   },
   {
    "nome": "qwen3.6:35b-a3b",
    "familia": "Qwen",
-   "memoria_gb": 24.0,
+   "memoria_gb": 25.0,
    "tipo": "geral",
    "descricao": "Qwen 3.6 MoE: rápido na CPU com muita RAM",
    "laboratorio": "Alibaba",
    "licenca": "Apache-2.0",
-   "confirmado": false,
+   "confirmado": true,
    "capacidades": [
-    "tools"
+    "tools",
+    "vision",
+    "thinking"
    ]
   },
   {
    "nome": "qwen3.8:27b",
    "familia": "Qwen",
-   "memoria_gb": 18.0,
+   "memoria_gb": 19.5,
    "tipo": "geral",
-   "descricao": "Qwen 3.8, o melhor de uma placa de 24 GB",
+   "descricao": "O melhor em programação numa placa de 24 GB (dez/2026)",
    "laboratorio": "Alibaba",
    "licenca": "Apache-2.0",
-   "confirmado": false,
+   "confirmado": true,
    "capacidades": [
-    "tools"
+    "tools",
+    "vision",
+    "thinking"
    ]
   },
   {
@@ -503,6 +514,105 @@
    "confirmado": false,
    "capacidades": [
     "vision"
+   ]
+  },
+  {
+   "nome": "qwen4:35b-a3b",
+   "familia": "Qwen",
+   "memoria_gb": 40.0,
+   "tipo": "geral",
+   "descricao": "Qwen 4 (dez/2026): o mais inteligente que roda em casa, contexto de 1M",
+   "laboratorio": "Alibaba",
+   "licenca": "Apache-2.0",
+   "confirmado": true,
+   "capacidades": [
+    "tools",
+    "vision",
+    "thinking"
+   ]
+  },
+  {
+   "nome": "qwen3-vl:8b",
+   "familia": "Qwen",
+   "memoria_gb": 6.8,
+   "tipo": "visao",
+   "descricao": "Enxerga imagens e a tela com 8 GB",
+   "laboratorio": "Alibaba",
+   "licenca": "Apache-2.0",
+   "confirmado": true,
+   "capacidades": [
+    "vision",
+    "tools"
+   ]
+  },
+  {
+   "nome": "lfm3:1.7b",
+   "familia": "LFM (Liquid AI)",
+   "memoria_gb": 1.4,
+   "tipo": "geral",
+   "descricao": "Minúsculo e muito rápido, ótimo para voz em PC fraco",
+   "laboratorio": "Liquid AI",
+   "licenca": "LFM Open License",
+   "confirmado": true,
+   "capacidades": [
+    "tools",
+    "thinking"
+   ]
+  },
+  {
+   "nome": "lfm2.5:8b",
+   "familia": "LFM (Liquid AI)",
+   "memoria_gb": 5.7,
+   "tipo": "geral",
+   "descricao": "MoE de 8B com só 1B ativo: rápido na CPU",
+   "laboratorio": "Liquid AI",
+   "licenca": "LFM Open License",
+   "confirmado": true,
+   "capacidades": [
+    "tools"
+   ]
+  },
+  {
+   "nome": "nemotron-3.5-bolt",
+   "familia": "Nemotron (NVIDIA)",
+   "memoria_gb": 27.0,
+   "tipo": "geral",
+   "descricao": "NVIDIA, vê, ouve e usa ferramentas (dez/2026)",
+   "laboratorio": "NVIDIA",
+   "licenca": "NVIDIA Open Model License",
+   "confirmado": false,
+   "capacidades": [
+    "tools",
+    "vision",
+    "thinking"
+   ]
+  },
+  {
+   "nome": "inkling-2-mini",
+   "familia": "Inkling",
+   "memoria_gb": 21.0,
+   "tipo": "geral",
+   "descricao": "MoE 26B/5B ativo, contexto de 1M (nov/2026)",
+   "laboratorio": "Inkling",
+   "licenca": "ver o modelo",
+   "confirmado": false,
+   "capacidades": [
+    "tools",
+    "vision",
+    "thinking"
+   ]
+  },
+  {
+   "nome": "muse-glimmer:30b",
+   "familia": "Muse (Meta)",
+   "memoria_gb": 20.0,
+   "tipo": "geral",
+   "descricao": "Meta, lançado em 18/12/2026",
+   "laboratorio": "Meta",
+   "licenca": "ver o modelo",
+   "confirmado": false,
+   "capacidades": [
+    "tools"
    ]
   }
  ]

@@ -110,3 +110,30 @@ carregado sob demanda. Sem uma amostra pessoal salva, o comportamento anterior p
 Os vídeos de referência do proprietário não são baixados automaticamente pelo Optimus.
 É necessário importar os arquivos MP4 ou áudio extraído dos vídeos. Não se declara
 percentual de similaridade sem uma avaliação objetiva e auditiva.
+
+## Voz ID: só a sua voz
+
+Com a Voz ID, o Optimus ignora a TV, vídeos e outras pessoas dizendo "Optimus".
+
+```bash
+optimus voz-id cadastrar   # lê 3 frases em voz alta; já liga a Voz ID
+optimus voz-id testar      # fala uma frase e vê a semelhança
+optimus voz-id desligar    # responde a qualquer voz de novo
+optimus voz-id apagar      # apaga a impressão de voz
+```
+
+Funciona no `optimus voz` e no "Ao vivo" do painel quando o reconhecimento é o Whisper do PC.
+O modelo CAM++ (sherpa-onnx, ~28 MB) roda offline e só a impressão (um vetor de números) fica
+salva em `voz_id.npy`. Se ela recusar você, baixe `voz.voz_id_limiar` (padrão 0.5, ex.: 0.4).
+
+## Telegram
+
+Converse pelo celular, por texto ou áudio:
+
+1. No Telegram, crie um bot com o @BotFather e copie o token.
+2. `optimus chaves definir telegram.token`
+3. `optimus telegram` e mande uma mensagem ao bot: ele responde com o seu id.
+4. `optimus config telegram.permitidos "[SEU_ID]"` e rode `optimus telegram` de novo.
+
+Áudios são transcritos no PC e a resposta volta em texto e em áudio
+(`telegram.responder_com_voz`). Ações de risco nunca rodam pelo Telegram.

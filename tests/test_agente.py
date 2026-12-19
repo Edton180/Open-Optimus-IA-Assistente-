@@ -102,7 +102,7 @@ def test_modelo_pequeno_que_escreve_a_chamada(tmp_path):
         Resposta(texto='{"name": "calcular", "arguments": {"expressao": "6*7"}}'),
         Resposta(texto="Dá 42."),
     ])
-    assert agente(motor, tmp_path).responder("quanto é 6x7") == "Dá 42."
+    assert agente(motor, tmp_path).responder("quanto dá seis vezes sete") == "Dá 42."
     assert json.loads(motor.recebidas[1][-1]["content"])["resultado"] == 42
 
 

@@ -206,10 +206,10 @@ _TABELA = [
     (20.0, "forte", "PC forte ou placa de vídeo de 8 a 16 GB",
      "qwen3.5:9b", ["qwen3:8b", "llama3.1:8b"], 16384, "small"),
     (40.0, "ultra", "Placa de vídeo de 24 GB ou mais",
-     "qwen3.5:27b", ["qwen3:32b", "qwen3:14b"], 32768, "large-v3-turbo"),
+     "qwen3.8:27b", ["qwen3.5:27b", "qwen3:32b"], 32768, "large-v3-turbo"),
 ]
 _MAXIMO = ("máximo", "Estação de trabalho com várias placas ou muita VRAM",
-           "qwen3.5:35b-a3b", ["qwen3.5:27b", "qwen3:30b"], 32768, "large-v3-turbo")
+           "qwen4:35b-a3b", ["qwen3.8:27b", "qwen3.5:35b-a3b"], 32768, "large-v3-turbo")
 
 
 def memoria_util_gb(hw: Hardware) -> tuple[float, bool]:

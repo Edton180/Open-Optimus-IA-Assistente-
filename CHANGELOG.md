@@ -2,6 +2,41 @@
 
 ## 0.2 (em andamento)
 
+Varredura de 19/12/2026, modelos novos e funções trazidas do Open Ultron:
+
+- **Comandos rápidos entendem frases do dia a dia.** "Olá, que horas são?", "bom dia Optimus,
+  que dia é hoje?" e "... por favor" caíam no modelo (lento num PC fraco). Agora respondem na
+  hora, sem IA, junto com volume ("aumentar o volume", "volume em 30%", "silencia"), brilho,
+  mídia ("pausa a música", "pula a música"), senha forte, cara ou coroa, dado, contas
+  ("quanto é 15*3") e "o que tem na minha tela?".
+- **Comando rápido que falha não trava mais.** Se o PC não tem controle de som, por exemplo, o
+  Optimus diz o motivo na hora em vez de mandar o pedido para o modelo e fazer esperar.
+- **Modelos locais de dezembro de 2026 no catálogo:** Qwen 4 (35B-A3B, contexto de 1M), Qwen 3.8
+  27B (o melhor em programação numa placa de 24 GB), Qwen 3.6, Gemma 4 (e2b a 31B, com visão),
+  Qwen3-VL 8B, LFM3 1.7B e LFM2.5 8B (muito rápidos na CPU). Nemotron 3.5 Bolt, Inkling 2 Mini
+  e Muse Glimmer entram em "novidades" até o nome no Ollama ser conferido. Placa de 24 GB passa a
+  usar o Qwen 3.8 27B e estações com mais de 40 GB, o Qwen 4.
+- **IA na nuvem não quebra quando o provedor aposenta um modelo.** O `gpt-5-mini` (desligado em
+  11/12/2026), o `gemini-2.5-flash` e o `qwen-plus` saíram dos padrões; e, se um provedor
+  responder que o modelo não existe mais, o Optimus escolhe sozinho um parecido da lista dele
+  (mesma família e faixa) e repete o pedido.
+- **NVIDIA grátis (Nemotron)** entra na "IA grátis automática": chave `nvapi-` gratuita do
+  build.nvidia.com em `optimus chaves definir provedores.nvidia_chave`.
+- **Proteção do que vai para a nuvem.** Antes de um pedido sair para OpenAI, Gemini, Groq,
+  NVIDIA etc., chaves de API, tokens, números de cartão, códigos de verificação (2FA) e CPF viram
+  marcadores (`<CARTAO>`, `<CODIGO>`...). A IA local recebe o texto original.
+- **Voz ID: responde só à sua voz.** `optimus voz-id cadastrar` grava 3 frases; depois a TV, um
+  vídeo ou uma visita dizendo "Optimus" são ignorados (no modo voz e no "Ao vivo" com Whisper).
+  Roda offline (CAM++, sherpa-onnx); nenhum áudio é guardado. `voz.voz_id_limiar` ajusta o rigor.
+- **"O que tem na minha tela?"** (`ver_tela`): print descrito por um modelo de visão do próprio PC
+  (Qwen3-VL, Gemma 4...). A imagem nunca sai do computador.
+- **Modo piloto (Windows):** `piloto_ler_janela`, `piloto_clicar` e `piloto_digitar` leem os
+  botões e campos da janela pelo nome (como um leitor de tela) e clicam ou digitam. Fica no grupo
+  `teclado_mouse` (desligado por padrão), pede confirmação e nunca digita em campo de senha ou
+  cartão.
+- **Telegram:** `optimus telegram` conversa pelo celular, com texto ou áudio (a resposta volta em
+  áudio também). Só ids permitidos conversam; ações de risco nunca rodam pelo Telegram.
+
 Correções do uso real (PC sem placa de vídeo, acesso pelo celular):
 
 - **Edton Braz é própria do Optimus e roda offline.** Sem API e sem chave: Kokoro `pm_santa`
