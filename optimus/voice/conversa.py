@@ -69,7 +69,8 @@ def conversar_por_voz(agente, config, ao_texto=print) -> None:
         em_conversa = time.monotonic() - ultima_resposta < JANELA_CONVERSA
         # relê a cada volta para pegar uma troca de palavra de ativação sem reiniciar.
         palavra = config.get("voz", "palavra_ativacao") or "optimus"
-        achou, resto = contem_palavra_ativacao(texto, palavra)
+        achou, resto = contem_palavra_ativacao(texto, palavra,
+                                               config.get("voz", "palavra_variantes", []))
         if not achou and not em_conversa:
             continue
         pedido = resto if achou else texto

@@ -116,7 +116,7 @@ def agenda_ics(lembretes: list[dict[str, Any]], nome: str = "Optimus",
               "REFRESH-INTERVAL;VALUE=DURATION:PT15M", "X-PUBLISHED-TTL:PT15M"]
     for item in lembretes:
         inicio = float(item["quando"])
-        linhas += ["BEGIN:VEVENT", f"UID:lembrete-{item['id']}@open-optimus",
+        linhas += ["BEGIN:VEVENT", f"UID:{item.get('uid') or 'lembrete-' + str(item['id'])}@open-optimus",
                    f"DTSTAMP:{carimbo}", f"DTSTART:{_utc(inicio)}",
                    f"DTEND:{_utc(inicio + 15 * 60)}",
                    f"SUMMARY:{_escapar(str(item['texto']))}"]

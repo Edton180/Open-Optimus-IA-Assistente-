@@ -90,6 +90,8 @@ PADRAO: dict[str, Any] = {
     },
     "voz": {
         "palavra_ativacao": "optimus",
+        # Como o reconhecedor ouve o SEU chamado (optimus ensinar-chamado grava 4 vezes).
+        "palavra_variantes": [],
         # auto | faster-whisper | nenhum
         "stt": "auto",
         "modelo_stt": "",
@@ -251,6 +253,22 @@ PADRAO: dict[str, Any] = {
         "janela": "",
     },
     # Outros computadores e outras IAs (veja docs/rede.md)
+    # Permissões por tipo de ação: padrao (segue o modo do agente) | perguntar (sempre
+    # pede "sim") | automatico (faz sozinho o que dá para desfazer; crítico sempre pergunta)
+    # | bloquear (o Optimus não faz).
+    "permissoes": {g: "padrao" for g in (
+        "arquivos", "comandos", "programas", "sistema", "controle", "teclado_mouse", "casa",
+        "internet", "produtividade", "lembretes", "memoria", "estudio", "pdf")},
+    # Aviso automático quando o PC está no limite (porcentagem de uso).
+    "alertas": {"ativo": True, "cpu": 90, "ram": 90, "disco": 95, "intervalo_min": 30},
+    # Calendários externos (Google Agenda: "Endereço secreto no formato iCal").
+    "agenda": {"calendarios_ics": []},
+    # Spotify (optimus spotify login <client_id>). O token fica só no PC.
+    "spotify": {"client_id": "", "refresh_token": ""},
+    "presenca": {
+        # Em jogos e vídeos em tela cheia, o Optimus guarda os avisos falados para depois.
+        "silencio_tela_cheia": True,
+    },
     "destinos": [],
     # Servidores MCP: outros apps e serviços viram ferramentas (veja docs/plugins.md)
     "mcp": [],

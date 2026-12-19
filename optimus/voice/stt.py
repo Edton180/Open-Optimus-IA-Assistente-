@@ -117,14 +117,41 @@ def gravar_ate_silencio(limiar: float = 0.012, silencio_segundos: float = 1.1,
     return np.concatenate(quadros).flatten()
 
 
-def contem_palavra_ativacao(texto: str, palavra: str) -> tuple[bool, str]:
-    """Procura a palavra de ativação (aceita variações comuns do Whisper)."""
+def contem_palavra_ativacao(texto: str, palavra: str,
+                            aprendidas: list[str] | None = None) -> tuple[bool, str]:
+    """Procura a palavra de ativação (aceita variações comuns do Whisper e as que o usuário
+    ensinou com `optimus ensinar-chamado`)."""
     normal = _normal(texto)
     alvo = _normal(palavra or "optimus")
     variantes = {alvo, alvo.replace("us", "os"), alvo.replace("o", "ó"), "optimos", "otimus",
                  "optmus", "optimu"}
-    for variante in variantes:
+    variantes |= {_normal(v) for v in (aprendidas or []) if len(_normal(v)) >= 2}
+    for variante in sorted(variantes, key=len, reverse=True):
         achado = re.search(rf"\b{re.escape(variante)}\w*\b[,.!]?\s*", normal)
         if achado:
             return True, normal[achado.end():].strip()
     return False, ""
+
+
+def variantes_do_chamado(transcricoes: list[str], palavra: str) -> list[str]:
+    """Do que o reconhecedor ouviu nas gravações do chamado, tira as formas a aceitar.
+    Em cada gravação escolhe a palavra (ou par de palavras) mais parecida com o chamado e
+    só guarda se for parecida de verdade: "Ok, Timus" vira "ok timus", nunca só "ok"."""
+    from difflib import SequenceMatcher
+
+    alvo = _normal(palavra or "optimus").replace(" ", "")
+    formas: list[str] = []
+    for bruto in transcricoes:
+        partes = re.findall(r"[a-z0-9]+", _normal(bruto))
+        candidatas = partes + [" ".join(partes[i:i + 2]) for i in range(len(partes) - 1)]
+        melhor, nota = "", 0.0
+        for c in candidatas:
+            junto = c.replace(" ", "")
+            if len(junto) < 3:
+                continue
+            r = SequenceMatcher(None, junto, alvo).ratio()
+            if r > nota:
+                melhor, nota = c, r
+        if nota >= 0.6 and melhor.replace(" ", "") != alvo and melhor not in formas:
+            formas.append(melhor)
+    return formas

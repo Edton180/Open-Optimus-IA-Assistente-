@@ -151,8 +151,16 @@ def test_verificar_avisos_toca_timer_vencido(tmp_path):
     time.sleep(1.1)
     avisos: list[dict] = []
 
-    class _So:  # self mínimo: _verificar_avisos só usa self.banco
+    from optimus.config import Config
+    from optimus.tools.manutencao import AlertaRecursos
+
+    class _So:  # self mínimo: banco, config e o alerta do PC (desligado aqui)
         banco = b
+        config = Config()
+        _alerta_recursos = AlertaRecursos()
+
+    _So.config.definir("alertas", "ativo", False)
+    _So.config.definir("presenca", "silencio_tela_cheia", False)
 
     Optimus._verificar_avisos(_So(), avisos.append)
     assert any(a.get("tipo") == "timer" and "Chá" in a["texto"] for a in avisos)

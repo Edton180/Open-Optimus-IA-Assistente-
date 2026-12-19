@@ -25,7 +25,8 @@ import psutil
 from optimus.engine.base import ChamadaFerramenta, ErroMotor, Motor, extrair_chamadas_do_texto
 from optimus.roteador import (normal, pre_execucao, roteador_rapido, selecionar_ferramentas,
                               tamanho_modelo)
-from optimus.safety import NOMES_NIVEL, Auditoria, Avaliacao, precisa_confirmar
+from optimus.safety import (CRITICO, NOMES_NIVEL, Auditoria, Avaliacao, permissao_do_grupo,
+                            precisa_confirmar)
 from optimus.tools import Contexto, Ferramenta, ferramentas_ativas
 from optimus.tools.base import sistema
 
@@ -358,7 +359,20 @@ class Agente:
             self._auditar(chamada, avaliacao.nivel, "bloqueada", resultado)
             self._emitir("resultado", nome=chamada.nome, resultado=resultado)
             return resultado
-        if precisa_confirmar(avaliacao.nivel, self.modo):
+        permissao = permissao_do_grupo(self.config, ferramenta.grupo)
+        if permissao == "bloquear":
+            resultado = json.dumps({"erro": f"O usuário desligou as ações do tipo "
+                                            f"'{ferramenta.grupo}' nas permissões. Diga isso "
+                                            "e não tente de outro jeito."}, ensure_ascii=False)
+            self._auditar(chamada, avaliacao.nivel, "bloqueada", resultado)
+            self._emitir("resultado", nome=chamada.nome, resultado=resultado)
+            return resultado
+        perguntar = precisa_confirmar(avaliacao.nivel, self.modo)
+        if permissao == "perguntar":
+            perguntar = True
+        elif permissao == "automatico" and avaliacao.nivel < CRITICO:
+            perguntar = False  # crítico sempre pergunta, mesmo no automático
+        if perguntar:
             self._emitir("confirmacao", nome=chamada.nome, argumentos=chamada.argumentos,
                          nivel=nivel, motivo=avaliacao.motivo)
             aprovado = bool(self.confirmar and self.confirmar(chamada, avaliacao))

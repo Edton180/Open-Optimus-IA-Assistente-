@@ -2,6 +2,28 @@
 
 ## 0.2 (em andamento)
 
+Funções de assistente de produtividade (ideias inspiradas no Kobi, código próprio):
+
+- **Tarefas completas:** prioridade (alta, normal, baixa), prazo ("sexta 10h"), aviso antes do
+  prazo, repetição em dias e subtarefas. As atrasadas aparecem primeiro e as que têm prazo entram
+  no link da agenda do iPhone/Google.
+- **Pomodoro:** `pomodoro_iniciar` cria a sequência de foco e pausas com aviso em cada troca.
+- **Personalidades prontas:** Divertido, Fofo, Profissional, Sarcástico, Zen e Mordomo na tela
+  de personas (entram uma vez; dá para editar ou apagar).
+- **Permissões por tipo de ação** (Configurações > Geral): padrão, sempre perguntar, fazer
+  sozinho (ação crítica continua perguntando) ou nunca fazer.
+- **Alerta de PC no limite:** aviso quando CPU, memória ou disco passam do limite (`[alertas]`).
+- **Deixar o PC mais rápido:** `pc_examinar`, `pc_limpar_temporarios` (só arquivos com mais de
+  1 dia, pede confirmação) e tirar/devolver programas da inicialização.
+- **Claude Code e Codex:** `programar_com` manda a tarefa para o programa instalado no PC e
+  `trabalhos_ver` mostra o andamento ao vivo.
+- **Google Agenda no Optimus:** `agenda_ver` lê o "endereço secreto iCal" (sem login), junto
+  com lembretes e tarefas.
+- **Spotify completo:** música, capa, fila, aparelhos e trocar onde toca (`optimus spotify login`).
+- **"Toca na caixa da sala":** caixas e TVs DLNA/UPnP e Chromecast na rede, ou Spotify Connect.
+- **Silêncio em tela cheia:** em jogo ou vídeo em tela cheia os avisos aparecem sem falar.
+- **Ensinar o chamado:** `optimus ensinar-chamado` grava 4 vezes como você chama o Optimus e testa.
+
 Varredura de 19/12/2026, modelos novos e funções trazidas do Open Ultron:
 
 - **Comandos rápidos entendem frases do dia a dia.** "Olá, que horas são?", "bom dia Optimus,

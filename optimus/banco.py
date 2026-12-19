@@ -87,6 +87,18 @@ CREATE TABLE IF NOT EXISTS rotinas (
     nome TEXT NOT NULL,
     criado REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS tarefas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titulo TEXT NOT NULL,
+    prioridade INTEGER NOT NULL DEFAULT 2,
+    prazo REAL NOT NULL DEFAULT 0,
+    aviso_min INTEGER NOT NULL DEFAULT 0,
+    repetir_dias INTEGER NOT NULL DEFAULT 0,
+    pai INTEGER REFERENCES tarefas(id) ON DELETE CASCADE,
+    feita INTEGER NOT NULL DEFAULT 0,
+    avisada INTEGER NOT NULL DEFAULT 0,
+    criada REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS rotina_passos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     rotina INTEGER NOT NULL REFERENCES rotinas(id) ON DELETE CASCADE,
@@ -106,6 +118,29 @@ PERSONAS_INICIAIS = [
      "em poucas linhas e, quando puder, rode o código para conferir antes de responder.", "", ""),
     ("livre", "Livre", "Sem personalidade definida: só o modelo que você escolheu",
      "Responda ao usuário.", "", ""),
+]
+
+# Personalidades prontas (escolha com um clique). Entram uma vez; depois o usuário pode
+# editar ou apagar à vontade.
+PERSONAS_ESTILOS = [
+    ("divertido", "Divertido", "Brincalhão, com piadas leves e energia alta",
+     "Você é o Optimus no modo divertido: animado, faz piadas leves e trocadilhos, mas sempre "
+     "resolve o pedido. Respostas curtas e alegres, em português do Brasil.", "", ""),
+    ("fofo", "Fofo", "Carinhoso e acolhedor",
+     "Você é o Optimus no modo fofo: carinhoso, gentil e encorajador. Elogia o esforço do "
+     "usuário e fala com delicadeza, sem perder a objetividade.", "", ""),
+    ("profissional", "Profissional", "Formal, preciso e sem rodeios",
+     "Você é o Optimus no modo profissional: formal, preciso e direto. Sem piadas nem emojis. "
+     "Organize a resposta em tópicos quando ajudar.", "", ""),
+    ("sarcastico", "Sarcástico", "Ironia de bom humor, sem ofender",
+     "Você é o Optimus no modo sarcástico: responde com ironia afiada e bom humor, sem ofender "
+     "nem humilhar, e sempre entrega o que foi pedido.", "", ""),
+    ("zen", "Zen", "Calmo, pausado e tranquilizador",
+     "Você é o Optimus no modo zen: calmo, sereno e pausado. Frases curtas, tom tranquilo, "
+     "ajuda o usuário a manter o foco e a respirar.", "", ""),
+    ("mordomo", "Mordomo", "Elegante e cortês, a seu dispor",
+     "Você é o Optimus no modo mordomo: elegante, cortês e discreto. Trate o usuário por "
+     "'senhor' ou 'senhora' e antecipe o que ele pode precisar.", "", "mordomo"),
 ]
 
 # Chaves das personas que já vêm no sistema: podem ser editadas, nunca excluídas.
@@ -135,6 +170,11 @@ class Banco:
         self._con.executescript(_ESQUEMA)
         if not self._con.execute("SELECT 1 FROM personas LIMIT 1").fetchone():
             self._con.executemany("INSERT INTO personas VALUES (?,?,?,?,?,?)", PERSONAS_INICIAIS)
+        # user_version 1 = personalidades prontas já oferecidas (não volta a criar as apagadas).
+        if self._con.execute("PRAGMA user_version").fetchone()[0] < 1:
+            self._con.executemany("INSERT OR IGNORE INTO personas VALUES (?,?,?,?,?,?)",
+                                  PERSONAS_ESTILOS)
+            self._con.execute("PRAGMA user_version = 1")
         if not self._con.execute("SELECT 1 FROM prompts LIMIT 1").fetchone():
             self._con.executemany("INSERT INTO prompts (titulo, texto, categoria) VALUES (?,?,?)",
                                   PROMPTS_INICIAIS)
@@ -399,11 +439,12 @@ class Banco:
         self._exec("DELETE FROM habitos WHERE id=?", (habito_id,))
 
     # Timers (contagem regressiva com nome)
-    def criar_timer(self, nome: str, segundos: int) -> int:
+    def criar_timer(self, nome: str, segundos: int, atraso: float = 0) -> int:
+        """atraso: segundos até o timer começar a contar (usado no Pomodoro em sequência)."""
         agora = time.time()
         return self._exec(
             "INSERT INTO timers (nome, criado, termina, duracao_seg) VALUES (?,?,?,?)",
-            (nome.strip() or "Timer", agora, agora + segundos, int(segundos))).lastrowid
+            (nome.strip() or "Timer", agora, agora + atraso + segundos, int(segundos))).lastrowid
 
     def listar_timers(self, apenas_ativos: bool = True) -> list[dict[str, Any]]:
         agora = time.time()
@@ -427,6 +468,65 @@ class Banco:
 
     def cancelar_timer(self, timer_id: int) -> None:
         self._exec("DELETE FROM timers WHERE id=?", (timer_id,))
+
+    # Tarefas (prioridade 1 alta, 2 normal, 3 baixa; subtarefas via pai)
+    def criar_tarefa(self, titulo: str, prioridade: int = 2, prazo: float = 0,
+                     aviso_min: int = 0, repetir_dias: int = 0, pai: int | None = None) -> int:
+        return self._exec(
+            "INSERT INTO tarefas (titulo, prioridade, prazo, aviso_min, repetir_dias, pai, "
+            "criada) VALUES (?,?,?,?,?,?,?)",
+            (titulo.strip(), min(3, max(1, int(prioridade))), float(prazo or 0),
+             max(0, int(aviso_min)), max(0, int(repetir_dias)), pai, time.time())).lastrowid
+
+    def tarefa(self, tarefa_id: int) -> dict[str, Any] | None:
+        linhas = self._todos("SELECT * FROM tarefas WHERE id=?", (tarefa_id,))
+        return linhas[0] if linhas else None
+
+    def listar_tarefas(self, incluir_feitas: bool = False) -> list[dict[str, Any]]:
+        """Tarefas principais com as subtarefas dentro. Atrasadas primeiro, depois prioridade
+        e prazo (sem prazo por último)."""
+        agora = time.time()
+        filtro = "" if incluir_feitas else " WHERE feita=0"
+        todas = self._todos("SELECT * FROM tarefas" + filtro)
+        for t in todas:
+            t["atrasada"] = bool(not t["feita"] and t["prazo"] and t["prazo"] <= agora)
+        filhas: dict[int, list] = {}
+        for t in todas:
+            if t["pai"]:
+                filhas.setdefault(t["pai"], []).append(t)
+
+        def ordem(t):
+            return (not t["atrasada"], t["prioridade"], t["prazo"] or float("inf"), t["id"])
+
+        principais = sorted((t for t in todas if not t["pai"]), key=ordem)
+        return [{**t, "subtarefas": sorted(filhas.get(t["id"], []), key=ordem)}
+                for t in principais]
+
+    def concluir_tarefa(self, tarefa_id: int) -> dict[str, Any] | None:
+        """Marca como feita. Se repete, empurra o prazo e volta a ficar pendente."""
+        t = self.tarefa(tarefa_id)
+        if not t:
+            return None
+        if t["repetir_dias"] and t["prazo"]:
+            prazo = t["prazo"]
+            while prazo <= time.time():
+                prazo += t["repetir_dias"] * 86400
+            self._exec("UPDATE tarefas SET prazo=?, avisada=0 WHERE id=?", (prazo, tarefa_id))
+            self._exec("UPDATE tarefas SET feita=0 WHERE pai=?", (tarefa_id,))
+            return {**t, "prazo": prazo, "repetida": True}
+        self._exec("UPDATE tarefas SET feita=1 WHERE id=? OR pai=?", (tarefa_id, tarefa_id))
+        return {**t, "feita": 1}
+
+    def apagar_tarefa(self, tarefa_id: int) -> None:
+        self._exec("DELETE FROM tarefas WHERE id=? OR pai=?", (tarefa_id, tarefa_id))
+
+    def tarefas_para_avisar(self) -> list[dict[str, Any]]:
+        """Pendentes cujo prazo menos o aviso antecipado já chegou e que ainda não avisaram."""
+        return self._todos("SELECT * FROM tarefas WHERE feita=0 AND avisada=0 AND prazo>0 AND "
+                           "prazo - aviso_min*60 <= ? ORDER BY prazo", (time.time(),))
+
+    def marcar_tarefa_avisada(self, tarefa_id: int) -> None:
+        self._exec("UPDATE tarefas SET avisada=1 WHERE id=?", (tarefa_id,))
 
     # Copiados (histórico da área de transferência)
     def guardar_copiado(self, texto: str, limite: int = 100) -> int | None:

@@ -138,6 +138,22 @@ def precisa_confirmar(nivel: int, modo: str) -> bool:
     return nivel >= CRITICO
 
 
+PERMISSOES = ("padrao", "perguntar", "automatico", "bloquear")
+
+
+def permissao_do_grupo(config, grupo: str) -> str:
+    """O que o usuário decidiu para um tipo de ação ([permissoes] no config):
+    padrao (segue o modo do agente) | perguntar (sempre pede "sim") |
+    automatico (faz sozinho o que dá para desfazer; o crítico continua perguntando) |
+    bloquear (o Optimus não faz esse tipo de ação)."""
+    try:
+        valor = str((config.get("permissoes", grupo, "padrao") if config else "") or "padrao")
+    except Exception:  # noqa: BLE001 - config de teste sem get
+        return "padrao"
+    valor = valor.strip().lower()
+    return valor if valor in PERMISSOES else "padrao"
+
+
 _SIM = {"sim", "pode", "pode sim", "confirmo", "confirma", "autorizo", "ok", "manda",
         "manda ver", "faz", "faca", "faça", "claro", "isso", "positivo", "s", "yes", "y",
         "aprovar", "aprovado", "executa", "executar", "vai"}
