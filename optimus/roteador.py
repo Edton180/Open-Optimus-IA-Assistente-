@@ -79,10 +79,25 @@ INTENCOES: list[tuple[str, list[str]]] = [
      r"\borganiz", ["organizar_desfazer"]),
     (r"\bbibliotec", ["biblioteca_indexar", "biblioteca_listar", "biblioteca_esquecer",
                        "consultar_conhecimento"]),
+    (r"\b(minha agenda|na agenda|compromisso|calendario|reuniao|reunioes|meu dia|"
+     r"minha semana|o que tenho (hoje|amanha))",
+     ["agenda_ver", "listar_lembretes", "tarefas_listar"]),
     (r"\b(lembre(-| )?me|me lembr|lembrete|alarme|despert|timer|cronometro|contagem regressiva|"
      r"avise[- ]me|me avis|agend)",
      ["criar_lembrete", "listar_lembretes", "cancelar_lembretes",
       "timer_criar", "timers_listar", "timer_cancelar"]),
+    (r"\b(tarefa|tarefas|to-?do|pendencia|subtarefa|prioridade|prazo)",
+     ["tarefa_criar", "tarefas_listar", "tarefa_concluir", "tarefa_apagar"]),
+    (r"\b(pomodoro|modo foco|foco de \d+|sessao de foco|vou estudar)",
+     ["pomodoro_iniciar", "pomodoro_parar", "timers_listar"]),
+    (r"\b(mais rapido|acelera|limp(a|ar|eza)|temporari|lixo do pc|inicializa|abre(m)? (junto|com o)|"
+     r"otimiz)", ["pc_examinar", "pc_limpar_temporarios", "inicializacao_desativar",
+                   "inicializacao_reativar"]),
+    (r"\b(claude code|codex|manda (pro|para o) (claude|codex)|trabalho \d+|como esta o trabalho)",
+     ["programar_com", "trabalhos_ver", "trabalho_parar"]),
+    (r"\b(spotify|fila|o que (ta|esta) tocando|que musica|caixa|caixinha|chromecast|dlna|"
+     r"toca (na|no)|tocar (na|no))",
+     ["spotify", "caixas_procurar", "tocar_na_caixa", "midia"]),
     (r"\b(habito|habitos|meta diaria|sequencia de dias|dias seguidos|streak)",
      ["habito_criar", "habito_marcar", "habitos_listar", "habito_apagar"]),
     (r"\b(rotina|rotinas|sequencia de passos|automatiz|quando eu disser|ao dizer)",

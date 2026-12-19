@@ -788,9 +788,11 @@ function mostrarLembretes(avisos) {
     if (avisados.has(chave)) continue;
     avisados.add(chave);
     if (Date.now() / 1000 - a.quando > 60) continue;
+    const rotulo = { alerta_pc: "⚠️ **Atenção:**", tarefa: "☑️ **Tarefa:**", timer: "⏱️ **Timer:**" }[a.tipo] || "⏰ **Lembrete:**";
+    adicionarMensagem("optimus", `${rotulo} ${a.texto}`, { nome: "Aviso" });
+    if (a.silencioso) continue; // jogo ou vídeo em tela cheia: guarda sem interromper
     if ("Notification" in window && Notification.permission === "granted") new Notification("Optimus", { body: a.texto, icon: "/icone-192.png" });
-    adicionarMensagem("optimus", `⏰ **Lembrete:** ${a.texto}`, { nome: "Lembrete" });
-    if (estado.falar || aoVivo.ligado) falar("Lembrete: " + a.texto);
+    if (estado.falar || aoVivo.ligado) falar(a.tipo === "lembrete" || !a.tipo ? "Lembrete: " + a.texto : a.texto);
   }
 }
 

@@ -43,7 +43,7 @@ _reinicio_solicitado = threading.Event()
 API_CONTRATO = 3
 ESTATICOS = Path(__file__).parent / "static"
 _SEGREDOS = ("chave_api", "token", "senha", "elevenlabs_chave", "token_comando",
-             "token_agenda")
+             "token_agenda", "refresh_token", "calendarios_ics")
 
 
 class Tarefa:
@@ -106,7 +106,8 @@ class Estado:
         self._motor_lock = threading.Lock()
         self._motor_atualizando = False
         optimus.iniciar_lembretes(lambda l: self.avisos.append(
-            {"tipo": l.get("tipo", "lembrete"), "texto": l["texto"], "quando": time.time()}))
+            {"tipo": l.get("tipo", "lembrete"), "texto": l["texto"], "quando": time.time(),
+             "silencioso": bool(l.get("silencioso"))}))
         optimus.iniciar_copiados()
 
     def _atualizar_motor_status(self) -> None:
@@ -492,7 +493,12 @@ class Manipulador(BaseHTTPRequestHandler):
         token = optimus.config.get("web", "token_agenda", "") or ""
         if not (self._credenciais_validas() or (token and hmac.compare_digest(chave, token))):
             return self._json({"erro": "chave da agenda inválida"}, 401)
-        ics = celular.agenda_ics(optimus.banco.lembretes(pendentes=True),
+        itens = optimus.banco.lembretes(pendentes=True)
+        # Tarefas com prazo também aparecem no calendário do iPhone/Google.
+        itens += [{"uid": f"tarefa-{t['id']}", "id": t["id"], "quando": t["prazo"],
+                   "texto": f"☐ {t['titulo']}", "repetir_minutos": t["repetir_dias"] * 1440}
+                  for t in optimus.banco.listar_tarefas() if t["prazo"]]
+        ics = celular.agenda_ics(itens,
                                  nome=optimus.config.get("geral", "nome") or "Optimus")
         self._bytes(ics.encode("utf-8"), "text/calendar; charset=utf-8")
 
@@ -1106,6 +1112,8 @@ class Manipulador(BaseHTTPRequestHandler):
                     continue
                 for chave, valor in (valores or {}).items():
                     if isinstance(valor, str) and "••••••" in valor:  # mascarado na tela: mantém
+                        continue
+                    if valor == ["••••••"] or valor == "••••••":
                         continue
                     optimus.config.definir(secao, chave, valor)
             optimus.config.salvar()

@@ -37,6 +37,9 @@ class Optimus:
         self.motor = criar_motor(self.config)
         self._lembretes: threading.Thread | None = None
         self._copiados: threading.Thread | None = None
+        from optimus.tools.manutencao import AlertaRecursos
+
+        self._alerta_recursos = AlertaRecursos()
         self.aviso_atualizacao: dict | None = None
         if self.config.get("atualizacao", "ao_iniciar", False):
             threading.Thread(target=self._verificar_atualizacao, daemon=True,
@@ -83,15 +86,35 @@ class Optimus:
         return self.config.get("motor", "modelo") or self.perfil.modelo
 
     def _verificar_avisos(self, avisar: Callable[[dict[str, Any]], None]) -> None:
-        """Uma passada: lembretes vencidos e timers que chegaram ao fim."""
+        """Uma passada: lembretes vencidos, timers no fim, prazos de tarefas e PC no limite.
+        Em jogo/vídeo em tela cheia os avisos saem marcados como silenciosos (sem voz)."""
+        silencioso = False
+        if self.config.get("presenca", "silencio_tela_cheia", True):
+            from optimus.presenca import em_tela_cheia
+
+            silencioso = em_tela_cheia()
+        saida = avisar
+        if silencioso:
+            def saida(aviso):
+                avisar({**aviso, "silencioso": True})
         for lembrete in self.banco.lembretes_vencidos():
-            avisar(lembrete)
+            saida(lembrete)
             self.banco.concluir_lembrete(lembrete)
         for timer in self.banco.timers_vencidos():
             nome = (timer.get("nome") or "Timer").strip() or "Timer"
-            avisar({"tipo": "timer", "id": timer["id"], "nome": nome,
-                    "texto": f"Timer '{nome}' terminou."})
+            saida({"tipo": "timer", "id": timer["id"], "nome": nome,
+                   "texto": f"Timer '{nome}' terminou."})
             self.banco.marcar_timer_tocado(timer["id"])
+        for tarefa in self.banco.tarefas_para_avisar():
+            atrasada = tarefa["prazo"] <= time.time()
+            saida({"tipo": "tarefa", "id": tarefa["id"],
+                   "texto": f"Tarefa '{tarefa['titulo']}' " +
+                            ("chegou ao prazo." if atrasada else
+                             f"vence em {max(1, round((tarefa['prazo'] - time.time()) / 60))} "
+                             "minutos.")})
+            self.banco.marcar_tarefa_avisada(tarefa["id"])
+        for alerta in self._alerta_recursos.verificar(self.config):
+            saida(alerta)
 
     def iniciar_lembretes(self, avisar: Callable[[dict[str, Any]], None]) -> None:
         if self._lembretes and self._lembretes.is_alive():

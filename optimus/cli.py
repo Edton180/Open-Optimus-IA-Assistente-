@@ -84,7 +84,8 @@ def cmd_chat(args) -> int:
                                                     f"{agente.modo}", "90"))
     print(_c("Escreva e aperte Enter. /sair para sair, /nova para limpar a conversa.", "90"))
     optimus.iniciar_lembretes(lambda l: print(_c(
-        f"\n⏰ {l['texto'] if l.get('tipo') == 'timer' else 'Lembrete: ' + l['texto']}", "95")))
+        f"\n⏰ {l['texto'] if l.get('tipo') in ('timer', 'tarefa', 'alerta_pc') else 'Lembrete: ' + l['texto']}",
+        "95")))
     optimus.iniciar_copiados()
     historico: list[dict] = []
     while True:
@@ -143,6 +144,65 @@ def cmd_voz(args) -> int:
         print(_c(f"Voz indisponível: {erro}\nInstale com: pip install "
                  "\"optimus-assistente[voz]\"", "91"))
         return 1
+    return 0
+
+
+def cmd_ensinar_chamado(args) -> int:
+    """Grava o chamado 4 vezes, guarda como o reconhecedor ouve a sua voz e testa."""
+    from optimus.voice.stt import (Ouvinte, contem_palavra_ativacao, gravar_ate_silencio,
+                                   variantes_do_chamado)
+
+    config = cfg.carregar()
+    palavra = config.get("voz", "palavra_ativacao") or "optimus"
+    try:
+        ouvinte = Ouvinte(config.get("voz", "modelo_stt") or "small")
+        ouvidas = []
+        for n in range(1, args.vezes + 1):
+            input(f"[{n}/{args.vezes}] Aperte Enter e diga só \"{palavra}\"...")
+            audio = gravar_ate_silencio()
+            ouvido = ouvinte.transcrever(audio) if audio is not None else ""
+            print(f"   ouvi: {ouvido or '(nada)'}")
+            ouvidas.append(ouvido)
+        novas = variantes_do_chamado(ouvidas, palavra)
+        atuais = list(config.get("voz", "palavra_variantes", []) or [])
+        config.definir("voz", "palavra_variantes", atuais + [v for v in novas if v not in atuais])
+        config.salvar()
+        print(_c(f"Aprendi {len(novas)} forma(s) nova(s): {', '.join(novas) or 'nenhuma'}", "92"))
+        input("Teste: aperte Enter e chame de novo...")
+        audio = gravar_ate_silencio()
+        ouvido = ouvinte.transcrever(audio) if audio is not None else ""
+        achou, _ = contem_palavra_ativacao(ouvido, palavra,
+                                           config.get("voz", "palavra_variantes", []))
+        print(_c("Reconheci o chamado!", "92") if achou else
+              _c(f"Não reconheci (ouvi: {ouvido or 'nada'}). Rode de novo em silêncio.", "93"))
+        return 0 if achou else 1
+    except (ImportError, OSError) as erro:
+        print(_c(f"Voz indisponível: {erro}", "91"))
+        return 1
+
+
+def cmd_spotify(args) -> int:
+    from optimus.tools import musica
+
+    config = cfg.carregar()
+    if args.acao == "sair":
+        config.definir("spotify", "refresh_token", "")
+        config.salvar()
+        print("Spotify desconectado.")
+        return 0
+    client_id = args.client_id or config.get("spotify", "client_id", "")
+    if not client_id:
+        print("Crie um app em https://developer.spotify.com/dashboard com o endereço de retorno "
+              f"{musica.RETORNO} e rode: optimus spotify login <client_id>")
+        return 1
+    print("Abrindo o navegador para você autorizar o Optimus no Spotify...")
+    try:
+        musica.login(config, client_id, abrir=lambda u: (print(u), __import__(
+            "webbrowser").open(u)))
+    except Exception as erro:  # noqa: BLE001
+        print(_c(f"Não deu certo: {erro}", "91"))
+        return 1
+    print(_c("Spotify conectado!", "92"))
     return 0
 
 
@@ -646,6 +706,13 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("tarefa", help="modo autônomo")
     p.add_argument("objetivo")
     p.set_defaults(func=cmd_tarefa)
+    p = sub.add_parser("ensinar-chamado", help="grava seu chamado 4 vezes para eu reconhecer")
+    p.add_argument("--vezes", type=int, default=4)
+    p.set_defaults(func=cmd_ensinar_chamado)
+    p = sub.add_parser("spotify", help="conectar o Spotify (login uma vez)")
+    p.add_argument("acao", choices=["login", "sair"])
+    p.add_argument("client_id", nargs="?", default="")
+    p.set_defaults(func=cmd_spotify)
     p = sub.add_parser("startup", help="iniciar junto com o computador")
     p.add_argument("acao", choices=["install", "remove", "status", "restart", "logs"])
     p.add_argument("--sem-navegador", action="store_true",
