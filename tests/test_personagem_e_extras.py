@@ -126,11 +126,73 @@ def test_otimizacao_profunda_e_desfazer(ctx, monkeypatch, tmp_path):
     assert "erro" in manutencao.pc_otimizar_profundo(ctx, "turbo", rodar=_Rodar())
 
 
-def test_otimizacao_so_no_windows(ctx, monkeypatch):
+def test_otimizacao_nao_existe_no_linux(ctx, monkeypatch):
     from optimus.tools import manutencao
 
     monkeypatch.setattr(manutencao, "sistema", lambda: "linux")
-    assert "Windows" in manutencao.pc_otimizar_profundo(ctx)["erro"]
+    assert "Windows e macOS" in manutencao.pc_otimizar_profundo(ctx)["erro"]
+
+
+def test_otimizacao_no_mac_e_desfazer(ctx, monkeypatch, tmp_path):
+    from optimus.tools import manutencao
+
+    monkeypatch.setattr(manutencao, "sistema", lambda: "macos")
+    monkeypatch.setattr(manutencao, "pasta_base", lambda: tmp_path)
+    chamadas = []
+
+    def rodar(args):
+        chamadas.append(args)
+        if args[:2] == ["defaults", "read"]:
+            if args[3] == "autohide-delay":
+                return SimpleNamespace(returncode=0, stdout="0.5\n", stderr="")
+            if args[3] == "launchanim":
+                return SimpleNamespace(returncode=0, stdout="1\n", stderr="")
+            return SimpleNamespace(returncode=1, stdout="", stderr="does not exist")
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    r = manutencao.pc_otimizar_profundo(ctx, "dock", rodar=rodar)
+    assert r["feitos"] == ["Dock mais rápido (sem atraso e sem animação ao abrir apps)"]
+    assert ["defaults", "write", "com.apple.dock", "launchanim", "-bool", "false"] in chamadas
+    assert ["killall", "Dock"] in chamadas
+    assert not any(c[0] in ("powershell", "reg", "powercfg") for c in chamadas)
+    assert "erro" in manutencao.pc_otimizar_profundo(ctx, "energia", rodar=rodar)
+    chamadas.clear()
+    manutencao.pc_otimizacao_desfazer(ctx, rodar=rodar)
+    assert ["defaults", "write", "com.apple.dock", "autohide-delay", "-float", "0.5"] in chamadas
+    assert ["defaults", "write", "com.apple.dock", "launchanim", "-bool", "true"] in chamadas
+    assert ["defaults", "delete", "com.apple.dock", "autohide-time-modifier"] in chamadas
+
+
+def test_notificacoes_do_mac_saem_do_banco(tmp_path):
+    import plistlib
+    import sqlite3
+
+    from optimus import notificacoes
+
+    banco = tmp_path / "db"
+    con = sqlite3.connect(banco)
+    con.execute("CREATE TABLE record (rec_id INTEGER PRIMARY KEY, data BLOB)")
+    regs = [{"app": "net.whatsapp.WhatsApp", "req": {"titl": "Ana", "body": "Chego às 8"}},
+            {"app": "com.apple.mail", "req": {"titl": "", "body": ""}},
+            {"app": "ru.keepcoder.Telegram", "req": {"titl": "Grupo", "subt": "Leo", "body": "oi"}}]
+    for r in regs:
+        con.execute("INSERT INTO record (data) VALUES (?)", (plistlib.dumps(r, fmt=plistlib.FMT_BINARY),))
+    con.execute("INSERT INTO record (data) VALUES (?)", (b"lixo",))
+    con.commit()
+    con.close()
+    ultimo, novas = notificacoes.ler_novas_mac(banco, 0)
+    assert ultimo == 4
+    assert novas == [("WhatsApp", "Ana", "Chego às 8"), ("Telegram", "Grupo", "Leo oi")]
+    assert notificacoes.ler_novas_mac(banco, 4) == (4, [])
+
+
+def test_tela_cheia_no_mac():
+    from optimus import presenca
+
+    sim = lambda *_a, **_k: SimpleNamespace(returncode=0, stdout="true\n")  # noqa: E731
+    sem_permissao = lambda *_a, **_k: SimpleNamespace(returncode=1, stdout="")  # noqa: E731
+    assert presenca._mac(sim) is True
+    assert presenca._mac(sem_permissao) is False
 
 
 # --------------------------------------------------------------------------- notificações

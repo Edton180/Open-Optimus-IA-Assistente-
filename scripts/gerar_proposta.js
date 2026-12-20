@@ -62,7 +62,7 @@ const novidades = [
   ["Personagem que fala", "47 personagens (animais, dragões, elfos, fadas, sereias, robôs, anime), 53 conjuntos e espadas; falam, reagem ao toque e viram logo."],
   ["Produtividade", "Tarefas com prazo e subtarefas, Pomodoro, Google Agenda, Todoist e o bom dia completo."],
   ["Música e conexões", "Spotify, caixas e TVs da casa, WhatsApp, e-mails, automações, Smart Life e Claude Code ou Codex."],
-  ["Cuidar do PC", "Otimização do Windows com ponto de restauração, alertas, limpeza segura e instaladores prontos."],
+  ["Cuidar do PC", "Otimização do Windows (com ponto de restauração) e do Mac, alertas, limpeza segura e instaladores prontos."],
 ];
 
 const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
@@ -135,7 +135,7 @@ ul { margin: 0 0 4mm; padding-left: 6mm; line-height: 1.7; }
 ${paginasTelas}
 <section class="pagina">
   <h2>3. Tecnologia e instalação</h2>
-  <p>Python 3.10 ou mais novo. Windows 10/11, Linux (Ubuntu, Fedora, Arch) e Android (Termux). IA local
+  <p>Python 3.10 ou mais novo. Windows 10/11, macOS 12+ (Intel e Apple Silicon), Linux (Ubuntu, Fedora, Arch) e Android (Termux). IA local
   (Ollama, llama.cpp, LM Studio) escolhida pelo hardware, de um notebook com 4 GB de RAM a estações com várias
   placas de vídeo, ou nuvem (OpenAI, Claude, Gemini, Groq, NVIDIA, OpenRouter, DeepSeek).</p>
   <p>Instalação e configuração feitas pelo desenvolvedor, com domínio e https. Atualizações com novas versões,

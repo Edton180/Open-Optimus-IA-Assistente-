@@ -55,6 +55,9 @@ Funções de assistente de produtividade (ideias inspiradas no Kobi, código pr�
   completos. Guarda-roupa com cabelos, barbas, máscaras, calças, bermudas, saias, tênis, botas,
   sandálias, chinelos, luvas, capacetes (moto, obra, viking, cavaleiro, bombeiro) e roupas novas
   (ninja, herói com capa, armadura, uniforme escolar, marinheiro, gala, quimono...).
+- **macOS:** CI roda os testes também num Mac (macos-latest); otimização profunda no Mac
+  (janelas, Dock e Finder sem animações, com desfazer); notificações de outros apps no painel
+  (com Acesso Total ao Disco); a ilha some durante jogos e vídeos em tela cheia no Mac.
 - **Personagens épicos:** dragão, dragão serpente, elfo, fada, anão, sereia/tritão, centauro e
   ciclope (17 tipos e 47 personagens prontos, com cavaleiros, Papai Noel e Mamãe Noel). Itens na
   mão (espadas, espada e escudo, katana, sabre de energia, machado, martelo, cajado, varinha,

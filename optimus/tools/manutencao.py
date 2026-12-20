@@ -320,6 +320,56 @@ AJUSTES_PROFUNDOS: dict[str, dict[str, Any]] = {
 }
 
 
+# macOS: só preferências do próprio usuário (`defaults`), sem administrador. Os valores antigos
+# vão para o mesmo backup e `pc_otimizacao_desfazer` devolve tudo.
+AJUSTES_MAC: dict[str, dict[str, Any]] = {
+    "animacoes": {"nome": "Janelas abrindo sem animação",
+                  "defaults": [("NSGlobalDomain", "NSAutomaticWindowAnimationsEnabled", "-bool", "false"),
+                               ("NSGlobalDomain", "NSWindowResizeTime", "-float", "0.001")]},
+    "dock": {"nome": "Dock mais rápido (sem atraso e sem animação ao abrir apps)", "reiniciar": "Dock",
+             "defaults": [("com.apple.dock", "autohide-delay", "-float", "0"),
+                          ("com.apple.dock", "autohide-time-modifier", "-float", "0.2"),
+                          ("com.apple.dock", "launchanim", "-bool", "false")]},
+    "finder": {"nome": "Finder sem animações", "reiniciar": "Finder",
+               "defaults": [("com.apple.finder", "DisableAllAnimations", "-bool", "true")]},
+}
+
+
+def _valor_defaults(tipo: str, antigo: str) -> str:
+    if tipo == "-bool":
+        return "true" if antigo.strip().lower() in ("1", "true", "yes") else "false"
+    return antigo.strip()
+
+
+def _otimizar_mac(escolhidos: list[str], rodar) -> dict[str, Any]:
+    backup: dict[str, Any] = {"quando": time.time(), "sistema": "macos", "defaults": [],
+                              "reiniciar": []}
+    feitos, falhas = [], []
+    for nome in escolhidos:
+        ajuste = AJUSTES_MAC[nome]
+        r = None
+        for dominio, chave, tipo, valor in ajuste["defaults"]:
+            lido = rodar(["defaults", "read", dominio, chave])
+            backup["defaults"].append([dominio, chave, tipo,
+                                       lido.stdout.strip() if lido.returncode == 0 else None])
+            r = rodar(["defaults", "write", dominio, chave, tipo, valor])
+            if r.returncode != 0:
+                break
+        if r is not None and r.returncode == 0:
+            feitos.append(ajuste["nome"])
+            if ajuste.get("reiniciar"):
+                backup["reiniciar"].append(ajuste["reiniciar"])
+                rodar(["killall", ajuste["reiniciar"]])
+        else:
+            falhas.append(ajuste["nome"])
+    _backup_otimizacao().write_text(json.dumps(backup, ensure_ascii=False, indent=2), "utf-8")
+    saida = {"feitos": feitos, "mensagem": "Pronto. Algumas mudanças aparecem depois de sair e "
+             "entrar de novo no Mac. Para voltar: 'desfaz a otimização'."}
+    if falhas:
+        saida["falhas"] = falhas
+    return saida
+
+
 def _backup_otimizacao() -> Path:
     pasta = pasta_base() / "otimizacao"
     pasta.mkdir(parents=True, exist_ok=True)
@@ -356,23 +406,28 @@ def criar_ponto_restauracao(rodar=None) -> tuple[bool, str]:
 
 @ferramenta(
     "pc_otimizar_profundo",
-    "Otimização profunda do Windows: cria um ponto de restauração e só então aplica ajustes "
+    "Otimização profunda. Windows: cria um ponto de restauração e só então aplica ajustes "
     "(alto desempenho, efeitos visuais, apps em segundo plano, dicas do Windows, gravação de "
-    "jogos, cache de DNS). Sem 'ajustes' aplica todos. Precisa abrir o Optimus como "
-    "administrador. Dá para desfazer com pc_otimizacao_desfazer.",
-    {"ajustes": texto("Quais, separados por vírgula: " + ", ".join(AJUSTES_PROFUNDOS))},
+    "jogos, cache de DNS); precisa abrir o Optimus como administrador. macOS: janelas, Dock e "
+    "Finder sem animações (preferências do usuário, sem administrador). Sem 'ajustes' aplica "
+    "todos. Dá para desfazer com pc_otimizacao_desfazer.",
+    {"ajustes": texto("Quais, separados por vírgula. Windows: " + ", ".join(AJUSTES_PROFUNDOS)
+                      + ". macOS: " + ", ".join(AJUSTES_MAC))},
     grupo="sistema", risco=CRITICO, obrigatorios=[],
 )
 def pc_otimizar_profundo(ctx, ajustes: str = "", rodar=None):
-    if sistema() != "windows":
-        return {"erro": "A otimização profunda é só para Windows. No Linux e no macOS use "
+    so = sistema()
+    if so not in ("windows", "macos"):
+        return {"erro": "A otimização profunda é para Windows e macOS. No Linux use "
                         "pc_examinar e pc_limpar_temporarios."}
     rodar = rodar or _rodar_padrao
-    escolhidos = [a.strip() for a in (ajustes or "").split(",") if a.strip()] or list(AJUSTES_PROFUNDOS)
-    desconhecidos = [a for a in escolhidos if a not in AJUSTES_PROFUNDOS]
+    opcoes = AJUSTES_MAC if so == "macos" else AJUSTES_PROFUNDOS
+    escolhidos = [a.strip() for a in (ajustes or "").split(",") if a.strip()] or list(opcoes)
+    desconhecidos = [a for a in escolhidos if a not in opcoes]
     if desconhecidos:
-        return {"erro": f"Não conheço: {', '.join(desconhecidos)}. Opções: "
-                        + ", ".join(AJUSTES_PROFUNDOS)}
+        return {"erro": f"Não conheço: {', '.join(desconhecidos)}. Opções: " + ", ".join(opcoes)}
+    if so == "macos":
+        return _otimizar_mac(escolhidos, rodar)
     ok, msg = criar_ponto_restauracao(rodar)
     if not ok:
         return {"erro": "Não mudei nada: não consegui criar o ponto de restauração ("
@@ -408,8 +463,8 @@ def pc_otimizar_profundo(ctx, ajustes: str = "", rodar=None):
 
 @ferramenta(
     "pc_otimizacao_desfazer",
-    "Desfaz a última otimização profunda do Windows (volta os valores antigos e o plano de "
-    "energia). Para desfazer tudo de uma vez, use também o ponto de restauração do Windows.",
+    "Desfaz a última otimização profunda (Windows: volta os valores antigos e o plano de "
+    "energia, e ainda há o ponto de restauração; macOS: volta as preferências de antes).",
     grupo="sistema", risco=CRITICO, obrigatorios=[],
 )
 def pc_otimizacao_desfazer(ctx, rodar=None):
@@ -418,6 +473,13 @@ def pc_otimizacao_desfazer(ctx, rodar=None):
         return {"erro": "Não há otimização para desfazer."}
     rodar = rodar or _rodar_padrao
     backup = json.loads(arquivo.read_text("utf-8"))
+    for dominio, chave, tipo, antigo in reversed(backup.get("defaults", [])):
+        if antigo is None:
+            rodar(["defaults", "delete", dominio, chave])
+        else:
+            rodar(["defaults", "write", dominio, chave, tipo, _valor_defaults(tipo, antigo)])
+    for app in backup.get("reiniciar", []):
+        rodar(["killall", app])
     for chave, valor, tipo, antigo in reversed(backup.get("registro", [])):
         if antigo is None:
             rodar(["reg", "delete", chave, "/v", valor, "/f"])

@@ -64,12 +64,23 @@ modelo, cria o atalho **Optimus** em `~/Applications` e liga o início automáti
 Nos Macs com chip Apple (M1 a M4) o Ollama usa a GPU integrada, então modelos maiores rodam bem.
 
 No Mac o Optimus controla: volume e mídia (Spotify e Música), brilho, abrir apps pelo nome, desligar,
-reiniciar, suspender e bloquear, Bluetooth, webcams e quem está na rede. Na primeira vez o macOS pede
-permissões (microfone, câmera, Automação para o Spotify/Música); aceite em Ajustes do Sistema >
-Privacidade e Segurança.
+reiniciar, suspender e bloquear, Bluetooth, webcams e quem está na rede. Também funcionam no Mac:
+a ilha no topo, os widgets e o modo imersivo (`pip install pywebview`), o personagem e o guarda-roupa,
+segurar uma tecla para falar, a otimização profunda (janelas, Dock e Finder sem animações, com
+"desfaz a otimização") e as notificações de outros apps no painel.
 
-> O suporte ao Mac foi testado com o sistema simulado, não num Mac de verdade. Se algo falhar, abra um
-> issue com a saída de `optimus doutor`.
+Na primeira vez o macOS pede permissões; aceite em Ajustes do Sistema > Privacidade e Segurança:
+
+| Permissão | Para quê |
+| --- | --- |
+| Microfone e Câmera | Falar com o Optimus e webcams |
+| Automação | Spotify, Música e saber se a janela da frente está em tela cheia |
+| Acessibilidade | Segurar uma tecla para falar e esconder a ilha durante jogos e vídeos em tela cheia |
+| Acesso Total ao Disco | Só se ligar `[notificacoes] ativo = true`: ler as notificações (WhatsApp, Telegram...) |
+
+> O CI roda todos os testes num Mac do GitHub (macos-latest) a cada mudança. Microfone, câmera e as
+> permissões acima não dá para testar lá; se algo falhar no seu Mac, abra um issue com a saída de
+> `optimus doutor`.
 
 ## Android (Termux)
 
