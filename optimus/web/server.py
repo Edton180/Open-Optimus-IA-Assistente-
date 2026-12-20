@@ -381,7 +381,7 @@ class Manipulador(BaseHTTPRequestHandler):
         else:
             opcoes["start_new_session"] = True
         try:
-            subprocess.Popen(comando, **opcoes)
+            janelas.lancar(comando, **opcoes)
         except OSError as erro:
             return {"ok": False, "erro": f"não abriu a janela: {erro}"}
         return {"ok": True, "janela": True, "modo": "janela"}

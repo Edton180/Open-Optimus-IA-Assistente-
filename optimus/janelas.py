@@ -66,6 +66,11 @@ CAMINHOS_NAVEGADOR = (
 )
 
 
+def lancar(comando: list[str], **opcoes) -> None:
+    """Abre um programa solto deste processo (ponto de troca nos testes)."""
+    subprocess.Popen(comando, **opcoes)
+
+
 def navegador_app() -> str | None:
     """Chrome, Edge, Chromium ou Brave: abrem uma página como janela própria (--app)."""
     for nome in NAVEGADORES:
@@ -93,7 +98,7 @@ def abrir_como_app(url: str, largura: int, altura: int, x: int | None = None, y:
     else:
         opcoes["start_new_session"] = True
     try:
-        subprocess.Popen(comando, **opcoes)
+        lancar(comando, **opcoes)
     except OSError:
         return False
     return True

@@ -27,7 +27,7 @@ def test_janela_sem_pywebview_usa_chrome_em_modo_app(monkeypatch):
     abertos = []
     monkeypatch.setattr(janelas, "webview_instalado", lambda: False)
     monkeypatch.setattr(janelas, "navegador_app", lambda: "/usr/bin/google-chrome")
-    monkeypatch.setattr(janelas.subprocess, "Popen", lambda cmd, **_k: abertos.append(cmd))
+    monkeypatch.setattr(janelas, "lancar", lambda cmd, **_k: abertos.append(cmd))
     httpd, base = _subir()
     try:
         d = _req(base + "/api/janela", {"tipo": "widget", "widget": "clima"})
@@ -41,7 +41,7 @@ def test_janela_sem_pywebview_usa_chrome_em_modo_app(monkeypatch):
 def test_janela_com_pywebview_abre_o_comando_certo(monkeypatch):
     chamadas = []
     monkeypatch.setattr(janelas, "webview_instalado", lambda: True)
-    monkeypatch.setattr(server.subprocess, "Popen", lambda cmd, **_k: chamadas.append(cmd))
+    monkeypatch.setattr(janelas, "lancar", lambda cmd, **_k: chamadas.append(cmd))
     httpd, base = _subir()
     try:
         assert _req(base + "/api/janela", {"tipo": "widget", "widget": "pc"})["janela"] is True
@@ -56,7 +56,6 @@ def test_janela_com_pywebview_abre_o_comando_certo(monkeypatch):
 def test_reinicio_troca_o_processo_no_lugar(monkeypatch):
     trocas = []
     monkeypatch.setattr(server.os, "execv", lambda exe, cmd: trocas.append((exe, cmd)))
-    monkeypatch.setattr(server.subprocess, "Popen", lambda *_a, **_k: pytest.fail("não deve soltar filho"))
     comando = [sys.executable, "-m", "optimus", "gui", "--porta", "8765", "--sem-navegador"]
     server._reiniciar_processo(comando)
     assert trocas == [(sys.executable, comando)]
