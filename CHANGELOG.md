@@ -2,6 +2,18 @@
 
 ## 0.2 (em andamento)
 
+Correções do teste em PC real (Ubuntu, 7 GB):
+
+- **Atualizar pelo painel não derruba mais o Optimus.** No Linux e no macOS o processo se troca
+  pela versão nova (`os.execv`): mesmo PID, mesmo terminal, e o serviço do systemd não o mata. No
+  Windows, a saída da versão nova vai para `logs/reinicio.log` e o terminal avisa se ela parar.
+- **Barra lateral rola:** em telas baixas, Configurações e o histórico ficavam cortados.
+- **Topo, Imersivo e Widgets abrem como janelas de verdade** a partir do painel: com o pywebview,
+  ilha fixa no topo e widgets sem borda; sem ele, janela própria do Chrome/Edge (modo aplicativo).
+  Abertos numa aba comum, mostram uma prévia com o botão "Fixar" e a galeria de widgets.
+- **Erros honestos:** "Sem conexão" só aparece quando o servidor está fora do ar; outro erro da
+  tela mostra a mensagem real. Com pouca memória livre, só o modelo principal é pré-carregado.
+
 Funções de assistente de produtividade (ideias inspiradas no Kobi, código próprio):
 
 - **Tarefas completas:** prioridade (alta, normal, baixa), prazo ("sexta 10h"), aviso antes do

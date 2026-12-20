@@ -769,7 +769,13 @@ async function atualizarSistema() {
     $("#perfil-hardware").textContent = d.resumo;
     $("#avisos").innerHTML = d.avisos.length ? d.avisos.slice().reverse().map((a) => `<li><span>⏰ ${esc(a.texto)}</span><small>${quando(a.quando)}</small></li>`).join("") : '<li class="sutil">Nenhum aviso</li>';
     mostrarLembretes(d.avisos);
-  } catch (e) { if (e.message !== "senha") definirEstado("erro", "Sem conexão com o Optimus"); }
+  } catch (e) {
+    if (e.message === "senha") return;
+    // Falha de rede = servidor fora do ar. Outro erro é defeito da tela: mostra qual.
+    const foraDoAr = e instanceof TypeError && /fetch|network|Load failed/i.test(e.message);
+    if (foraDoAr) definirEstado("erro", "Optimus fora do ar. Abra de novo com: optimus gui");
+    else { console.error("Painel do sistema:", e); definirEstado("erro", "Erro no painel: " + e.message); }
+  }
 }
 const historicoCpu = [];
 document.addEventListener("click", async (e) => {

@@ -11,7 +11,11 @@ navegador. Se a interface do Optimus ainda não estiver rodando, sobe junto, só
 
 from __future__ import annotations
 
+import os
+import shutil
 import socket
+import subprocess
+import sys
 import threading
 import time
 import webbrowser
@@ -32,6 +36,8 @@ def _porta_aberta(porta: int) -> bool:
 
 def garantir_servidor(config=None) -> str:
     """Endereço da interface local; sobe o servidor em segundo plano se precisar."""
+    if os.environ.get("OPTIMUS_URL_BASE"):  # aberto pelo próprio painel: usa o servidor dele
+        return os.environ["OPTIMUS_URL_BASE"].rstrip("/")
     config = config or cfg.carregar()
     porta = int(config.get("web", "porta", 8765) or 8765)
     if not _porta_aberta(porta):
@@ -45,6 +51,63 @@ def garantir_servidor(config=None) -> str:
                 break
             time.sleep(0.1)
     return f"http://127.0.0.1:{porta}"
+
+
+NAVEGADORES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+               "microsoft-edge", "microsoft-edge-stable", "brave-browser", "msedge", "chrome")
+CAMINHOS_NAVEGADOR = (
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+)
+
+
+def lancar(comando: list[str], **opcoes) -> None:
+    """Abre um programa solto deste processo (ponto de troca nos testes)."""
+    subprocess.Popen(comando, **opcoes)
+
+
+def navegador_app() -> str | None:
+    """Chrome, Edge, Chromium ou Brave: abrem uma página como janela própria (--app)."""
+    for nome in NAVEGADORES:
+        caminho = shutil.which(nome)
+        if caminho:
+            return caminho
+    return next((c for c in CAMINHOS_NAVEGADOR if os.path.isfile(c)), None)
+
+
+def abrir_como_app(url: str, largura: int, altura: int, x: int | None = None, y: int = 0,
+                   tela_cheia: bool = False) -> bool:
+    """Sem o pywebview: janela sem barra de endereço do Chrome/Edge (modo aplicativo)."""
+    binario = navegador_app()
+    if not binario:
+        return False
+    comando = [binario, f"--app={url}", f"--window-size={largura},{altura}"]
+    if x is not None:
+        comando.append(f"--window-position={x},{y}")
+    if tela_cheia:
+        comando.append("--start-fullscreen")
+    opcoes: dict = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
+                    "stderr": subprocess.DEVNULL}
+    if sys.platform == "win32":
+        opcoes["creationflags"] = getattr(subprocess, "DETACHED_PROCESS", 0)
+    else:
+        opcoes["start_new_session"] = True
+    try:
+        lancar(comando, **opcoes)
+    except OSError:
+        return False
+    return True
+
+
+def webview_instalado() -> bool:
+    import importlib.util
+
+    return importlib.util.find_spec("webview") is not None
 
 
 def _webview():
@@ -115,7 +178,7 @@ def abrir_entalho() -> int:
     api.largura_tela = _largura_tela(webview)
     w, h = ENTALHO_FECHADO
     janela = webview.create_window(
-        "Optimus", base + "/entalho.html", width=w, height=h,
+        "Optimus", base + "/entalho.html?janela=1", width=w, height=h,
         x=max(0, (api.largura_tela - w) // 2) if api.largura_tela else None, y=0,
         frameless=True, on_top=True, transparent=True, easy_drag=True, resizable=False,
         js_api=api)

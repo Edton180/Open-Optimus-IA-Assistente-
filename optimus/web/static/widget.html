@@ -16,12 +16,30 @@
   .atrasada { color: #ff8a80; }
   .barra { height: 8px; border-radius: 6px; background: #262b36; overflow: hidden; }
   .barra i { display: block; height: 100%; background: #4a9dff; }
+  /* Aberto numa aba comum: galeria para escolher e fixar widgets na área de trabalho. */
+  body.galeria { background: radial-gradient(circle at 30% 0, #1b2740, #07090d 70%); min-height: 100%; height: auto; color: #eef1f7; }
+  .galeria header { max-width: 980px; margin: 0 auto; padding: 32px 20px 8px; }
+  .galeria header h1 { margin: 0 0 6px; font-size: 22px; }
+  .grade { max-width: 980px; margin: 0 auto; padding: 16px 20px 40px; display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .item { display: grid; gap: 8px; }
+  .item .w { height: 160px; box-shadow: 0 10px 30px #0008; border: 1px solid #ffffff14; }
+  .item button { justify-self: start; background: #4a9dff; color: #04101f; border: 0; border-radius: 10px;
+    padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+  #dica { color: #ffd479; font-size: 13px; min-height: 18px; }
 </style>
 </head>
 <body>
 <div class="w pywebview-drag-region" id="w" aria-live="polite"></div>
+<template id="modelo-galeria">
+  <header><h1>Widgets do Optimus</h1>
+    <div class="sutil">Escolha um widget e clique em “Fixar na área de trabalho”. Ele vira uma janelinha
+      sem borda que você arrasta para onde quiser.</div><div id="dica" aria-live="polite"></div></header>
+  <div class="grade" id="grade"></div>
+</template>
 <script>
-const tipo = new URLSearchParams(location.search).get("tipo") || "relogio";
+const tipo = new URLSearchParams(location.search).get("tipo");
+const galeria = !tipo && window.top === window;
 const w = document.getElementById("w");
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const lista = (itens, vazio) => itens.length ? `<ul>${itens.join("")}</ul>` : `<div class="sutil">${vazio}</div>`;
@@ -58,12 +76,40 @@ const desenhos = {
   },
 };
 
-function desenhar() { w.innerHTML = (desenhos[tipo] || desenhos.relogio)(); }
+const NOMES = { relogio: "Relógio", clima: "Clima", agenda: "Agenda", tarefas: "Tarefas", notas: "Anotações", pc: "Meu PC" };
+
+async function fixar(nome) {
+  const dica = document.getElementById("dica");
+  dica.textContent = "Abrindo…";
+  try {
+    const d = await (await fetch("/api/janela", { method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "widget", widget: nome }) })).json();
+    dica.textContent = d.janela ? `“${NOMES[nome]}” está na sua área de trabalho.`
+      : (d.erro || d.dica || "Abra o Optimus neste PC para fixar o widget.");
+  } catch { dica.textContent = "Sem conexão com o Optimus."; }
+}
+
+function desenhar() {
+  if (!galeria) { w.innerHTML = (desenhos[tipo] || desenhos.relogio)(); return; }
+  for (const nome of Object.keys(desenhos)) document.getElementById("w-" + nome).innerHTML = desenhos[nome]();
+}
 async function atualizar() {
   try { painel = await (await fetch("/api/painel", { credentials: "same-origin" })).json(); } catch { /* fica com o último */ }
   desenhar();
 }
-setInterval(tipo === "relogio" ? desenhar : atualizar, tipo === "relogio" ? 1000 : 15000);
+if (galeria) {
+  document.body.classList.add("galeria");
+  w.remove();
+  document.body.append(document.getElementById("modelo-galeria").content.cloneNode(true));
+  document.getElementById("grade").innerHTML = Object.keys(desenhos).map((nome) =>
+    `<div class="item"><div class="w" id="w-${nome}"></div><button data-fixar="${nome}">Fixar na área de trabalho</button></div>`).join("");
+  document.getElementById("grade").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-fixar]"); if (b) fixar(b.dataset.fixar);
+  });
+}
+const soRelogio = tipo === "relogio" || (!tipo && !galeria);
+setInterval(soRelogio ? desenhar : atualizar, soRelogio ? 1000 : 15000);
+if (galeria) setInterval(desenhar, 1000);
 atualizar();
 </script>
 </body>

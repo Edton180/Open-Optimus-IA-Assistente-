@@ -33,7 +33,8 @@ a { color: var(--primaria); }
 
 /* Lateral */
 #lateral { background: var(--fundo2); border-right: 1px solid var(--borda); padding: 16px;
-  display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+  display: flex; flex-direction: column; gap: 12px; overflow-y: auto; overscroll-behavior: contain; }
+#lateral > * { flex-shrink: 0; }
 .marca { display: flex; align-items: center; gap: 10px; }
 .marca-logo { width: 38px; height: 38px; }
 .marca strong { display: block; letter-spacing: .22em; font-size: 15px; }
@@ -49,7 +50,7 @@ a { color: var(--primaria); }
   color: var(--sutil); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-top: 6px; }
 .secao-titulo select { background: var(--cartao); border: 1px solid var(--borda); border-radius: 8px;
   font-size: 12px; padding: 2px 4px; text-transform: none; letter-spacing: 0; max-width: 140px; }
-#lista-conversas { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+#lista-conversas { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 0 160px; }
 #lista-conversas li { padding: 9px 10px; border-radius: 10px; cursor: pointer; display: flex;
   justify-content: space-between; gap: 6px; align-items: center; }
 #lista-conversas li:hover, #lista-conversas li.ativo { background: var(--cartao); }
@@ -539,6 +540,7 @@ body.modo-hud #modelo-texto { max-width: 22vw; }
 .hoje-atalhos a { text-decoration: none; color: var(--texto); font-size: 11.5px; padding: 4px 9px; border-radius: 99px;
   border: 1px solid var(--borda); background: var(--cartao); }
 .hoje-atalhos a:hover { border-color: var(--acento); }
+#hoje-janela { margin-top: 6px; font-size: 11.5px; }
 
 /* Guarda-roupa */
 .gr { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 18px; align-items: start; }

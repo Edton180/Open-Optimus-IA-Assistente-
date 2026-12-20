@@ -62,4 +62,20 @@
     document.getElementById("hoje-itens").innerHTML = itens.join("") || '<li class="sutil">Nada marcado. Peça "cria uma tarefa…"</li>';
   }
   setInterval(atualizar, 10000); atualizar();
+
+  // Topo e Imersivo abrem como janelas de verdade neste PC (pywebview). Sem ele, ou
+  // vindo do celular, a mesma página abre numa aba, como antes.
+  const aviso = document.getElementById("hoje-janela");
+  document.querySelectorAll(".hoje-atalhos [data-janela]").forEach((a) => a.addEventListener("click", async (ev) => {
+    ev.preventDefault();
+    aviso.textContent = "Abrindo…";
+    let d = {};
+    try {
+      d = await (await fetch("/api/janela", { method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: a.dataset.janela }) })).json();
+    } catch (_) { /* servidor fora: tenta a aba mesmo assim */ }
+    if (d.janela) { aviso.textContent = (a.dataset.janela === "entalho" ? "Pronto: o Optimus está no topo da tela. " : "Abrindo em tela cheia (Esc para sair). ") + (d.modo === "navegador" ? d.dica : ""); }
+    else { window.open(a.href, "_blank", "noopener"); aviso.textContent = d.dica || ""; }
+    setTimeout(() => { aviso.textContent = ""; }, 9000);
+  }));
 })();
