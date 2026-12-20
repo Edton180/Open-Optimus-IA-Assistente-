@@ -347,6 +347,10 @@ class Manipulador(BaseHTTPRequestHandler):
         Sem o pywebview (ou pedido vindo do celular), a página abre numa aba comum."""
         from optimus import janelas
 
+        if corpo.get("instalar"):
+            if not self._pedido_deste_pc():
+                return {"ok": False, "erro": "Instale pelo próprio PC do Optimus."}
+            return janelas.instalar_webview()
         tipo = str(corpo.get("tipo", ""))
         widget = str(corpo.get("widget", "tarefas"))
         if tipo not in ("entalho", "imersivo", "widget") or (tipo == "widget"
@@ -366,10 +370,10 @@ class Manipulador(BaseHTTPRequestHandler):
                 aberto = janelas.abrir_como_app(f"{base}/widget.html?tipo={widget}",
                                                 *janelas.TAMANHOS["m"])
             if aberto:
-                return {"ok": True, "janela": True, "modo": "navegador",
+                return {"ok": True, "janela": True, "modo": "navegador", "pode_instalar": True,
                         "dica": "Aberto como janela do navegador. Para ficar sempre por cima, "
                                 'instale: pip install "optimus-assistente[janela]"'}
-            return {"ok": True, "janela": False, "motivo": "sem pywebview",
+            return {"ok": True, "janela": False, "motivo": "sem pywebview", "pode_instalar": True,
                     "dica": "Para fixar no topo da tela ou na área de trabalho, instale: "
                             'pip install "optimus-assistente[janela]"'}
         comando = [sys.executable, "-m", "optimus", tipo] + ([widget] if tipo == "widget" else [])

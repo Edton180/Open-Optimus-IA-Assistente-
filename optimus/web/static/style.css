@@ -340,6 +340,11 @@ body.modo-hud #hud-centro { display: flex; flex-direction: column; align-items: 
 #hud-estado[data-estado="falando"] { color: #7dffd9; text-shadow: 0 0 12px rgba(70,240,200,.8); }
 #hud-estado[data-estado="erro"] { color: #ff8ea3; }
 #hud-orbe { width: min(56vh, 100%); height: min(56vh, 100%); aspect-ratio: 1; cursor: pointer; flex: 0 1 auto; }
+#hud-palco { position: relative; width: min(48vh, 100%); aspect-ratio: 1; flex: none; }
+#hud-palco #hud-orbe { display: block; width: 100%; height: 100%; }
+/* Personagem do guarda-roupa no centro do orbe; o clique passa para o orbe (microfone). */
+#hud-personagem { position: absolute; inset: 31%; pointer-events: none; display: grid; place-items: center; }
+#hud-avatar, #hud-avatar svg { width: 100%; height: 100%; }
 #hud-legenda { text-align: center; max-width: 720px; min-height: 3.2em; }
 #hud-legenda p { margin: 2px 0; }
 #legenda-usuario { color: var(--sutil); font-size: 14px; }
@@ -381,7 +386,7 @@ body.modo-hud #lateral { background: rgba(4,11,20,.96); border-right-color: rgba
   body.modo-hud.transcricao-aberta #hud-centro { display: none; }
   body.modo-hud.transcricao-aberta #mensagens { display: block; }
   body.modo-hud #compositor { grid-column: 1; padding: 6px 10px 10px; }
-  #hud-orbe { width: min(78vw, 46vh); height: min(78vw, 46vh); }
+  #hud-palco { width: min(78vw, 46vh); }
   #hud-nav button { width: 62px; font-size: 9.5px; letter-spacing: .06em; }
   body.modo-hud .hud-titulo { display: none; }
   .modos button { font-size: 11.5px; padding: 3px 9px; }
