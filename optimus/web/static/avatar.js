@@ -920,6 +920,9 @@
     let visema = "", passo = 0, ultimoNivel = 0, falaSozinha = null;
     let olharX = 0, olharY = 0;
     const aplicarOlhar = () => {
+      // Em aba escondida o tamanho é 0 e a conta dá NaN: olha para frente.
+      if (!Number.isFinite(olharX)) olharX = 0;
+      if (!Number.isFinite(olharY)) olharY = 0;
       const olhos = alvo.querySelector(".olhos"), cab = alvo.querySelector(".olhar");
       if (olhos) olhos.setAttribute("transform", `translate(${olharX * 2.6} ${olharY * 2.2})`);
       if (cab) cab.setAttribute("transform", `rotate(${olharX * 4} 60 80)`);

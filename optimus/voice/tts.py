@@ -263,6 +263,21 @@ VOZ_EDTON_ELEVENLABS = Voz("edton-braz", "Edton Braz", "masculina", "elevenlabs"
                            reservas=("edton-braz", "sistema-masculina"))
 
 
+_TRAVA_KOKORO = threading.Lock()
+_KOKORO: list = []
+
+
+def _kokoro_compartilhado():
+    """Um só modelo Kokoro para todas as vozes: antes cada voz carregava a sua cópia (~300 MB)."""
+    with _TRAVA_KOKORO:
+        if not _KOKORO:
+            from kokoro_onnx import Kokoro
+
+            _KOKORO.append(Kokoro(str(pasta_vozes() / ARQUIVOS_KOKORO[0]),
+                                  str(pasta_vozes() / ARQUIVOS_KOKORO[1])))
+        return _KOKORO[0]
+
+
 class Falante:
     """Gera e toca a fala. Pode ser interrompido com parar().
 
@@ -347,15 +362,13 @@ class Falante:
 
     def _kokoro_wav(self, texto: str) -> bytes:
         if self._kokoro is None:
-            from kokoro_onnx import Kokoro
-
-            self._kokoro = Kokoro(str(pasta_vozes() / ARQUIVOS_KOKORO[0]),
-                                  str(pasta_vozes() / ARQUIVOS_KOKORO[1]))
+            self._kokoro = _kokoro_compartilhado()
         # Tom sem mudar a duração: gera mais devagar e acelera a reprodução pelo mesmo fator.
         fator = 2 ** (self.voz.tom / 12) if self.voz.tom else 1.0
-        amostras, taxa = self._kokoro.create(texto, voice=self.voz.base,
-                                             speed=self.velocidade * self.voz.velocidade / fator,
-                                             lang="pt-br")
+        with _TRAVA_KOKORO:  # uma síntese por vez: em PC fraco, duas juntas travam a CPU
+            amostras, taxa = self._kokoro.create(texto, voice=self.voz.base,
+                                                 speed=self.velocidade * self.voz.velocidade / fator,
+                                                 lang="pt-br")
         if fator != 1.0 and len(amostras) > 1:
             import numpy as np
 

@@ -756,6 +756,8 @@ async function atualizarSistema() {
       avisoAt.classList.remove("oculto");
     }
     const hw = d.hardware; estado.hardware = hw;
+    // PC fraco: menos efeitos de vidro e animação mais calma (CPU e GPU integrada agradecem).
+    document.body.classList.toggle("modo-leve", ["mínimo", "leve"].includes(d.perfil.nome) || hw.ram_total_gb <= 8);
     $("#hw-info").innerHTML = [
       ["Sistema", `${hw.sistema} ${hw.versao_sistema}`], ["CPU", hw.cpu], ["Núcleos", `${hw.nucleos_fisicos} / ${hw.nucleos_logicos} threads`],
       ["RAM", `${hw.ram_total_gb} GB (${d.uso.ram_livre_gb} livre)`], ["Vídeo", hw.placa ? `${hw.placa.nome} (${hw.placa.vram_gb} GB)` : "integrada / nenhuma"],

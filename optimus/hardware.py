@@ -274,3 +274,26 @@ def resumo(hw: Hardware, perfil: Perfil) -> str:
         f"GPU: {'sim' if perfil.usa_gpu else 'não'}\n"
         f"Reconhecimento de voz: whisper {perfil.modelo_stt}"
     )
+
+
+# ---------------------------------------------------------------- uso da CPU, medido certo
+# psutil.cpu_percent(interval=None) mede desde a chamada anterior de QUALQUER parte do
+# programa. Com o painel, o estado e os módulos chamando em horários diferentes, o número
+# pulava entre 0% e 100%. Aqui uma linha só mede a cada 2 s e todos leem o mesmo valor.
+_cpu = {"valor": 0.0, "linha": None}
+
+
+def uso_cpu() -> float:
+    import threading
+    import time
+
+    if _cpu["linha"] is None:
+        def medir():
+            while True:
+                _cpu["valor"] = psutil.cpu_percent(interval=2.0)
+                time.sleep(0.5)
+
+        _cpu["valor"] = psutil.cpu_percent(interval=0.2)
+        _cpu["linha"] = threading.Thread(target=medir, daemon=True, name="uso-cpu")
+        _cpu["linha"].start()
+    return round(_cpu["valor"], 1)

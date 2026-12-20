@@ -21,6 +21,7 @@ from typing import Any
 from optimus.config import pasta_base
 from optimus.safety import CRITICO, LIVRE
 from optimus.tools.base import ferramenta, numero, sistema, texto
+from optimus.hardware import uso_cpu
 
 
 # --------------------------------------------------------------------------- alerta de limite
@@ -70,7 +71,7 @@ def _medir() -> dict[str, Any]:
         top = procs[0].info.get("name") or "" if procs else ""
     except Exception:  # noqa: BLE001 - processos somem durante a leitura
         pass
-    return {"cpu": psutil.cpu_percent(interval=None),
+    return {"cpu": uso_cpu(),
             "ram": psutil.virtual_memory().percent,
             "disco": psutil.disk_usage(str(Path.home().anchor or "/")).percent,
             "top": top}

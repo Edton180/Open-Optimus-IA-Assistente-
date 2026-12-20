@@ -14,6 +14,7 @@ import time
 from typing import Any
 
 import psutil
+from optimus.hardware import uso_cpu
 
 _cache: dict[str, tuple[float, Any]] = {}
 _trava = threading.Lock()
@@ -121,7 +122,7 @@ def montar(estado) -> dict[str, Any]:
         "tarefas": [{"titulo": t["titulo"], "atrasada": t["atrasada"],
                      "prioridade": t["prioridade"]} for t in tarefas[:5]],
         "tarefas_atrasadas": sum(t["atrasada"] for t in tarefas),
-        "uso": {"cpu": psutil.cpu_percent(interval=None),
+        "uso": {"cpu": uso_cpu(),
                 "ram": psutil.virtual_memory().percent},
         "avisos": estado.avisos[-5:],
         "so_executar": bool(config.get("voz", "so_executar", False)),

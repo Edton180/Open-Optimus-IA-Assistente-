@@ -69,8 +69,10 @@
   }
 
   window.carregarGuardaRoupa = async () => {
-    const [v, p] = await Promise.all([fetch("/api/visual").then((r) => r.json()), fetch("/api/personas").then((r) => r.json())]);
-    dados = v;
+    // Sem servidor, o guarda-roupa ainda mostra as peças (vêm do avatar.js); só não salva.
+    const ler = (url, padrao) => fetch(url).then((r) => r.json()).catch(() => padrao);
+    const [v, p] = await Promise.all([ler("/api/visual", { padrao: {}, personas: {} }), ler("/api/personas", { personas: [] })]);
+    dados = { padrao: v.padrao || {}, personas: v.personas || {} };
     const antes = $g("#gr-quem").value;
     $g("#gr-quem").innerHTML = '<option value="">Visual padrão (todas as personas sem visual próprio)</option>' +
       p.personas.map((x) => `<option value="${esc(x.chave)}">${esc(x.nome)}${dados.personas[x.chave] ? " ✓" : ""}</option>`).join("");
@@ -177,7 +179,8 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const quem = $g("#gr-quem").value;
-    const r = await fetch("/api/visual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ persona: quem, visual: atual }) });
+    const r = await fetch("/api/visual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ persona: quem, visual: atual }) })
+      .catch(() => ({ ok: false }));
     $g("#gr-status").textContent = r.ok ? "Visual salvo. Ele aparece no painel, na ilha do topo e no modo imersivo." : "Não consegui salvar.";
     if (r.ok) { avatar.expressao("sucesso", 2); window.carregarGuardaRoupa(); window.OptimusAtualizarHoje?.(); }
   });

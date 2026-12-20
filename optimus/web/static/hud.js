@@ -37,7 +37,9 @@ const Hud = (() => {
   function desenhar(t) {
     requestAnimationFrame(desenhar);
     if (!canvas || document.hidden || !canvas.offsetParent) return;
-    if (t - ultimoQuadro < 30) return; // ~30 quadros por segundo bastam
+    // ~30 quadros por segundo bastam; parado ou em PC fraco (modo-leve), ~15.
+    const calmo = document.body.classList.contains("modo-leve") || (estado === "pronto" && nivelSuave < 0.02);
+    if (t - ultimoQuadro < (calmo ? 66 : 30)) return;
     const dt = Math.min(0.1, (t - ultimoQuadro) / 1000); ultimoQuadro = t;
     ajustar();
     // O nível de som some sozinho se ninguém atualizar.

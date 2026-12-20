@@ -10,6 +10,7 @@ import subprocess
 import psutil
 from urllib.request import urlopen
 from urllib.error import URLError
+from optimus.hardware import uso_cpu
 
 
 def _processo(*termos: str) -> bool:
@@ -138,7 +139,7 @@ def recursos() -> dict:
     except (OSError, ValueError):
         disco = None
     try:
-        cpu = psutil.cpu_percent(interval=None)
+        cpu = uso_cpu()
         # O psutil não tem cpu_freq em alguns Macs com chip Apple.
         frequencia = psutil.cpu_freq() if hasattr(psutil, "cpu_freq") else None
     except (psutil.Error, OSError):

@@ -44,7 +44,7 @@ const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 let falouAntes = false;
 const avatar = OptimusAvatar.criar($("#avatar"), {});
 const vistos = new Set();
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (window.pywebview?.api?.fechar) window.pywebview.api.fechar(); else history.back(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (window.pywebview?.api?.fechar) window.pywebview.api.fechar(); else if (new URLSearchParams(location.search).has("janela")) document.title = "optimus:fechar"; else history.back(); } });
 setInterval(() => {
   const d = new Date();
   $("#hora").textContent = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
