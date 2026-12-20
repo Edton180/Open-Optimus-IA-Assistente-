@@ -105,10 +105,14 @@ class Estado:
         self._motor_destinos: list[dict[str, Any]] = []
         self._motor_lock = threading.Lock()
         self._motor_atualizando = False
+        self.falando = False
         optimus.iniciar_lembretes(lambda l: self.avisos.append(
             {"tipo": l.get("tipo", "lembrete"), "texto": l["texto"], "quando": time.time(),
              "silencioso": bool(l.get("silencioso"))}))
         optimus.iniciar_copiados()
+        from optimus import notificacoes
+
+        notificacoes.iniciar(optimus.config)
 
     def _atualizar_motor_status(self) -> None:
         """Consulta o motor fora da thread HTTP: servidores remotos podem não responder."""
@@ -810,6 +814,27 @@ class Manipulador(BaseHTTPRequestHandler):
             if acao not in ("tocar", "pausar", "proxima", "anterior"):
                 return self._json({"erro": "ação inválida"}, 400)
             return self._json(spotify_executar(optimus.config, acao))
+        if recurso == "painel" and ident == "fala" and metodo == "POST":
+            estado.falando = bool(self._corpo().get("falando"))
+            return self._json({"ok": True})
+        if recurso == "visual":
+            from optimus.web import painel
+
+            if metodo == "GET":
+                return self._json({"padrao": painel.aparencia(optimus.config),
+                                   "personas": banco.visuais()})
+            corpo = self._corpo()
+            visual = painel.limpar_visual(corpo.get("visual"))
+            persona = str(corpo.get("persona") or "")
+            if persona:
+                if not banco.persona(persona):
+                    return self._json({"erro": "persona não existe"}, 404)
+                banco.salvar_visual(persona, visual)
+            else:
+                for campo in painel.CAMPOS_VISUAL:
+                    optimus.config.definir("aparencia", campo, visual.get(campo, ""))
+                optimus.config.salvar()
+            return self._json({"ok": True})
         if recurso == "painel" and metodo == "GET":
             from optimus.web import painel
 
@@ -1182,6 +1207,10 @@ class Manipulador(BaseHTTPRequestHandler):
             removidos = biblioteca_docs.esquecer_pasta(banco, alvo)
             return self._json({"removidos": removidos,
                                "mensagem": f"{removidos} documento(s) removido(s) do conhecimento."})
+        if recurso == "memoria" and ident == "mapa" and metodo == "GET":
+            from optimus.memoria_mapa import montar_mapa
+
+            return self._json(montar_mapa(banco.fatos(), banco.fontes()))
         if recurso == "memoria":
             if metodo == "GET":
                 return self._json({"fatos": banco.fatos()})

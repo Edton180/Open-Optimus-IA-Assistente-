@@ -103,7 +103,16 @@ def _pasta() -> Path:
 def _db() -> sqlite3.Connection:
     con = sqlite3.connect(str(_pasta() / "conhecimento_zim.sqlite3"), timeout=30)
     con.row_factory = sqlite3.Row
-    con.execute("PRAGMA journal_mode=WAL")
+    # Trocar para WAL pede trava exclusiva e o SQLite não espera o timeout nesse caso:
+    # duas requisições juntas no primeiro uso davam "database is locked".
+    for tentativa in range(50):
+        try:
+            con.execute("PRAGMA journal_mode=WAL")
+            break
+        except sqlite3.OperationalError:
+            if tentativa == 49:
+                raise
+            time.sleep(0.1)
     con.execute("PRAGMA synchronous=NORMAL")
     con.executescript("""
     CREATE TABLE IF NOT EXISTS arquivos (

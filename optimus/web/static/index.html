@@ -66,6 +66,7 @@
       <button data-tela="hud"><span>◉</span>Núcleo (HUD)</button>
       <button data-tela="chat" class="ativo"><span>💬</span>Conversas</button>
       <button data-tela="personas"><span>🎭</span>Personas</button>
+      <button data-tela="guardaroupa"><span>👕</span>Guarda-roupa</button>
       <button data-tela="prompts"><span>📚</span>Biblioteca de prompts</button>
       <button data-tela="memoria"><span>🧠</span>Memória e lembretes</button>
       <button data-tela="biblioteca"><span>📚</span>Biblioteca de documentos</button>
@@ -224,6 +225,41 @@
       </form>
     </section>
 
+    <section id="tela-guardaroupa" class="tela">
+      <div class="tela-cabecalho"><h2>Guarda-roupa</h2>
+        <p>Vista o personagem: visuais prontos ou peça por peça. Cada persona pode ter o seu, e ele continua falando com qualquer roupa.</p></div>
+      <div class="gr">
+        <div class="gr-palco cartao">
+          <div id="gr-avatar" class="gr-avatar"></div>
+          <div class="linha centro">
+            <button type="button" class="botao" id="gr-falar">🔊 Testar fala</button>
+            <select id="gr-expressao" class="campo" aria-label="Expressão"></select>
+          </div>
+        </div>
+        <form id="form-gr" class="cartao formulario gr-opcoes">
+          <label>Vestir quem<select id="gr-quem" class="campo"></select></label>
+          <h3>Visuais prontos</h3>
+          <div id="gr-visuais" class="gr-visuais"></div>
+          <h3>Peça por peça</h3>
+          <div class="linha">
+            <label>Roupa<select name="roupa" class="campo"></select></label>
+            <label>Chapéu<select name="chapeu" class="campo"></select></label>
+          </div>
+          <div class="linha">
+            <label>Rosto<select name="rosto" class="campo"></select></label>
+            <label>Pescoço<select name="pescoco" class="campo"></select></label>
+          </div>
+          <div class="linha">
+            <label>Cor do pelo<input name="cor" type="color" class="campo"></label>
+            <label>Olhos<select name="olhos" class="campo"><option value="redondos">Redondos</option><option value="grandes">Grandes</option><option value="pontinhos">Pontinhos</option></select></label>
+          </div>
+          <div class="linha"><button class="botao primario">Salvar visual</button>
+            <button type="button" class="botao" id="gr-padrao">Usar o visual padrão</button></div>
+          <p id="gr-status" class="sutil" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
     <section id="tela-prompts" class="tela">
       <div class="tela-cabecalho"><h2>Biblioteca de prompts</h2><p>Atalhos para pedidos que você faz sempre. Clique para usar.</p></div>
       <div id="lista-prompts" class="grade"></div>
@@ -244,6 +280,9 @@
         <div class="cartao"><h3>⏰ Lembretes</h3><ul id="lista-lembretes" class="lista"></ul>
           <p class="sutil">Peça no chat: "me lembre de ligar para o João às 15:00".</p></div>
       </div>
+      <div class="cartao"><h3>🕸️ Mapa da memória</h3>
+        <p class="sutil">Como o que ele sabe de você se liga: assuntos em comum no meio, fatos em volta, o que ele estudou em verde. Arraste para mover.</p>
+        <svg id="mapa-memoria" class="mapa-memoria" role="img" aria-label="Mapa da memória"></svg></div>
       <div class="cartao"><h3>📖 Base de conhecimento</h3>
         <p class="sutil">Conteúdos que o Optimus estudou e consulta sozinho, mesmo offline. Peça no chat: "aprenda este site: https://…" ou "estude o arquivo ~/Documentos/manual.pdf".</p>
         <ul id="lista-conhecimento" class="lista"></ul></div>
@@ -703,9 +742,8 @@
           <div class="linha"><label>Nome do assistente<input name="geral.nome" class="campo"></label>
             <label>Como devo te chamar<input name="geral.usuario" class="campo" placeholder="seu nome"></label></div>
           <div class="linha"><label>Cidade do clima<input name="geral.cidade" class="campo" placeholder="ex.: São Paulo"></label>
-            <label>Cor do personagem<input name="aparencia.cor" type="color" class="campo"></label>
-            <label>Olhos<select name="aparencia.olhos" class="campo"><option value="redondos">Redondos</option><option value="grandes">Grandes</option><option value="pontinhos">Pontinhos</option></select></label>
-            <label>Acessório<select name="aparencia.acessorio" class="campo"><option value="nenhum">Nenhum</option><option value="aureola">Auréola</option><option value="oculos">Óculos</option><option value="oculos_escuros">Óculos escuros</option><option value="chapeu">Chapéu</option><option value="cartola">Cartola</option><option value="coroa">Coroa</option><option value="laco">Laço</option><option value="fone">Fone</option><option value="cachecol">Cachecol</option><option value="gravata">Gravata</option><option value="bone">Boné</option><option value="flor">Flor</option></select></label></div>
+            <label>Personagem<button type="button" class="botao" onclick="irPara('guardaroupa')">👕 Abrir o guarda-roupa</button></label></div>
+          <label class="interruptor"><input type="checkbox" name="notificacoes.ativo"> 💬 Mostrar notificações do WhatsApp e do Telegram no painel (só leitura, nada sai do PC; vale ao reabrir o Optimus)</label>
           <label>Personalidade padrão (prompt de sistema)<textarea name="geral.personalidade" class="campo" rows="7"></textarea></label>
           <label>Modo do agente
             <select name="agente.modo" class="campo">
@@ -843,6 +881,7 @@
 <script src="/avatar.js"></script>
 <script src="/app.js"></script>
 <script src="/hoje.js"></script>
+<script src="/guarda-roupa.js"></script>
 <script src="/estudio.js"></script>
 </body>
 </html>

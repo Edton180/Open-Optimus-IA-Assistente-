@@ -41,6 +41,7 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let falouAntes = false;
 const avatar = OptimusAvatar.criar($("#avatar"), {});
 const vistos = new Set();
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (window.pywebview?.api?.fechar) window.pywebview.api.fechar(); else history.back(); } });
@@ -54,6 +55,7 @@ async function atualizar() {
   let p;
   try { p = await (await fetch("/api/painel", { credentials: "same-origin" })).json(); } catch { avatar.expressao("dormindo"); return; }
   avatar.configurar(p.aparencia);
+  if (p.falando !== falouAntes) { falouAntes = !!p.falando; avatar.falar(falouAntes); }
   if (p.ocupado) avatar.expressao("pensando");
   else if (avatar.atual === "pensando") avatar.expressao("feliz", 4);
   $("#clima").innerHTML = p.clima ? `<div class="grande">${Math.round(p.clima.temperatura)}°</div>${esc(p.clima.cidade)} · chuva ${p.clima.chuva_pct ?? "?"}%<div style="opacity:.5;font-size:11px">${esc(p.clima.fonte)}, ${esc(p.clima.atualizado)}</div>` : "Defina a cidade em Configurações > Geral.";

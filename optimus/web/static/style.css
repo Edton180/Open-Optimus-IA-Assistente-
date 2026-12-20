@@ -527,7 +527,7 @@ body.modo-hud #modelo-texto { max-width: 22vw; }
 .hoje { background: linear-gradient(160deg, rgba(255,179,107,.10), rgba(139,108,255,.08) 60%, transparent);
   border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px; margin-bottom: 18px; }
 .hoje-topo { display: flex; gap: 12px; align-items: center; }
-.hoje-avatar { width: 64px; height: 64px; flex: none; }
+.hoje-avatar { width: 62px; height: 82px; flex: none; }
 .hoje-avatar svg { width: 100%; height: 100%; }
 .hoje-topo b { font-size: 15px; }
 .hoje-itens { list-style: none; margin: 12px 0 0; padding: 0; font-size: 13px; display: grid; gap: 6px; }
@@ -539,3 +539,18 @@ body.modo-hud #modelo-texto { max-width: 22vw; }
 .hoje-atalhos a { text-decoration: none; color: var(--texto); font-size: 11.5px; padding: 4px 9px; border-radius: 99px;
   border: 1px solid var(--borda); background: var(--cartao); }
 .hoje-atalhos a:hover { border-color: var(--acento); }
+
+/* Guarda-roupa */
+.gr { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 18px; align-items: start; }
+.gr-palco { position: sticky; top: 0; display: grid; gap: 12px; justify-items: center;
+  background: radial-gradient(260px 220px at 50% 40%, rgba(255,179,107,.16), transparent 70%), var(--cartao); }
+.gr-avatar { width: min(320px, 100%); aspect-ratio: 132 / 174; }
+.gr-palco .linha.centro { justify-content: center; flex-wrap: wrap; }
+.gr-palco select { width: auto; }
+.gr-visuais { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.gr-visuais button { display: grid; justify-items: center; gap: 2px; padding: 6px 4px 8px; border-radius: 14px;
+  border: 1px solid var(--borda); background: var(--cartao); cursor: pointer; font-size: 12px; color: var(--texto); }
+.gr-visuais button span { width: 64px; height: 84px; }
+.gr-visuais button:hover, .gr-visuais button.ativo { border-color: var(--acento); background: rgba(255,179,107,.10); }
+@media (max-width: 900px) { .gr { grid-template-columns: 1fr; } .gr-palco { position: static; } }
+.mapa-memoria { width: 100%; height: 380px; display: block; color: var(--texto); touch-action: none; }

@@ -94,7 +94,7 @@ INTENCOES: list[tuple[str, list[str]]] = [
      ["pomodoro_iniciar", "pomodoro_parar", "timers_listar"]),
     (r"\b(mais rapido|acelera|limp(a|ar|eza)|temporari|lixo do pc|inicializa|abre(m)? (junto|com o)|"
      r"otimiz)", ["pc_examinar", "pc_limpar_temporarios", "inicializacao_desativar",
-                   "inicializacao_reativar"]),
+                   "inicializacao_reativar", "pc_otimizar_profundo", "pc_otimizacao_desfazer"]),
     (r"\b(claude code|codex|manda (pro|para o) (claude|codex)|trabalho \d+|como esta o trabalho)",
      ["programar_com", "trabalhos_ver", "trabalho_parar"]),
     (r"\b(spotify|fila|o que (ta|esta) tocando|que musica|caixa(?! de entrada)|caixinha|chromecast|dlna|"
@@ -104,6 +104,7 @@ INTENCOES: list[tuple[str, list[str]]] = [
      ["whatsapp_preparar"]),
     (r"\b(e-?mails?|caixa de entrada|gmail|outlook)", ["emails_ler"]),
     (r"\btodoist", ["todoist"]),
+    (r"\b(notifica\w*|quem me mandou|mensagens? (nova|do whats|no whats))", ["notificacoes_ver"]),
     (r"\b(automac|zapier|webhook|n8n|ifttt|\bmake\b)", ["automacao_disparar"]),
     (r"\b(smart ?life|tuya)", ["smartlife_controlar"]),
     (r"\b(volume do|volume da|abaixa o|aumenta o|muta o|desmuta o)", ["volume_programa", "volume"]),

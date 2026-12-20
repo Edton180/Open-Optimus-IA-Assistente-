@@ -66,6 +66,15 @@ async function perguntar(pagina, texto, ms = 2500) {
     await tela(pc, id);
     await salvar(pc, nome);
   }
+  await tela(pc, "memoria");
+  await pc.evaluate(() => document.querySelector("#mapa-memoria")?.scrollIntoView({ block: "center" }));
+  await espera(1500);
+  await salvar(pc, "31-mapa-memoria.jpg");
+  await tela(pc, "guardaroupa");
+  await espera(800);
+  await pc.click('#gr-visuais button:has-text("Astronauta")').catch(() => {});
+  await espera(900);
+  await salvar(pc, "30-guarda-roupa.jpg");
   await tela(pc, "casa");
   await pc.evaluate(() => document.querySelector("#cameras")?.scrollIntoView());
   await espera(600);
@@ -103,20 +112,20 @@ async function perguntar(pagina, texto, ms = 2500) {
   await espera(2000);
   await salvar(imersivo, "28-imersivo.jpg");
 
-  // O personagem: expressões e acessórios (desenho próprio, avatar.js).
-  const galeria = await nav.newPage({ viewport: { width: 1440, height: 600 } });
+  // O personagem: expressões e visuais prontos (desenho próprio, avatar.js).
+  const galeria = await nav.newPage({ viewport: { width: 1440, height: 660 } });
   await galeria.goto(`${BASE}/widget.html?tipo=relogio`, { waitUntil: "networkidle" });
   await galeria.evaluate(async (base) => {
     await new Promise((ok) => { const s = document.createElement("script"); s.src = base + "/avatar.js"; s.onload = ok; document.head.appendChild(s); });
     const A = window.OptimusAvatar;
-    const cel = (svg, nome) => `<figure style="margin:0;text-align:center"><div style="width:118px;height:118px;margin:auto">${svg}</div><figcaption style="font-size:13px;opacity:.75">${nome}</figcaption></figure>`;
+    const cel = (svg, nome) => `<figure style="margin:0;text-align:center"><div style="width:104px;height:138px;margin:auto">${svg}</div><figcaption style="font-size:13px;opacity:.75">${nome}</figcaption></figure>`;
     const cores = ["#e8a96b", "#c9c2b8", "#7a5236"], olhos = ["redondos", "grandes", "pontinhos"];
     document.body.innerHTML = `<div style="box-sizing:border-box;height:100vh;padding:34px 48px;color:#eef1f7;font-family:Inter,system-ui,sans-serif;background:
       radial-gradient(900px 500px at 10% 0%,rgba(139,108,255,.18),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(255,179,107,.12),transparent 60%),#05080f">
-      <h2 style="margin:0 0 4px">O personagem do Optimus</h2><p style="margin:0 0 18px;opacity:.65">13 expressões que seguem o que ele está fazendo, 12 acessórios, cor do pelo e estilo dos olhos.</p>
-      <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:10px 6px">
-      ${A.EXPRESSOES.map((e) => cel(A.svg({}, e), e)).join("")}
-      ${A.ACESSORIOS.filter((a) => a !== "nenhum").map((a, i) => cel(A.svg({ acessorio: a, olhos: olhos[i % 3], cor: cores[i % 3] }, "feliz"), a)).join("")}
+      <h2 style="margin:0 0 4px">O personagem do Optimus</h2><p style="margin:0 0 18px;opacity:.65">${A.EXPRESSOES.length} expressões, ${Object.keys(A.VISUAIS).length} visuais prontos, ${Object.keys(A.ROUPAS).length - 1} roupas, ${Object.keys(A.CHAPEUS).length - 1} chapéus. Ele fala com a boca sincronizada à voz, com qualquer roupa.</p>
+      <div style="display:grid;grid-template-columns:repeat(11,1fr);gap:14px 6px">
+      ${["feliz", "falando", "pensando", "surpreso", "piscando", "apaixonado"].filter((e) => A.EXPRESSOES.includes(e)).map((e) => cel(A.svg({}, e), e)).join("")}
+      ${Object.entries(A.VISUAIS).map(([k, v], i) => cel(A.svg(Object.assign({ cor: cores[i % 3], olhos: olhos[i % 3] }, v), "feliz"), v.nome || k)).join("")}
       </div></div>`;
   }, BASE);
   await espera(600);

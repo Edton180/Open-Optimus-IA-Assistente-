@@ -87,6 +87,11 @@ CREATE TABLE IF NOT EXISTS rotinas (
     nome TEXT NOT NULL,
     criado REAL NOT NULL
 );
+-- Roupa e visual do personagem de cada persona (JSON); sem linha = usa o visual padrão.
+CREATE TABLE IF NOT EXISTS visuais (
+    persona TEXT PRIMARY KEY,
+    dados TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS tarefas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     titulo TEXT NOT NULL,
@@ -618,6 +623,18 @@ class Banco:
         # As personas que já vêm no sistema não podem ser excluídas, só editadas.
         if chave not in PERSONAS_PADRAO:
             self._exec("DELETE FROM personas WHERE chave=?", (chave,))
+            self._exec("DELETE FROM visuais WHERE persona=?", (chave,))
+
+    def visuais(self) -> dict[str, dict[str, Any]]:
+        return {linha["persona"]: json.loads(linha["dados"])
+                for linha in self._todos("SELECT * FROM visuais")}
+
+    def salvar_visual(self, persona: str, visual: dict[str, Any] | None) -> None:
+        if visual:
+            self._exec("INSERT OR REPLACE INTO visuais VALUES (?,?)",
+                       (persona, json.dumps(visual, ensure_ascii=False)))
+        else:
+            self._exec("DELETE FROM visuais WHERE persona=?", (persona,))
 
     def prompts(self) -> list[dict[str, Any]]:
         return self._todos("SELECT * FROM prompts ORDER BY categoria, titulo")

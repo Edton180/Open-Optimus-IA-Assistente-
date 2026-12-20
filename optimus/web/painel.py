@@ -8,6 +8,7 @@ Clima e Spotify ficam em cache para a tela poder perguntar a cada poucos segundo
 from __future__ import annotations
 
 import datetime as dt
+import re
 import threading
 import time
 from typing import Any
@@ -62,6 +63,38 @@ def _spotify(config) -> dict[str, Any] | None:
     return dados if dados.get("faixa") else None
 
 
+CAMPOS_VISUAL = ("cor", "olhos", "roupa", "chapeu", "rosto", "pescoco", "visual", "acessorio")
+
+
+def aparencia(config) -> dict[str, str]:
+    return {campo: str(config.get("aparencia", campo, "") or "") for campo in CAMPOS_VISUAL}
+
+
+def limpar_visual(dados: Any) -> dict[str, str]:
+    """Só aceita os campos do personagem, com nomes curtos e cor em #hex."""
+    if not isinstance(dados, dict):
+        return {}
+    saida = {}
+    for campo in CAMPOS_VISUAL:
+        valor = str(dados.get(campo, "") or "")
+        if not valor or len(valor) > 40:
+            continue
+        if campo == "cor":
+            if re.fullmatch(r"#[0-9a-fA-F]{6}", valor):
+                saida[campo] = valor
+        elif re.fullmatch(r"[a-z_]*", valor):
+            saida[campo] = valor
+    return saida
+
+
+def _notificacoes(config) -> list[dict[str, Any]]:
+    if not config.get("notificacoes", "ativo", False):
+        return []
+    from optimus import notificacoes
+
+    return notificacoes.recentes(config.get("notificacoes", "apps", []) or [], 5)
+
+
 def montar(estado) -> dict[str, Any]:
     optimus = estado.optimus
     config, banco = optimus.config, optimus.banco
@@ -72,9 +105,10 @@ def montar(estado) -> dict[str, Any]:
     saida: dict[str, Any] = {
         "nome": config.get("geral", "nome") or "Optimus",
         "usuario": config.get("geral", "usuario") or "",
-        "aparencia": {"cor": config.get("aparencia", "cor", "#e8a96b"),
-                      "olhos": config.get("aparencia", "olhos", "redondos"),
-                      "acessorio": config.get("aparencia", "acessorio", "nenhum")},
+        "aparencia": aparencia(config),
+        "visuais": banco.visuais(),
+        "falando": bool(getattr(estado, "falando", False)),
+        "notificacoes": _notificacoes(config),
         "ocupado": ocupado,
         "timers": [{"nome": t["nome"], "restante_seg": t["restante_seg"]}
                    for t in banco.listar_timers()][:3],

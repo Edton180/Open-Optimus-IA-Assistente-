@@ -15,7 +15,7 @@ from optimus.tools import (  # noqa: F401
     agentes, arquivos, assistente, atualizacao, biblioteca, casa, codigo, controle, copiados,
     desktop, deepsearch, estudio, internet, lan, memoria, modelos, pdf, pdf_suite, piloto, produtividade, rede_wifi, rotinas, sistema, laboratorio_dados,
     utilitarios, tarefas, manutencao, programadores, agenda, musica, despertar,
-    conectores, pc_extras,
+    conectores, pc_extras, notificacoes_tool,
 )
 from optimus.tools.base import Contexto, Ferramenta, ferramenta, registradas
 

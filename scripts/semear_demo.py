@@ -25,6 +25,12 @@ banco.criar_tarefa("Ler 20 páginas", prioridade=3, repetir_dias=1)
 banco.criar_lembrete("Reunião com a equipe", agora + 45 * 60)
 banco.criar_lembrete("Remédio", agora + 5 * 3600)
 banco.criar_timer("Foco", 25 * 60)
+if not banco.fatos():
+    for fato in ("Meu nome é Kaik e trabalho com vendas", "Minha cachorra se chama Mel",
+                 "A Mel come ração de frango", "Prefiro reuniões de manhã",
+                 "As reuniões de vendas são às segundas", "Meu time de futebol é o Grêmio",
+                 "Gosto de café sem açúcar", "O café da manhã é às 7h"):
+        banco.lembrar_fato(fato)
 notas = pasta_base() / "notas" / "anotacoes.md"
 notas.parent.mkdir(parents=True, exist_ok=True)
 if not notas.exists():
