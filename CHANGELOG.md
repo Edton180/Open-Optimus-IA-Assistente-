@@ -50,6 +50,17 @@ Funções de assistente de produtividade (ideias inspiradas no Kobi, código pr�
   na ilha do topo e no modo imersivo.
 - **Guarda-roupa** (menu 👕): 15 roupas, 16 chapéus, óculos, cachecol, gravata e medalha,
   16 visuais prontos e um visual para cada persona. "Testar fala" mostra ele falando vestido.
+- **Personagens novos:** 9 tipos (hamster, gato, cachorro, coelho, raposa, urso, panda, robô e
+  humano no estilo anime), masculinos e femininos, 24 personagens prontos e 31 conjuntos
+  completos. Guarda-roupa com cabelos, barbas, máscaras, calças, bermudas, saias, tênis, botas,
+  sandálias, chinelos, luvas, capacetes (moto, obra, viking, cavaleiro, bombeiro) e roupas novas
+  (ninja, herói com capa, armadura, uniforme escolar, marinheiro, gala, quimono...).
+- **Personagens épicos:** dragão, dragão serpente, elfo, fada, anão, sereia/tritão, centauro e
+  ciclope (17 tipos e 47 personagens prontos, com cavaleiros, Papai Noel e Mamãe Noel). Itens na
+  mão (espadas, espada e escudo, katana, sabre de energia, machado, martelo, cajado, varinha,
+  tridente, arco, lança), óculos novos (aviador, visor futurista, steampunk, gatinho, estrela) e
+  22 conjuntos épicos modernos, medievais, futuristas e místicos (53 no total, separados por estilo).
+  Cor dos detalhes para asas, cauda de sereia e corpo de cavalo.
 - **Personagem interativo:** olhos e cabeça seguem o mouse, balões com respostas ao clique,
   carinho na cabeça (fica apaixonado), cócegas na barriga, arrastar e soltar, tontura com muitos
   cliques e duplo clique no cartão Hoje para começar a ouvir. Contorno, sombra e luz no desenho.

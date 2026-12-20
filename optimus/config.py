@@ -275,7 +275,9 @@ PADRAO: dict[str, Any] = {
     # pontinhos), visual pronto (casual, executivo, gamer, chef, astronauta, mago, praia...) e
     # peças soltas: roupa, chapeu, rosto e pescoco. "acessorio" é o campo antigo.
     "aparencia": {"cor": "#e8a96b", "olhos": "redondos", "acessorio": "nenhum", "visual": "",
-                  "roupa": "", "chapeu": "", "rosto": "", "pescoco": ""},
+                  "roupa": "", "chapeu": "", "rosto": "", "pescoco": "", "personagem": "",
+                  "especie": "", "genero": "", "cabelo": "", "cor_cabelo": "", "barba": "",
+                  "mascara": "", "calca": "", "calcado": "", "luvas": "", "mao": "", "cor_extra": ""},
     # Bom dia completo: música para começar a tocar no Spotify (vazio = sem música).
     "despertar": {"musica": ""},
     "presenca": {

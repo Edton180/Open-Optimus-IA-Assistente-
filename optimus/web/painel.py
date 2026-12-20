@@ -63,7 +63,10 @@ def _spotify(config) -> dict[str, Any] | None:
     return dados if dados.get("faixa") else None
 
 
-CAMPOS_VISUAL = ("cor", "olhos", "roupa", "chapeu", "rosto", "pescoco", "visual", "acessorio")
+CAMPOS_VISUAL = ("cor", "olhos", "roupa", "chapeu", "rosto", "pescoco", "visual", "acessorio",
+                 "personagem", "especie", "genero", "cabelo", "cor_cabelo", "barba", "mascara",
+                 "calca", "calcado", "luvas", "mao", "cor_extra")
+CAMPOS_COR = ("cor", "cor_cabelo", "cor_extra")
 
 
 def aparencia(config) -> dict[str, str]:
@@ -79,7 +82,7 @@ def limpar_visual(dados: Any) -> dict[str, str]:
         valor = str(dados.get(campo, "") or "")
         if not valor or len(valor) > 40:
             continue
-        if campo == "cor":
+        if campo in CAMPOS_COR:
             if re.fullmatch(r"#[0-9a-fA-F]{6}", valor):
                 saida[campo] = valor
         elif re.fullmatch(r"[a-z_]*", valor):

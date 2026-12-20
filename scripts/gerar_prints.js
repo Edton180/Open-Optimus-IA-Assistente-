@@ -72,7 +72,7 @@ async function perguntar(pagina, texto, ms = 2500) {
   await salvar(pc, "31-mapa-memoria.jpg");
   await tela(pc, "guardaroupa");
   await espera(800);
-  await pc.click('#gr-visuais button:has-text("Astronauta")').catch(() => {});
+  await pc.click('#gr-personagens button[data-personagem="valeria"]').catch(() => {});
   await espera(900);
   await salvar(pc, "30-guarda-roupa.jpg");
   await tela(pc, "casa");
@@ -112,24 +112,32 @@ async function perguntar(pagina, texto, ms = 2500) {
   await espera(2000);
   await salvar(imersivo, "28-imersivo.jpg");
 
-  // O personagem: expressões e visuais prontos (desenho próprio, avatar.js).
-  const galeria = await nav.newPage({ viewport: { width: 1440, height: 460 } });
+  // Personagens prontos e conjuntos completos (desenho próprio, avatar.js).
+  const galeria = await nav.newPage({ viewport: { width: 1440, height: 600 } });
   await galeria.goto(`${BASE}/widget.html?tipo=relogio`, { waitUntil: "networkidle" });
-  await galeria.evaluate(async (base) => {
-    await new Promise((ok) => { const s = document.createElement("script"); s.src = base + "/avatar.js"; s.onload = ok; document.head.appendChild(s); });
+  const desenharGaleria = (modo) => galeria.evaluate(async ([base, modo]) => {
+    if (!window.OptimusAvatar) await new Promise((ok) => { const s = document.createElement("script"); s.src = base + "/avatar.js"; s.onload = ok; document.head.appendChild(s); });
     const A = window.OptimusAvatar;
-    const cel = (svg, nome) => `<figure style="margin:0;text-align:center"><div style="width:104px;height:138px;margin:auto">${svg}</div><figcaption style="font-size:13px;opacity:.75">${nome}</figcaption></figure>`;
-    const cores = ["#e8a96b", "#c9c2b8", "#7a5236"], olhos = ["redondos", "grandes", "pontinhos"];
-    document.body.innerHTML = `<div style="box-sizing:border-box;height:100vh;padding:34px 48px;color:#eef1f7;font-family:Inter,system-ui,sans-serif;background:
+    const lado = modo === "personagens" ? 80 : 70;
+    const cel = (svg, nome) => `<figure style="margin:0;text-align:center;min-width:0"><div style="width:${lado}px;height:${lado * 1.32}px;margin:auto">${svg}</div><figcaption style="font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nome}</figcaption></figure>`;
+    const n = (o) => Object.keys(o).length - 1;
+    const [titulo, texto, itens] = modo === "personagens"
+      ? ["Personagens do Optimus", `${n(A.PERSONAGENS) + 1} personagens prontos, masculinos e femininos: animais, robôs, magos, anime, dragões, elfos, fadas, sereias, centauros, ciclopes, anões, cavaleiros e Papai Noel. Todos falam com a boca no ritmo da voz e aceitam qualquer roupa.`,
+        Object.entries(A.PERSONAGENS).map(([k, v]) => cel(A.svg({ personagem: k }, "feliz"), v.nome))]
+      : ["Conjuntos completos", `${n(A.VISUAIS) + 1} conjuntos (dia a dia, modernos, medievais, futuristas e místicos) com roupa, calça ou saia, sapato e acessórios. Peça por peça: ${n(A.ROUPAS)} roupas, ${n(A.CALCAS)} calças e saias, ${n(A.CALCADOS)} calçados, ${n(A.CHAPEUS)} chapéus e capacetes, ${n(A.CABELOS)} cabelos, ${n(A.BARBAS)} barbas, ${n(A.MASCARAS)} máscaras, ${n(A.LUVAS)} luvas e ${n(A.MAOS)} itens na mão (espadas, cajados, arcos...).`,
+        Object.entries(A.VISUAIS).slice(1).map(([k, v], i) => cel(A.svg({ especie: ["humano", "gato", "humano", "robo", "humano", "cachorro"][i % 6],
+          genero: i % 2 ? "feminino" : "masculino", cor_cabelo: ["#3b2412", "#c0642a", "#2a2a35", "#ff8fb8"][i % 4], visual: k }, "feliz"), v.nome))];
+    document.body.innerHTML = `<div style="box-sizing:border-box;height:100vh;padding:28px 40px;color:#eef1f7;font-family:Inter,system-ui,sans-serif;background:
       radial-gradient(900px 500px at 10% 0%,rgba(139,108,255,.18),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(255,179,107,.12),transparent 60%),#05080f">
-      <h2 style="margin:0 0 4px">O personagem do Optimus</h2><p style="margin:0 0 18px;opacity:.65">${A.EXPRESSOES.length} expressões, ${Object.keys(A.VISUAIS).length} visuais prontos, ${Object.keys(A.ROUPAS).length - 1} roupas, ${Object.keys(A.CHAPEUS).length - 1} chapéus. Ele fala com a boca sincronizada à voz, com qualquer roupa.</p>
-      <div style="display:grid;grid-template-columns:repeat(11,1fr);gap:14px 6px">
-      ${["feliz", "falando", "pensando", "surpreso", "piscando", "apaixonado"].filter((e) => A.EXPRESSOES.includes(e)).map((e) => cel(A.svg({}, e), e)).join("")}
-      ${Object.entries(A.VISUAIS).map(([k, v], i) => cel(A.svg(Object.assign({ cor: cores[i % 3], olhos: olhos[i % 3] }, v), "feliz"), v.nome || k)).join("")}
-      </div></div>`;
-  }, BASE);
+      <h2 style="margin:0 0 4px">${titulo}</h2><p style="margin:0 0 14px;opacity:.65">${texto}</p>
+      <div style="display:grid;grid-template-columns:repeat(${modo === "personagens" ? 16 : 16},minmax(0,1fr));gap:10px 4px">${itens.join("")}</div></div>`;
+  }, [BASE, modo]);
+  await desenharGaleria("personagens");
   await espera(600);
   await salvar(galeria, "29-personagem.jpg");
+  await desenharGaleria("conjuntos");
+  await espera(600);
+  await salvar(galeria, "34-conjuntos.jpg");
 
   const cel = await nav.newPage({ viewport: { width: 540, height: 1098 }, isMobile: true,
     hasTouch: true, deviceScaleFactor: 1 });

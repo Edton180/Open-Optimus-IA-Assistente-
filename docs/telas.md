@@ -27,19 +27,25 @@ os widgets.
 
 ## O personagem
 
-Desenho próprio do Optimus: 13 expressões que seguem o que ele está fazendo e a boca que
-acompanha a voz enquanto ele fala, com qualquer roupa.
+Desenhos próprios do Optimus: 17 tipos (hamster, gato, cachorro, coelho, raposa, urso, panda,
+robô, humano no estilo anime, dragão, dragão serpente, elfo, fada, anão, sereia/tritão, centauro
+e ciclope), masculinos e femininos, com 13 expressões e a boca que acompanha a voz enquanto
+falam, com qualquer roupa. São 47 personagens prontos, com cavaleiros e Papai Noel.
 
 ![Personagem](imagens/telas/29-personagem.jpg)
 
 ## Guarda-roupa
 
-Menu **👕 Guarda-roupa**: 16 visuais prontos (casual, executivo, gamer, chef, astronauta, mago,
-praia, inverno, festa, torcedor, cientista, dorminhoco, cowboy, realeza, artista) ou peça por
-peça (15 roupas, 16 chapéus, óculos, cachecol, gravata, cor do pelo e olhos). Cada persona pode
-ter o seu visual. **🔊 Testar fala** mostra ele falando com a roupa escolhida.
+Menu **👕 Guarda-roupa**: escolha um personagem pronto, um conjunto completo ou monte peça por
+peça: tipo de personagem, gênero, cor do pelo ou da pele, olhos (inclusive anime), 10 cabelos e
+a cor deles, 5 barbas, 5 máscaras (herói, ninja, carnaval...), 27 roupas, 8 calças, bermudas e
+saias, 8 calçados (tênis, botas, sandália, chinelo...), 24 chapéus e capacetes (moto, obra,
+viking, cavaleiro, bombeiro...), 9 luvas (boxe, couro, lã, gala...), óculos e coisas no pescoço. Cada persona pode ter o seu visual.
+**🔊 Testar fala** mostra ele falando com a roupa escolhida.
 
 ![Guarda-roupa](imagens/telas/30-guarda-roupa.jpg)
+
+![Conjuntos completos](imagens/telas/34-conjuntos.jpg)
 
 **Interativo:** os olhos e a cabeça seguem o mouse. Clique e ele responde num balão, passe o
 mouse de um lado para o outro na cabeça para fazer carinho, clique na barriga para cócegas,

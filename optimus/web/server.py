@@ -1380,6 +1380,10 @@ class Manipulador(BaseHTTPRequestHandler):
             # Git (clone) ou pacote do GitHub (instalação sem Git).
             from optimus import autoatualizar
 
+            if metodo == "POST":
+                # Lê o corpo mesmo sem usar: no Windows, fechar a conexão com dados não lidos
+                # manda RST e o cliente perde a resposta (WinError 10053).
+                self._corpo()
             if metodo == "POST" and ident == "voltar":
                 resultado = autoatualizar.voltar(optimus.config)
                 return self._responder_atualizacao(resultado)
