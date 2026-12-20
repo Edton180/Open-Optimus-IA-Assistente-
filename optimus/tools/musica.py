@@ -376,7 +376,9 @@ def servir_arquivo(arquivo: Path, minutos: int = 180) -> str:
         def log_message(self, *_a):
             pass
 
-    servidor = http.server.ThreadingHTTPServer(("0.0.0.0", 0), UmArquivo)
+    from optimus.web.server import Servidor  # sem o getfqdn lento do macOS
+
+    servidor = Servidor(("0.0.0.0", 0), UmArquivo)
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     threading.Timer(minutos * 60, servidor.shutdown).start()
     return f"http://{_ip_local()}:{servidor.server_address[1]}{nome}"
