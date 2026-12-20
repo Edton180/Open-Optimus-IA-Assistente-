@@ -31,6 +31,13 @@
   #resposta { white-space: pre-wrap; max-height: 120px; overflow: auto; }
   .atrasada { color: #ff8a80; }
   .arrastar { -webkit-app-region: drag; cursor: grab; }
+  /* Aberto numa aba comum: mostra a ilha aberta sobre um fundo e explica como fixá-la. */
+  body.previa { background: radial-gradient(circle at 50% 0, #1b2740, #07090d 70%); min-height: 100vh; color: #eef1f7; }
+  #previa { display: none; max-width: 520px; margin: 28px auto 0; text-align: center; font-size: 14px; opacity: .85; }
+  .previa #previa { display: block; }
+  #previa button { margin-top: 10px; background: #4a9dff; color: #04101f; border: 0; border-radius: 10px;
+    padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  #previa-dica { color: #ffd479; min-height: 18px; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -50,6 +57,12 @@
     <div class="cartao" id="cartao-resposta" hidden><div id="resposta"></div></div>
   </div>
 </div>
+<div id="previa">
+  <p>Este é o <b>Optimus no topo da tela</b>: uma ilha que fica fixa no alto, mostra a hora, a música e
+    as tarefas, e abre quando você passa o mouse.</p>
+  <button id="fixar">Fixar no topo da tela</button>
+  <div id="previa-dica" aria-live="polite"></div>
+</div>
 <script src="avatar.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -63,6 +76,18 @@ function abrir(sim) {
   if (aberta === sim || (!sim && fixa)) return;
   aberta = sim; ilha.classList.toggle("aberta", sim);
   if (window.pywebview?.api?.tamanho) window.pywebview.api.tamanho(sim);
+}
+if (window.top === window && !new URLSearchParams(location.search).has("janela")) {
+  document.body.classList.add("previa");
+  abrir(true); fixa = true;
+  $("#fixar").addEventListener("click", async () => {
+    const dica = $("#previa-dica"); dica.textContent = "Abrindo…";
+    try {
+      const d = await (await fetch("/api/janela", { method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "entalho" }) })).json();
+      dica.textContent = d.janela ? "Pronto: olhe o topo da sua tela." : (d.erro || d.dica || "Abra o Optimus neste PC para fixar.");
+    } catch { dica.textContent = "Sem conexão com o Optimus."; }
+  });
 }
 ilha.addEventListener("mouseenter", () => abrir(true));
 ilha.addEventListener("mouseleave", () => { if (!document.activeElement || document.activeElement.id !== "texto") abrir(false); });

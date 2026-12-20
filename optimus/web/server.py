@@ -337,6 +337,55 @@ class Manipulador(BaseHTTPRequestHandler):
     def log_message(self, formato, *args):  # silencioso
         log.debug(formato, *args)
 
+    def _pedido_deste_pc(self) -> bool:
+        endereco = str(self.client_address[0]) if self.client_address else ""
+        return (self.server is not _servidor_celular and endereco in ("127.0.0.1", "::1")
+                and not self.headers.get("CF-Ray"))
+
+    def _abrir_janela(self, corpo: dict[str, Any]) -> dict[str, Any]:
+        """Abre o entalho, o imersivo ou um widget como janela de verdade neste PC.
+        Sem o pywebview (ou pedido vindo do celular), a página abre numa aba comum."""
+        from optimus import janelas
+
+        tipo = str(corpo.get("tipo", ""))
+        widget = str(corpo.get("widget", "tarefas"))
+        if tipo not in ("entalho", "imersivo", "widget") or (tipo == "widget"
+                                                             and widget not in janelas.WIDGETS):
+            return {"ok": False, "erro": "janela desconhecida"}
+        if not self._pedido_deste_pc():
+            return {"ok": True, "janela": False, "motivo": "outro aparelho"}
+        base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        if not janelas.webview_instalado():
+            # Sem pywebview: Chrome/Edge em modo aplicativo (janela própria, sem barra).
+            if tipo == "entalho":
+                aberto = janelas.abrir_como_app(base + "/entalho.html?janela=1",
+                                                *janelas.ENTALHO_ABERTO, x=None)
+            elif tipo == "imersivo":
+                aberto = janelas.abrir_como_app(base + "/imersivo.html", 1280, 800, tela_cheia=True)
+            else:
+                aberto = janelas.abrir_como_app(f"{base}/widget.html?tipo={widget}",
+                                                *janelas.TAMANHOS["m"])
+            if aberto:
+                return {"ok": True, "janela": True, "modo": "navegador",
+                        "dica": "Aberto como janela do navegador. Para ficar sempre por cima, "
+                                'instale: pip install "optimus-assistente[janela]"'}
+            return {"ok": True, "janela": False, "motivo": "sem pywebview",
+                    "dica": "Para fixar no topo da tela ou na área de trabalho, instale: "
+                            'pip install "optimus-assistente[janela]"'}
+        comando = [sys.executable, "-m", "optimus", tipo] + ([widget] if tipo == "widget" else [])
+        opcoes: dict[str, Any] = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
+                                  "stderr": subprocess.DEVNULL,
+                                  "env": {**os.environ, "OPTIMUS_URL_BASE": base}}
+        if sys.platform == "win32":
+            opcoes["creationflags"] = getattr(subprocess, "DETACHED_PROCESS", 0)
+        else:
+            opcoes["start_new_session"] = True
+        try:
+            subprocess.Popen(comando, **opcoes)
+        except OSError as erro:
+            return {"ok": False, "erro": f"não abriu a janela: {erro}"}
+        return {"ok": True, "janela": True, "modo": "janela"}
+
     # Respostas
     def _responder_atualizacao(self, resultado: dict[str, Any]) -> None:
         """Responde primeiro e reinicia o processo somente após uma atualização real."""
@@ -859,6 +908,8 @@ class Manipulador(BaseHTTPRequestHandler):
         if recurso == "painel" and ident == "fala" and metodo == "POST":
             estado.falando = bool(self._corpo().get("falando"))
             return self._json({"ok": True})
+        if recurso == "janela" and metodo == "POST":
+            return self._json(self._abrir_janela(self._corpo()))
         if recurso == "logo":
             if metodo == "GET":
                 return self._json({"personalizada": [n for n in LOGO_ARQUIVOS if (pasta_logo() / n).is_file()]})
@@ -1549,6 +1600,15 @@ class Manipulador(BaseHTTPRequestHandler):
         self._json({"erro": "rota não encontrada"}, 404)
 
 
+def _ram_livre_gb() -> float:
+    try:
+        import psutil
+
+        return psutil.virtual_memory().available / 2**30
+    except Exception:  # noqa: BLE001
+        return 99.0
+
+
 def aquecer_modelos(optimus: Optimus) -> list[str]:
     """Deixa o modelo rápido (voz) e o principal carregados: a 1ª resposta não espera o disco."""
     motor = optimus.motor
@@ -1560,6 +1620,8 @@ def aquecer_modelos(optimus: Optimus) -> list[str]:
                  optimus.modelo_atual()):
         if nome and nome not in modelos:
             modelos.append(nome)
+    if len(modelos) > 1 and _ram_livre_gb() < 3:
+        modelos = modelos[-1:]  # pouca memória livre: só o principal, para não travar o PC
     aquecidos = []
     for m in motores:
         if not hasattr(m, "aquecer"):
@@ -1867,18 +1929,53 @@ def iniciar(host: str = "127.0.0.1", porta: int = 8765, abrir_navegador: bool = 
             comando.append("--tunel")
         elif host in ("0.0.0.0", ""):
             comando.append("--rede")
-        opcoes = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
-                  "stderr": subprocess.DEVNULL, "close_fds": True}
-        if sys.platform == "win32":
-            opcoes["creationflags"] = (getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-                                       | getattr(subprocess, "DETACHED_PROCESS", 0))
-        else:
-            opcoes["start_new_session"] = True
+        _reiniciar_processo(comando)
+
+
+def _reiniciar_processo(comando: list[str]) -> None:
+    """Sobe a versão nova. No Linux/macOS o processo se troca por ela (os.execv): mesmo PID,
+    mesmo terminal e o systemd não derruba o serviço. Antes, um filho solto com a saída
+    descartada morria calado (o systemd mata o grupo quando o pai sai) e o painel ficava
+    em "Failed to fetch"."""
+    print("Atualização aplicada. Reiniciando o Optimus…", flush=True)
+    for manipulador in logging.getLogger().handlers:
+        manipulador.flush()
+    if sys.platform != "win32":
         try:
-            subprocess.Popen(comando, **opcoes)
-            log.info("Optimus reiniciado após atualização: %s", " ".join(comando))
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os.execv(sys.executable, comando)
+            return  # só chega aqui nos testes, com execv trocado
         except OSError:
-            log.exception("Atualização aplicada, mas não foi possível iniciar o novo processo")
+            log.exception("os.execv falhou; tentando abrir um novo processo")
+    from optimus.config import pasta_base
+
+    registro = pasta_base() / "logs" / "reinicio.log"
+    try:
+        registro.parent.mkdir(parents=True, exist_ok=True)
+        saida = open(registro, "ab")  # noqa: SIM115 - fica com o processo novo
+    except OSError:
+        saida = subprocess.DEVNULL
+    opcoes: dict[str, Any] = {"stdin": subprocess.DEVNULL, "stdout": saida,
+                              "stderr": subprocess.STDOUT, "close_fds": True}
+    if sys.platform == "win32":
+        opcoes["creationflags"] = (getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+                                   | getattr(subprocess, "DETACHED_PROCESS", 0))
+    else:
+        opcoes["start_new_session"] = True
+    try:
+        filho = subprocess.Popen(comando, **opcoes)
+        log.info("Optimus reiniciado após atualização: %s", " ".join(comando))
+    except OSError:
+        log.exception("Atualização aplicada, mas não foi possível iniciar o novo processo")
+        return
+    # Se a versão nova cair logo ao abrir, avisa aqui em vez de sumir em silêncio.
+    for _ in range(8):
+        time.sleep(1)
+        if filho.poll() is not None:
+            print(f"A versão nova parou ao iniciar (código {filho.returncode}). "
+                  f"Detalhes em {registro}. Abra de novo com: optimus gui", flush=True)
+            return
 
 
 __all__ = ["iniciar", "cfg", "iniciar_tunel", "parar_tunel", "estado_tunel"]
