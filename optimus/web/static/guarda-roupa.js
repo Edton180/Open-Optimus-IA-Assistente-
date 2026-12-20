@@ -119,7 +119,7 @@
     if (!quem) { atual = { personagem: "optimus" }; mostrar(); desenharConjuntos(); return; }
     await fetch("/api/visual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ persona: quem, visual: null }) });
     $g("#gr-status").textContent = "Esta persona voltou a usar o visual padrão.";
-    window.carregarGuardaRoupa();
+    window.carregarGuardaRoupa(); window.OptimusAtualizarHoje?.();
   });
   // ------------------------------------------------------------ personagem como logo
   const carregarImagem = (svgTexto) => new Promise((ok, erro) => {
@@ -179,6 +179,6 @@
     const quem = $g("#gr-quem").value;
     const r = await fetch("/api/visual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ persona: quem, visual: atual }) });
     $g("#gr-status").textContent = r.ok ? "Visual salvo. Ele aparece no painel, na ilha do topo e no modo imersivo." : "Não consegui salvar.";
-    if (r.ok) { avatar.expressao("sucesso", 2); window.carregarGuardaRoupa(); }
+    if (r.ok) { avatar.expressao("sucesso", 2); window.carregarGuardaRoupa(); window.OptimusAtualizarHoje?.(); }
   });
 })();

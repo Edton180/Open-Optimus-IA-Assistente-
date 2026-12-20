@@ -37,7 +37,8 @@
   .previa #previa { display: block; }
   #previa button { margin-top: 10px; background: #4a9dff; color: #04101f; border: 0; border-radius: 10px;
     padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
-  #previa-dica { color: #ffd479; min-height: 18px; margin-top: 8px; }
+  #previa-dica { color: #ffd479; min-height: 18px; margin-top: 8px; display: grid; gap: 8px; justify-items: center; }
+  #previa-dica button { margin-top: 0; background: #ffd479; }
 </style>
 </head>
 <body>
@@ -64,6 +65,7 @@
   <div id="previa-dica" aria-live="polite"></div>
 </div>
 <script src="avatar.js"></script>
+<script src="janelas.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -80,14 +82,8 @@ function abrir(sim) {
 if (window.top === window && !new URLSearchParams(location.search).has("janela")) {
   document.body.classList.add("previa");
   abrir(true); fixa = true;
-  $("#fixar").addEventListener("click", async () => {
-    const dica = $("#previa-dica"); dica.textContent = "Abrindo…";
-    try {
-      const d = await (await fetch("/api/janela", { method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "entalho" }) })).json();
-      dica.textContent = d.janela ? "Pronto: olhe o topo da sua tela." : (d.erro || d.dica || "Abra o Optimus neste PC para fixar.");
-    } catch { dica.textContent = "Sem conexão com o Optimus."; }
-  });
+  $("#fixar").addEventListener("click", () => OptimusJanela.abrir({ tipo: "entalho" }, $("#previa-dica"),
+    { pronto: "Pronto: olhe o topo da sua tela." }));
 }
 ilha.addEventListener("mouseenter", () => abrir(true));
 ilha.addEventListener("mouseleave", () => { if (!document.activeElement || document.activeElement.id !== "texto") abrir(false); });

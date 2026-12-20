@@ -68,3 +68,27 @@ def test_lateral_rola_e_atalhos_usam_janela():
     html = (ESTATICOS / "index.html").read_text(encoding="utf-8")
     assert 'data-janela="entalho"' in html and 'data-janela="imersivo"' in html
     assert "?janela=1" in Path(janelas.__file__).read_text(encoding="utf-8")
+
+
+def test_instalar_janelas_usa_o_python_do_optimus(monkeypatch):
+    rodados = []
+
+    class R:
+        returncode, stdout, stderr = 0, "", ""
+
+    monkeypatch.setattr(janelas, "_pip", lambda cmd: rodados.append(cmd) or R())
+    monkeypatch.setattr(janelas, "webview_instalado", lambda: True)
+    httpd, base = _subir()
+    try:
+        assert _req(base + "/api/janela", {"instalar": True})["ok"] is True
+    finally:
+        httpd.shutdown()
+    assert rodados[0][:4] == [sys.executable, "-m", "pip", "install"]
+    assert rodados[0][-1].startswith("pywebview")
+
+
+def test_hud_mostra_o_personagem_do_guarda_roupa():
+    html = (ESTATICOS / "index.html").read_text(encoding="utf-8")
+    assert 'id="hud-avatar"' in html and "/janelas.js" in html
+    hoje = (ESTATICOS / "hoje.js").read_text(encoding="utf-8")
+    assert 'getElementById("hud-avatar")' in hoje and "Hud.personagem(true)" in hoje

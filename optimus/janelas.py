@@ -105,9 +105,32 @@ def abrir_como_app(url: str, largura: int, altura: int, x: int | None = None, y:
 
 
 def webview_instalado() -> bool:
-    import importlib.util
+    from optimus.pacotes import modulo_instalado
 
-    return importlib.util.find_spec("webview") is not None
+    return modulo_instalado("webview")
+
+
+def pacote_webview() -> str:
+    # No Linux o pywebview precisa de GTK (do sistema) ou Qt; o Qt vem pelo pip, sem sudo.
+    return "pywebview[qt]>=5" if sys.platform.startswith("linux") else "pywebview>=5"
+
+
+def _pip(comando: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(comando, capture_output=True, text=True, timeout=1200, check=False)
+
+
+def instalar_webview() -> dict:
+    """Instala o pywebview no Python do Optimus: widgets e ilha viram janelas do sistema."""
+    comando = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+               pacote_webview()]
+    try:
+        r = _pip(comando)
+    except (OSError, subprocess.TimeoutExpired) as erro:
+        return {"ok": False, "erro": f"Não consegui instalar: {erro}"}
+    if r.returncode != 0:
+        fim = (r.stderr or r.stdout or "").strip().splitlines()[-3:]
+        return {"ok": False, "erro": "O pip recusou: " + " ".join(fim)}
+    return {"ok": webview_instalado(), "mensagem": "Janelas do sistema instaladas."}
 
 
 def _webview():

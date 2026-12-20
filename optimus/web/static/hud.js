@@ -15,6 +15,7 @@ const Hud = (() => {
   let nivel = 0; let nivelSuave = 0; let ultimoNivel = 0;
   let ultimoQuadro = 0; let angulo = 0;
   const emblema = new Image(); emblema.src = "/emblema.png";
+  let comPersonagem = false;  // o personagem do guarda-roupa ocupa o núcleo no lugar do emblema
 
   function rgba(c, a) { return `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`; }
 
@@ -115,7 +116,7 @@ const Hud = (() => {
     ctx.beginPath(); ctx.arc(0, 0, rNucleo * 0.78, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(2,8,16,.88)"; ctx.fill();
     ctx.lineWidth = S * 0.006; ctx.strokeStyle = rgba(cor, 0.9); ctx.stroke();
-    if (emblema.complete && emblema.naturalWidth) {
+    if (!comPersonagem && emblema.complete && emblema.naturalWidth) {
       ctx.save(); ctx.beginPath(); ctx.arc(0, 0, rNucleo * 0.74, 0, Math.PI * 2); ctx.clip();
       const l = rNucleo * 1.45; ctx.globalAlpha = 0.92;
       ctx.drawImage(emblema, -l / 2, -l / 2, l, l); ctx.restore();
@@ -193,5 +194,6 @@ const Hud = (() => {
   }
 
   return { iniciar, estado: definirEstado, nivel: definirNivel, boot, relogio, grafico, anel,
+    personagem(sim) { comPersonagem = !!sim; },
     get atual() { return estado; } };
 })();

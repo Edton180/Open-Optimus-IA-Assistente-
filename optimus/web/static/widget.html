@@ -26,7 +26,8 @@
   .item .w { height: 160px; box-shadow: 0 10px 30px #0008; border: 1px solid #ffffff14; }
   .item button { justify-self: start; background: #4a9dff; color: #04101f; border: 0; border-radius: 10px;
     padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; }
-  #dica { color: #ffd479; font-size: 13px; min-height: 18px; }
+  #dica { color: #ffd479; font-size: 13px; min-height: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #dica button { background: #ffd479; color: #1a1400; border: 0; border-radius: 10px; padding: 6px 10px; font: inherit; font-weight: 600; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -37,6 +38,7 @@
       sem borda que você arrasta para onde quiser.</div><div id="dica" aria-live="polite"></div></header>
   <div class="grade" id="grade"></div>
 </template>
+<script src="janelas.js"></script>
 <script>
 const tipo = new URLSearchParams(location.search).get("tipo");
 const galeria = !tipo && window.top === window;
@@ -78,15 +80,9 @@ const desenhos = {
 
 const NOMES = { relogio: "Relógio", clima: "Clima", agenda: "Agenda", tarefas: "Tarefas", notas: "Anotações", pc: "Meu PC" };
 
-async function fixar(nome) {
-  const dica = document.getElementById("dica");
-  dica.textContent = "Abrindo…";
-  try {
-    const d = await (await fetch("/api/janela", { method: "POST", credentials: "same-origin",
-      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "widget", widget: nome }) })).json();
-    dica.textContent = d.janela ? `“${NOMES[nome]}” está na sua área de trabalho.`
-      : (d.erro || d.dica || "Abra o Optimus neste PC para fixar o widget.");
-  } catch { dica.textContent = "Sem conexão com o Optimus."; }
+function fixar(nome) {
+  OptimusJanela.abrir({ tipo: "widget", widget: nome }, document.getElementById("dica"),
+    { pronto: `“${NOMES[nome]}” está na sua área de trabalho.` });
 }
 
 function desenhar() {

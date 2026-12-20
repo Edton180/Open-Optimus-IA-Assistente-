@@ -4,6 +4,13 @@
 
 Correções do teste em PC real (Ubuntu, 7 GB):
 
+- **O personagem do guarda-roupa fica no centro do HUD**, no lugar do emblema fixo: a roupa, o
+  chapéu e o personagem trocados aparecem na hora, e ele mexe a boca e muda de expressão junto
+  com o Optimus.
+- **Janelas do sistema com um clique:** sem o pywebview, Topo, Imersivo e os widgets oferecem
+  "Instalar janelas do sistema (uma vez)", que instala o pywebview (com Qt no Linux) no Python do
+  Optimus. Depois disso, widgets viram janelas sem borda na área de trabalho e a ilha fica no topo.
+
 - **Atualizar pelo painel não derruba mais o Optimus.** No Linux e no macOS o processo se troca
   pela versão nova (`os.execv`): mesmo PID, mesmo terminal, e o serviço do systemd não o mata. No
   Windows, a saída da versão nova vai para `logs/reinicio.log` e o terminal avisa se ela parar.
