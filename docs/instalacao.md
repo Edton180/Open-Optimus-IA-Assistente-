@@ -65,7 +65,7 @@ Nos Macs com chip Apple (M1 a M4) o Ollama usa a GPU integrada, então modelos m
 
 No Mac o Optimus controla: volume e mídia (Spotify e Música), brilho, abrir apps pelo nome, desligar,
 reiniciar, suspender e bloquear, Bluetooth, webcams e quem está na rede. Também funcionam no Mac:
-a ilha no topo, os widgets e o modo imersivo (`pip install pywebview`), o personagem e o guarda-roupa,
+a ilha no topo, os widgets e o modo imersivo (`pip install "optimus-assistente[janela]"`, que traz o PyQt6; no Ubuntu pode faltar `sudo apt install libxcb-cursor0`), o personagem e o guarda-roupa,
 segurar uma tecla para falar, a otimização profunda (janelas, Dock e Finder sem animações, com
 "desfaz a otimização") e as notificações de outros apps no painel.
 

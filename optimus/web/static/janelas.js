@@ -1,5 +1,5 @@
 // Abre o Topo, o Imersivo e os widgets como janelas do sistema (POST /api/janela).
-// Sem o pywebview, oferece instalá-lo com um clique e tenta de novo.
+// Sem o Qt, oferece instalá-lo com um clique e tenta de novo.
 window.OptimusJanela = (() => {
   const post = async (corpo) => (await fetch("/api/janela", { method: "POST", credentials: "same-origin",
     headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) })).json();
@@ -11,12 +11,12 @@ window.OptimusJanela = (() => {
     if (d.erro) { aviso.textContent = d.erro; return d; }
     if (d.janela && d.modo !== "navegador") { aviso.textContent = pronto; return d; }
     if (!d.janela && semJanela) semJanela();
-    aviso.textContent = d.janela ? "Aberto numa janela do navegador. " : "";
+    aviso.textContent = (d.janela ? "Aberto numa janela do navegador. " : "") + (d.pode_instalar ? "" : (d.dica || ""));
     if (d.pode_instalar) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "botao pequeno primario";
       b.textContent = "Instalar janelas do sistema (uma vez)";
-      b.title = "Instala o pywebview: widgets sem borda na área de trabalho e a ilha fixa no topo";
+      b.title = "Instala o Qt (PyQt6): Topo fixo no alto da tela e widgets soltos na área de trabalho, sem ícone no dock";
       b.onclick = async () => {
         b.disabled = true; aviso.textContent = "Instalando… pode levar alguns minutos.";
         let r = {};

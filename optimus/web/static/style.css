@@ -565,3 +565,6 @@ body.modo-hud #modelo-texto { max-width: 22vw; }
 .gr-opcoes .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gr-opcoes input[type="color"] { height: 40px; padding: 3px; cursor: pointer; }
 .gr-visuais .gr-estilo { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sutil, #9aa3b5); }
+
+/* PC fraco: o desfoque de fundo (backdrop-filter) pesa muito em placa de vídeo integrada. */
+body.modo-leve *, body.modo-leve *::before, body.modo-leve *::after { backdrop-filter: none !important; }

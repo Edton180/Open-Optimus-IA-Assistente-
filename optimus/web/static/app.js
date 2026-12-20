@@ -755,7 +755,9 @@ async function atualizarSistema() {
       avisoAt.querySelector("button").onclick = () => avisoAt.classList.add("oculto");
       avisoAt.classList.remove("oculto");
     }
-    const hw = d.hardware;
+    const hw = d.hardware; estado.hardware = hw;
+    // PC fraco: menos efeitos de vidro e animação mais calma (CPU e GPU integrada agradecem).
+    document.body.classList.toggle("modo-leve", ["mínimo", "leve"].includes(d.perfil.nome) || hw.ram_total_gb <= 8);
     $("#hw-info").innerHTML = [
       ["Sistema", `${hw.sistema} ${hw.versao_sistema}`], ["CPU", hw.cpu], ["Núcleos", `${hw.nucleos_fisicos} / ${hw.nucleos_logicos} threads`],
       ["RAM", `${hw.ram_total_gb} GB (${d.uso.ram_livre_gb} livre)`], ["Vídeo", hw.placa ? `${hw.placa.nome} (${hw.placa.vram_gb} GB)` : "integrada / nenhuma"],
@@ -1244,7 +1246,7 @@ $("#form-prompt").addEventListener("submit", async (e) => {
 async function carregarMemoria() {
   const [f, l, c] = await Promise.all([api("/api/memoria"), api("/api/lembretes"), api("/api/conhecimento")]);
   $("#lista-fatos").innerHTML = f.fatos.map((x) => `<li><span>${esc(x.texto)}</span><button class="icone" data-fato="${x.id}">🗑️</button></li>`).join("") || '<li class="sutil">Nada guardado ainda. Diga "lembre que…".</li>';
-  $("#lista-lembretes").innerHTML = l.lembretes.map((x) => `<li><span>${esc(x.texto)}<br><small class="sutil">${quando(x.quando)}${x.repetir_minutos ? " · repete a cada " + x.repetir_minutos + " min" : ""}</small></span><button class="icone" data-lembrete="${x.id}">🗑️</button></li>`).join("") || '<li class="sutil">Nenhum lembrete pendente.</li>';
+  $("#lista-lembretes").innerHTML = l.lembretes.map((x) => `<li><span>${esc(x.texto)}<br><small class="sutil">${quando(x.quando)}${x.repetir_minutos ? " · " + ({ 60: "de hora em hora", 1440: "todo dia", 10080: "toda semana" }[x.repetir_minutos] || "repete a cada " + x.repetir_minutos + " min") : ""}</small></span><button class="icone" data-lembrete="${x.id}">🗑️</button></li>`).join("") || '<li class="sutil">Nenhum lembrete pendente.</li>';
   desenharMapaMemoria().catch(() => {});
   $("#lista-conhecimento").innerHTML = c.fontes.map((x) => `<li><span>📖 ${esc(x.titulo)}<br><small class="sutil">${esc(x.fonte)} · ${x.trechos} trechos</small></span><button class="icone" data-fonte="${esc(x.fonte)}">🗑️</button></li>`).join("") || '<li class="sutil">Nada estudado ainda.</li>';
 }
@@ -1298,6 +1300,27 @@ $("#tela-memoria").addEventListener("click", async (e) => {
   if (l) await api("/api/lembretes/" + l.dataset.lembrete, { method: "DELETE" });
   if (c) await api("/api/conhecimento?fonte=" + encodeURIComponent(c.dataset.fonte), { method: "DELETE" });
   if (f || l || c) carregarMemoria();
+});
+// Ajuste automático pelo hardware: PC com pouca RAM fica leve e fluido.
+$("#ajustar-pc").addEventListener("click", () => {
+  const ram = Number(estado.hardware?.ram_total_gb || 8), f = $("#form-config");
+  const [uso, minimo, contexto, stt, baixa] = ram <= 8 ? ["economico", 2, 4096, "base", true]
+    : ram <= 16 ? ["equilibrado", 3, 0, "small", true] : ["maximo", 4, 0, "large-v3-turbo", false];
+  f["recursos.uso"].value = uso; f["recursos.ram_minima_gb"].value = minimo; f["motor.contexto"].value = contexto;
+  f["voz.modelo_stt"].value = stt; f["recursos.prioridade_baixa"].checked = baixa;
+  $("#ajuste-pc").textContent = `PC com ${ram} GB: modo ${uso}, contexto ${contexto || "automático"}, voz "${stt}". Clique em Salvar configurações.`;
+});
+$("#busca-fatos").addEventListener("input", (e) => {
+  const termo = e.target.value.trim().toLowerCase();
+  $$("#lista-fatos li").forEach((li) => { li.hidden = !!termo && !li.textContent.toLowerCase().includes(termo); });
+});
+$("#form-lembrete").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, quando = new Date(f.quando.value).getTime() / 1000;
+  try {
+    await api("/api/lembretes", { method: "POST", json: { texto: f.texto.value, quando, repetir_minutos: Number(f.repetir.value) } });
+    f.reset(); carregarMemoria();
+  } catch (erro) { f.nextElementSibling.textContent = "Não criei o lembrete: " + erro.message; }
 });
 $("#form-fato").addEventListener("submit", async (e) => {
   e.preventDefault(); if (!e.target.texto.value.trim()) return;

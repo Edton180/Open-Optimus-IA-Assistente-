@@ -110,9 +110,9 @@ def webview_instalado() -> bool:
     return modulo_instalado("webview")
 
 
-def pacote_webview() -> str:
-    # No Linux o pywebview precisa de GTK (do sistema) ou Qt; o Qt vem pelo pip, sem sudo.
-    return "pywebview[qt]>=5" if sys.platform.startswith("linux") else "pywebview>=5"
+def pacotes_janelas() -> list[str]:
+    # Qt com navegador embutido: mesma janela em Linux, Windows e macOS, sem sudo.
+    return ["PyQt6>=6.5", "PyQt6-WebEngine>=6.5"]
 
 
 def _pip(comando: list[str]) -> subprocess.CompletedProcess:
@@ -120,9 +120,9 @@ def _pip(comando: list[str]) -> subprocess.CompletedProcess:
 
 
 def instalar_webview() -> dict:
-    """Instala o pywebview no Python do Optimus: widgets e ilha viram janelas do sistema."""
+    """Instala o Qt no Python do Optimus: widgets e ilha viram janelas do sistema."""
     comando = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
-               pacote_webview()]
+               *pacotes_janelas()]
     try:
         r = _pip(comando)
     except (OSError, subprocess.TimeoutExpired) as erro:
@@ -130,7 +130,9 @@ def instalar_webview() -> dict:
     if r.returncode != 0:
         fim = (r.stderr or r.stdout or "").strip().splitlines()[-3:]
         return {"ok": False, "erro": "O pip recusou: " + " ".join(fim)}
-    return {"ok": webview_instalado(), "mensagem": "Janelas do sistema instaladas."}
+    from optimus.janelas_qt import qt_instalado
+
+    return {"ok": qt_instalado(), "mensagem": "Janelas do sistema instaladas."}
 
 
 def _webview():
@@ -189,9 +191,20 @@ def _largura_tela(webview) -> int:
         return 0
 
 
+def _pelo_qt(tipo: str, base: str, widget: str = "tarefas") -> bool:
+    from optimus import janelas_qt
+
+    if not janelas_qt.qt_instalado():
+        return False
+    janelas_qt.pedir(tipo, base, widget)
+    return True
+
+
 def abrir_entalho() -> int:
     config = cfg.carregar()
     base = garantir_servidor(config)
+    if _pelo_qt("entalho", base):
+        return 0
     webview = _webview()
     if webview is None:
         webbrowser.open(base + "/entalho.html")
@@ -216,6 +229,8 @@ def abrir_widget(tipo: str, tamanho: str = "m") -> int:
         print(f"Widgets: {', '.join(WIDGETS)}")
         return 1
     base = garantir_servidor()
+    if _pelo_qt("widget", base, tipo):
+        return 0
     url = f"{base}/widget.html?tipo={tipo}"
     webview = _webview()
     if webview is None:
@@ -231,6 +246,8 @@ def abrir_widget(tipo: str, tamanho: str = "m") -> int:
 
 def abrir_imersivo() -> int:
     base = garantir_servidor()
+    if _pelo_qt("imersivo", base):
+        return 0
     url = base + "/imersivo.html"
     webview = _webview()
     if webview is None:

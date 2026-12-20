@@ -6,6 +6,7 @@ import io
 import re
 import shutil
 import subprocess
+import threading
 import unicodedata
 
 from optimus.tools.base import no_android
@@ -34,6 +35,9 @@ def limpar_transcricao(texto: str) -> str:
     return texto
 
 
+_TRAVA_STT = threading.Lock()
+
+
 class Ouvinte:
     def __init__(self, modelo: str = "small", idioma: str = "pt"):
         self.modelo_nome = modelo or "small"
@@ -41,6 +45,10 @@ class Ouvinte:
         self._modelo = None
 
     def _carregar(self):
+        with _TRAVA_STT:
+            return self._carregar_sem_trava()
+
+    def _carregar_sem_trava(self):
         if self._modelo is None:
             from faster_whisper import WhisperModel
 
@@ -60,10 +68,12 @@ class Ouvinte:
         """audio: numpy float32 16 kHz, bytes de arquivo (wav/webm/ogg/mp3) ou caminho."""
         if isinstance(audio, (bytes, bytearray)):
             audio = io.BytesIO(audio)
-        segmentos, _ = self._carregar().transcribe(
-            audio, language=self.idioma, vad_filter=True, beam_size=1,
-            condition_on_previous_text=False)
-        return limpar_transcricao(" ".join(s.text for s in segmentos))
+        modelo = self._carregar()
+        with _TRAVA_STT:  # uma transcrição por vez: o ao vivo manda trechos em paralelo
+            segmentos, _ = modelo.transcribe(
+                audio, language=self.idioma, vad_filter=True, beam_size=1,
+                condition_on_previous_text=False)
+            return limpar_transcricao(" ".join(s.text for s in segmentos))
 
 
 def ouvir_android() -> str:

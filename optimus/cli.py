@@ -117,7 +117,84 @@ def cmd_tarefa(args) -> int:
     return 0
 
 
+def _vigiar_servidor(args) -> int:
+    """Roda a interface num processo filho e o sobe de novo se ele cair.
+
+    Num PC com pouca memória o Linux pode matar o processo (OOM), e uma biblioteca nativa
+    (Whisper, ONNX) pode derrubá-lo sem traceback. Sem vigia, o painel ficava em
+    "Failed to fetch" até alguém abrir o terminal. Vale para pip, Git, instalador e atalho.
+    """
+    import os
+    import subprocess
+    import time
+
+    from optimus.config import pasta_base
+
+    registro = pasta_base() / "logs" / "servidor.log"
+    registro.parent.mkdir(parents=True, exist_ok=True)
+    argumentos = list(sys.argv[1:])
+    quedas: list[float] = []
+    primeira = True
+    while True:
+        cmd = [sys.executable, "-m", "optimus", *argumentos]
+        if not primeira and "--sem-navegador" not in cmd:
+            cmd.append("--sem-navegador")  # o navegador já está aberto
+        filho = subprocess.Popen(cmd, env={**os.environ, "OPTIMUS_VIGIADO": "1"})
+        try:
+            codigo = filho.wait()
+        except KeyboardInterrupt:
+            try:
+                codigo = filho.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                filho.kill()
+            return 0
+        if codigo == 0:
+            return 0
+        if codigo == 75:  # atualização pedida pelo painel: sobe a versão nova já
+            primeira = False
+            continue
+        agora = time.time()
+        quedas = [t for t in quedas if agora - t < 120] + [agora]
+        try:
+            import psutil
+
+            livre = psutil.virtual_memory().available / 2**30
+        except Exception:  # noqa: BLE001
+            livre = -1.0
+        if codigo in (-9, 137):
+            motivo = ("o sistema encerrou o Optimus por falta de memória" if 0 <= livre < 1.0
+                      else "o processo foi encerrado à força (SIGKILL)")
+        else:
+            motivo = f"código {codigo}"
+        linha = (f"{time.strftime('%Y-%m-%d %H:%M:%S')} servidor caiu ({motivo}); "
+                 f"RAM livre {livre:.1f} GB; reiniciando\n")
+        with open(registro, "a", encoding="utf-8") as saida:
+            saida.write(linha)
+        print(_c("O servidor do Optimus caiu (" + motivo + "). Subindo de novo…", "93"))
+        if len(quedas) > 5:
+            print(_c(f"Caiu {len(quedas)} vezes em 2 minutos. Parei de tentar. Veja {registro}",
+                     "91"))
+            return 1
+        primeira = False
+        time.sleep(min(2 * len(quedas), 10))
+
+
 def cmd_gui(args) -> int:
+    import os
+
+    if not os.environ.get("OPTIMUS_VIGIADO") and not os.environ.get("INVOCATION_ID"):
+        # Sob o systemd (INVOCATION_ID) quem vigia é o próprio serviço (Restart=on-failure).
+        return _vigiar_servidor(args)
+    import faulthandler
+
+    from optimus.config import pasta_base
+
+    try:  # queda dentro de biblioteca nativa deixa o rastro aqui
+        pasta = pasta_base() / "logs"
+        pasta.mkdir(parents=True, exist_ok=True)
+        faulthandler.enable(open(pasta / "falhas.log", "a"))  # noqa: SIM115
+    except OSError:
+        pass
     from optimus.web.server import iniciar
 
     config = cfg.carregar()
@@ -717,6 +794,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tamanho", choices=["p", "m", "g"], default="m")
     p.set_defaults(func=lambda a: __import__("optimus.janelas", fromlist=["x"])
                    .abrir_widget(a.tipo, a.tamanho))
+    sub.add_parser("janelas-anfitriao", help="(interno) processo que guarda as janelas Qt"
+                   ).set_defaults(func=lambda a: __import__("optimus.janelas_qt", fromlist=["x"])
+                                  .rodar_anfitriao())
     sub.add_parser("imersivo", help="tela cheia com o personagem e os painéis"
                    ).set_defaults(func=lambda a: __import__("optimus.janelas", fromlist=["x"])
                                   .abrir_imersivo())

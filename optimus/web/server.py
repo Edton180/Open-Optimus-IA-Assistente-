@@ -39,6 +39,7 @@ from optimus.hardware import resumo
 from optimus.safety import interpretar_confirmacao
 from optimus.voice import tts
 from optimus.network import cloudflare_tunnel
+from optimus.hardware import uso_cpu
 
 log = logging.getLogger(__name__)
 _reinicio_solicitado = threading.Event()
@@ -359,36 +360,37 @@ class Manipulador(BaseHTTPRequestHandler):
         if not self._pedido_deste_pc():
             return {"ok": True, "janela": False, "motivo": "outro aparelho"}
         base = f"http://127.0.0.1:{self.server.server_address[1]}"
-        if not janelas.webview_instalado():
-            # Sem pywebview: Chrome/Edge em modo aplicativo (janela própria, sem barra).
-            if tipo == "entalho":
-                aberto = janelas.abrir_como_app(base + "/entalho.html?janela=1",
-                                                *janelas.ENTALHO_ABERTO, x=None)
-            elif tipo == "imersivo":
-                aberto = janelas.abrir_como_app(base + "/imersivo.html", 1280, 800, tela_cheia=True)
-            else:
-                aberto = janelas.abrir_como_app(f"{base}/widget.html?tipo={widget}",
-                                                *janelas.TAMANHOS["m"])
-            if aberto:
-                return {"ok": True, "janela": True, "modo": "navegador", "pode_instalar": True,
-                        "dica": "Aberto como janela do navegador. Para ficar sempre por cima, "
-                                'instale: pip install "optimus-assistente[janela]"'}
-            return {"ok": True, "janela": False, "motivo": "sem pywebview", "pode_instalar": True,
-                    "dica": "Para fixar no topo da tela ou na área de trabalho, instale: "
-                            'pip install "optimus-assistente[janela]"'}
-        comando = [sys.executable, "-m", "optimus", tipo] + ([widget] if tipo == "widget" else [])
-        opcoes: dict[str, Any] = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
-                                  "stderr": subprocess.DEVNULL,
-                                  "env": {**os.environ, "OPTIMUS_URL_BASE": base}}
-        if sys.platform == "win32":
-            opcoes["creationflags"] = getattr(subprocess, "DETACHED_PROCESS", 0)
+        from optimus import janelas_qt
+
+        falta = ""
+        if janelas_qt.qt_instalado():
+            # Caminho principal: um processo Qt só, janelas sem ícone no dock, Topo fixo no alto.
+            try:
+                janelas_qt.pedir(tipo, base, widget)
+                return {"ok": True, "janela": True, "modo": "qt"}
+            except RuntimeError as erro:  # biblioteca do sistema faltando: cai para o navegador
+                falta = str(erro)
+            except OSError as erro:
+                return {"ok": False, "erro": f"Não consegui abrir a janela: {erro}"}
+        # Sem o Qt: Chrome/Edge em modo aplicativo (janela própria, sem barra de endereço).
+        if tipo == "entalho":
+            aberto = janelas.abrir_como_app(base + "/entalho.html?janela=1",
+                                            *janelas.ENTALHO_ABERTO, x=None)
+        elif tipo == "imersivo":
+            aberto = janelas.abrir_como_app(base + "/imersivo.html", 1280, 800, tela_cheia=True)
         else:
-            opcoes["start_new_session"] = True
-        try:
-            janelas.lancar(comando, **opcoes)
-        except OSError as erro:
-            return {"ok": False, "erro": f"não abriu a janela: {erro}"}
-        return {"ok": True, "janela": True, "modo": "janela"}
+            aberto = janelas.abrir_como_app(f"{base}/widget.html?tipo={widget}",
+                                            *janelas.TAMANHOS["m"])
+        if falta:
+            dica = f"Falta uma biblioteca do sistema para as janelas fixas. No terminal: {falta}"
+        else:
+            dica = ("Para o Topo ficar fixo no alto da tela e os widgets soltos na área de "
+                    "trabalho, instale as janelas do sistema (um clique).")
+        resposta = {"ok": True, "janela": aberto, "modo": "navegador" if aberto else "",
+                    "pode_instalar": not falta, "dica": dica}
+        if not aberto:
+            resposta["motivo"] = "sem janelas do sistema"
+        return resposta
 
     # Respostas
     def _responder_atualizacao(self, resultado: dict[str, Any]) -> None:
@@ -962,7 +964,7 @@ class Manipulador(BaseHTTPRequestHandler):
                           "disponivel": disponivel, "modelo": optimus.modelo_atual(),
                           "modelos": lista_modelos,
                           "destinos": estado.motor_destinos()},
-                "uso": {"cpu": psutil.cpu_percent(interval=None), "ram": memoria.percent,
+                "uso": {"cpu": uso_cpu(), "ram": memoria.percent,
                         "ram_livre_gb": round(memoria.available / 1024**3, 1)},
                 "modo": optimus.config.get("agente", "modo"),
                 "avisos": estado.avisos[-10:],
@@ -1335,6 +1337,17 @@ class Manipulador(BaseHTTPRequestHandler):
         if recurso == "lembretes":
             if metodo == "GET":
                 return self._json({"lembretes": banco.lembretes()})
+            if metodo == "POST":
+                corpo = self._corpo()
+                texto_l = str(corpo.get("texto", "")).strip()
+                try:
+                    quando = float(corpo.get("quando", 0))
+                    repetir = max(0, int(corpo.get("repetir_minutos", 0) or 0))
+                except (TypeError, ValueError):
+                    return self._json({"erro": "data ou repetição inválida"}, 400)
+                if not texto_l or quando < time.time() - 60:
+                    return self._json({"erro": "informe o texto e um horário futuro"}, 400)
+                return self._json({"ok": True, "id": banco.criar_lembrete(texto_l, quando, repetir)})
             banco.apagar_lembrete(int(ident))
             return self._json({"ok": True})
         if recurso == "acoes":
@@ -1952,6 +1965,8 @@ def _reiniciar_processo(comando: list[str]) -> None:
             return  # só chega aqui nos testes, com execv trocado
         except OSError:
             log.exception("os.execv falhou; tentando abrir um novo processo")
+    if os.environ.get("OPTIMUS_VIGIADO"):
+        sys.exit(75)  # o vigia (optimus gui) sobe a versão nova no lugar deste processo
     from optimus.config import pasta_base
 
     registro = pasta_base() / "logs" / "reinicio.log"

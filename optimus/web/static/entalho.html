@@ -78,6 +78,7 @@ function abrir(sim) {
   if (aberta === sim || (!sim && fixa)) return;
   aberta = sim; ilha.classList.toggle("aberta", sim);
   if (window.pywebview?.api?.tamanho) window.pywebview.api.tamanho(sim);
+  document.title = sim ? "optimus:aberta" : "optimus:fechada";  // janela Qt do Optimus muda de tamanho
 }
 if (window.top === window && !new URLSearchParams(location.search).has("janela")) {
   document.body.classList.add("previa");

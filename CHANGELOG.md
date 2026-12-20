@@ -4,6 +4,29 @@
 
 Correções do teste em PC real (Ubuntu, 7 GB):
 
+- **Janelas integradas ao sistema com Qt** (PyQt6 + QtWebEngine), no lugar do pywebview: um
+  processo só guarda o Topo, o Imersivo e todos os widgets. O Topo é uma pílula fixa no alto e no
+  centro da tela, sempre por cima, que cresce ao passar o mouse; os widgets ficam soltos na área de
+  trabalho, arrastáveis, e lembram a posição; nenhum ícone "python3" no dock. Botão direito:
+  Fechar. No GNOME com Wayland usa o XWayland, onde a janela pode se posicionar sozinha. Se faltar
+  a `libxcb-cursor0`, o painel mostra o comando. Erros do Qt vão para `logs/janelas.log`.
+- **O servidor não fica mais caído:** o `optimus gui` vigia o próprio servidor e o religa em
+  poucos segundos se ele morrer (falta de memória ou falha nativa), anotando o motivo em
+  `logs/servidor.log`; falhas nativas vão para `logs/falhas.log`.
+- **Menos memória e CPU:** uma só instância do Kokoro para todas as vozes, voz e reconhecimento
+  sem rodar dois ao mesmo tempo, modo leve automático com até 8 GB de RAM (sem desfoque e HUD a
+  15 quadros por segundo quando parado).
+- **Números de CPU precisos:** uma amostra contínua a cada 2 s, em vez de leituras soltas que
+  pulavam entre 0 % e 100 %.
+- Guarda-roupa salva e abre mesmo com a rede instável; o personagem não gera mais erro de desenho
+  em abas escondidas.
+
+- **Lembretes pela tela:** criar com data, hora e repetição (uma vez, de hora em hora, todo dia,
+  toda semana), sem precisar do chat. A memória ganhou busca.
+- **"Ajustar para este PC"** em Configurações > Desempenho: escolhe uso, contexto, modelo de
+  reconhecimento de voz e prioridade pela RAM do computador.
+- Central de módulos explica o erro comum do Docker no Linux (usuário fora do grupo `docker`).
+
 - **O personagem do guarda-roupa fica no centro do HUD**, no lugar do emblema fixo: a roupa, o
   chapéu e o personagem trocados aparecem na hora, e ele mexe a boca e muda de expressão junto
   com o Optimus.

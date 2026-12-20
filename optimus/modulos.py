@@ -10,6 +10,7 @@ import subprocess
 import psutil
 from urllib.request import urlopen
 from urllib.error import URLError
+from optimus.hardware import uso_cpu
 
 
 def _processo(*termos: str) -> bool:
@@ -94,9 +95,14 @@ def _docker() -> dict:
         else:
             erro = (resultado.stderr or resultado.stdout or "").strip().splitlines()
             detalhe_erro = erro[0][:80] if erro else "daemon não respondeu"
-            estado, detalhe = "instalado_parado", (
-                "Docker CLI instalado, mas daemon indisponível. Abra o Docker Desktop (Windows/Mac) "
-                f"ou rode: sudo systemctl start docker. Erro: {detalhe_erro}")
+            if "permission denied" in detalhe_erro.lower():
+                # Linux: o daemon roda, mas o usuário não está no grupo docker.
+                detalhe = ("Docker ligado, mas sem permissão para este usuário. Rode: sudo usermod "
+                           "-aG docker $USER e entre de novo na sessão.")
+            else:
+                detalhe = ("Docker CLI instalado, mas daemon indisponível. Abra o Docker Desktop "
+                           f"(Windows/Mac) ou rode: sudo systemctl start docker. Erro: {detalhe_erro}")
+            estado = "instalado_parado"
     except subprocess.TimeoutExpired:
         estado, detalhe = "instalado_parado", "Docker CLI instalado, mas o daemon excedeu o tempo de diagnóstico"
     except OSError as erro:
@@ -133,7 +139,7 @@ def recursos() -> dict:
     except (OSError, ValueError):
         disco = None
     try:
-        cpu = psutil.cpu_percent(interval=None)
+        cpu = uso_cpu()
         # O psutil não tem cpu_freq em alguns Macs com chip Apple.
         frequencia = psutil.cpu_freq() if hasattr(psutil, "cpu_freq") else None
     except (psutil.Error, OSError):
