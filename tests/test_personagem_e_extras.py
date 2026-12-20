@@ -194,3 +194,43 @@ def test_personagem_vira_logo_e_volta_a_original():
         assert urllib.request.urlopen(base + "/favicon.png").read() == original
     finally:
         httpd.shutdown()
+
+
+def test_visual_aceita_campos_novos_do_personagem():
+    from optimus.web import painel
+
+    limpo = painel.limpar_visual({"especie": "robo", "genero": "feminino", "cabelo": "chiquinhas",
+                                  "cor_cabelo": "#FF8FB8", "calca": "saia", "calcado": "tenis",
+                                  "mascara": "heroi", "barba": "nenhuma", "personagem": "aiko"})
+    assert limpo["cor_cabelo"] == "#FF8FB8" and limpo["calcado"] == "tenis" and limpo["especie"] == "robo"
+    assert "cor_cabelo" not in painel.limpar_visual({"cor_cabelo": "url(javascript:x)"})
+
+
+def test_todos_os_personagens_e_pecas_desenham(tmp_path):
+    """Roda o avatar.js no Node: cada personagem pronto, cada espécie com cada peça."""
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node não instalado")
+    avatar = Path(__file__).parents[1] / "optimus" / "web" / "static" / "avatar.js"
+    script = tmp_path / "checar.js"
+    script.write_text(f"""
+global.window = {{}};
+require({json.dumps(str(avatar))});
+const A = window.OptimusAvatar;
+let n = 0;
+const ok = (s, o) => {{ if (!s.endsWith("</svg>") || s.includes("undefined") || s.includes("NaN")) throw new Error(JSON.stringify(o)); n++; }};
+for (const k of Object.keys(A.PERSONAGENS)) for (const e of A.EXPRESSOES) ok(A.svg({{personagem: k}}, e, e === "falando" ? "a" : ""), k);
+const listas = {{cabelo: A.CABELOS, barba: A.BARBAS, mascara: A.MASCARAS, roupa: A.ROUPAS, calca: A.CALCAS,
+  calcado: A.CALCADOS, luvas: A.LUVAS, chapeu: A.CHAPEUS, rosto: A.ROSTOS, pescoco: A.PESCOCOS, visual: A.VISUAIS}};
+for (const especie of Object.keys(A.ESPECIES)) for (const genero of ["masculino", "feminino"])
+  for (const [campo, lista] of Object.entries(listas)) for (const v of Object.keys(lista))
+    ok(A.svg({{especie, genero, [campo]: v, olhos: "anime"}}, "neutro"), {{especie, campo, v}});
+console.log(n);
+""", encoding="utf-8")
+    saida = subprocess.run([node, str(script)], capture_output=True, text=True, timeout=60)
+    assert saida.returncode == 0, saida.stderr
+    assert int(saida.stdout.strip()) > 2000

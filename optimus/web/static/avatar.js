@@ -1,6 +1,9 @@
-/* Personagem do Optimus (versão 2): hamster de corpo inteiro em SVG com sombreado, olhos
-   com brilho, piscar, 13 expressões, boca que acompanha a voz (lip-sync) e guarda-roupa:
-   roupas, chapéus, óculos, coisas no pescoço e visuais prontos. Desenho próprio do projeto.
+/* Personagem do Optimus (versão 3): personagens de corpo inteiro em SVG (hamster, gato,
+   cachorro, coelho, raposa, urso, panda, robô e humano no estilo anime), masculinos e
+   femininos, com sombreado, olhos com brilho, piscar, 13 expressões, boca que acompanha a voz
+   (lip-sync) e guarda-roupa completo: roupas, calças, saias, sapatos, chapéus, capacetes,
+   cabelos, barbas, máscaras, óculos, conjuntos prontos e personagens prontos.
+   Desenho próprio do projeto.
 
    Uso:
      const a = OptimusAvatar.criar(elemento, {cor, olhos, roupa, chapeu, rosto, pescoco});
@@ -12,7 +15,7 @@
 (function () {
   const EXPRESSOES = ["neutro", "ouvindo", "pensando", "falando", "feliz", "surpreso", "cansado",
     "dormindo", "erro", "sucesso", "triste", "confuso", "apaixonado"];
-  const OLHOS = ["redondos", "grandes", "pontinhos"];
+  const OLHOS = ["redondos", "grandes", "pontinhos", "anime"];
 
   // ------------------------------------------------------------------ cores
   function rgb(hex) {
@@ -150,24 +153,264 @@
     colar: { nome: "Colar de pérolas", d: [44, 49, 54.5, 60, 65.5, 71, 76].map((x, i) => `<circle cx="${x}" cy="${91 + [0, 2, 3.4, 4, 3.4, 2, 0][i]}" r="2.1" fill="#fbf7ef" stroke="#d9d0bf" stroke-width=".5"/>`).join("") },
   };
 
-  // Visuais prontos: um clique veste tudo.
+  // ------------------------------------------------------------------ espécies
+  // Cada espécie muda orelhas, focinho, nariz, cauda e detalhes; o corpo de chibi é o mesmo,
+  // então todas as roupas e acessórios servem em todas.
+  const espelho = (d) => `<g transform="translate(120 0) scale(-1 1)">${d}</g>`;
+  const par = (d) => d + espelho(d);
+  const ESPECIES = {
+    hamster: { nome: "Hamster", cor: "#e8a96b", bochechas: true, bigodes: true, dentes: true, topete: true,
+      orelhas: (p) => par(`<ellipse cx="27" cy="25" rx="12.5" ry="12" fill="${p.pelo}" ${p.contorno}/><ellipse cx="27" cy="26" rx="7.5" ry="7.2" fill="${p.orelha}"/><path d="M21 23 Q27 17 33 23" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/>`),
+      focinho: (p) => `<path d="M60 52 C44 52 32 60 32 72 C32 84 46 90 60 90 C74 90 88 84 88 72 C88 60 76 52 60 52Z" fill="${p.creme}"/>` },
+    gato: { nome: "Gato", cor: "#f0a35e", bigodes: true, bigodesLongos: true,
+      orelhas: (p) => par(`<path d="M22 44 L26 2 L54 26Z" fill="${p.pelo}" ${p.contorno} stroke-linejoin="round"/><path d="M28 34 L29.5 12 L45 26Z" fill="${p.orelha}"/>`),
+      testa: (p) => `<g stroke="${tom(p.cor, -0.3)}" stroke-width="2.6" stroke-linecap="round" opacity=".7"><path d="M60 22 V32 M50 24 L52 32 M70 24 L68 32"/></g>`,
+      focinho: (p) => `<ellipse cx="60" cy="74" rx="17" ry="12" fill="${p.creme}"/>`,
+      nariz: '<path d="M56 66 H64 L60 71Z" fill="#e57a87"/>',
+      cauda: (p) => `<path d="M84 126 Q112 128 108 102 Q106 90 98 92" stroke="${p.pelo}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M104 106 Q107 98 101 93" stroke="${tom(p.cor, -0.3)}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>` },
+    cachorro: { nome: "Cachorro", cor: "#c98b52", lingua: true,
+      orelhasFrente: (p) => par(`<path d="M30 26 Q12 28 14 58 Q16 74 26 70 Q34 52 38 32Z" fill="${tom(p.cor, -0.28)}" ${p.contorno}/>`),
+      focinho: (p) => `<ellipse cx="60" cy="75" rx="18" ry="13" fill="${p.creme}"/>`,
+      nariz: '<ellipse cx="60" cy="67" rx="5.6" ry="4" fill="#2a1d18"/><ellipse cx="58.4" cy="65.8" rx="1.8" ry="1" fill="#fff" opacity=".6"/>',
+      cauda: (p) => `<path class="abana" d="M86 124 Q102 118 104 100" stroke="${p.pelo}" stroke-width="7" fill="none" stroke-linecap="round"/>` },
+    coelho: { nome: "Coelho", cor: "#efe9e2", dentes: true, bigodes: true,
+      orelhas: (p) => `<ellipse cx="44" cy="-2" rx="9" ry="26" transform="rotate(-10 44 -2)" fill="${p.pelo}" ${p.contorno}/><ellipse cx="44" cy="0" rx="4.6" ry="19" transform="rotate(-10 44 0)" fill="${p.orelha}"/>` +
+        `<ellipse cx="76" cy="-2" rx="9" ry="26" transform="rotate(14 76 -2)" fill="${p.pelo}" ${p.contorno}/><ellipse cx="76" cy="0" rx="4.6" ry="19" transform="rotate(14 76 0)" fill="${p.orelha}"/>`,
+      focinho: (p) => `<ellipse cx="60" cy="74" rx="15" ry="11" fill="${p.creme}"/>`,
+      nariz: '<ellipse cx="60" cy="67" rx="3.4" ry="2.4" fill="#ef8fa0"/>',
+      cauda: () => '<circle cx="86" cy="124" r="7.5" fill="#fff" stroke="#e6ddd2"/>' },
+    raposa: { nome: "Raposa", cor: "#e8772e", bigodes: true,
+      orelhas: (p) => par(`<path d="M20 46 L22 0 L56 24Z" fill="${p.pelo}" ${p.contorno} stroke-linejoin="round"/><path d="M27 36 L27 10 L46 25Z" fill="#fff3e6"/><path d="M22 0 L21.2 14 L31 7Z" fill="#3a2418"/>`),
+      focinho: () => '<path d="M28 64 Q46 60 60 74 Q74 60 92 64 Q88 90 60 91 Q32 90 28 64Z" fill="#fff8f0"/>',
+      nariz: '<ellipse cx="60" cy="70" rx="4.4" ry="3.2" fill="#2a1d18"/>',
+      cauda: (p) => `<path d="M84 128 Q120 126 112 92 Q108 80 98 86 Q104 104 86 118Z" fill="${p.pelo}" ${p.contorno}/><path d="M112 92 Q108 80 98 86 Q104 92 104 100 Q110 98 112 92Z" fill="#fff8f0"/>` },
+    urso: { nome: "Urso", cor: "#8a5a3b",
+      orelhas: (p) => par(`<circle cx="28" cy="26" r="11" fill="${p.pelo}" ${p.contorno}/><circle cx="28" cy="27" r="5.6" fill="${tom(p.cor, 0.25)}"/>`),
+      focinho: () => '<ellipse cx="60" cy="74" rx="16" ry="12" fill="#d9b48c"/>',
+      nariz: '<ellipse cx="60" cy="68" rx="5.6" ry="3.8" fill="#2a1d18"/><ellipse cx="58.4" cy="67" rx="1.8" ry="1" fill="#fff" opacity=".6"/>' },
+    panda: { nome: "Panda", cor: "#f4f1ec", membros: "#26262c",
+      orelhas: () => par('<circle cx="28" cy="26" r="11" fill="#26262c"/>'),
+      manchas: () => '<ellipse cx="44" cy="59" rx="9.5" ry="12" transform="rotate(30 44 59)" fill="#26262c"/><ellipse cx="76" cy="59" rx="9.5" ry="12" transform="rotate(-30 76 59)" fill="#26262c"/>',
+      focinho: () => '<ellipse cx="60" cy="75" rx="14" ry="10" fill="#fff"/>',
+      nariz: '<ellipse cx="60" cy="68" rx="5" ry="3.4" fill="#26262c"/>', olhoClaro: true },
+    robo: { nome: "Robô", cor: "#9fb0c4", robo: true, membros: "#7d8ea3",
+      orelhas: (p) => par(`<rect x="12" y="44" width="12" height="22" rx="4" fill="${tom(p.cor, -0.25)}" ${p.contorno}/><circle cx="18" cy="55" r="2.6" fill="#5fe3ff"/>`),
+      antena: () => '<path d="M60 20 V4" stroke="#7d8ea3" stroke-width="2.6"/><circle class="antena" cx="60" cy="2" r="4.4" fill="#5fe3ff"/>',
+      focinho: () => '<rect x="31" y="44" width="58" height="40" rx="13" fill="#0f1c2b"/><rect x="31" y="44" width="58" height="40" rx="13" fill="none" stroke="#5fe3ff" stroke-opacity=".35" stroke-width="1.4"/>',
+      peito: () => '<rect x="49" y="104" width="22" height="16" rx="4" fill="#24364b"/><circle cx="55" cy="112" r="2.2" fill="#5fe3ff"/><circle cx="60" cy="112" r="2.2" fill="#2fd27a"/><circle cx="65" cy="112" r="2.2" fill="#ffd23f"/>' },
+    humano: { nome: "Humano (anime)", cor: "#f6cfb1", humano: true, olhosPadrao: "anime",
+      orelhas: (p) => par(`<ellipse cx="21" cy="60" rx="6" ry="8.5" fill="${p.pelo}" ${p.contorno}/><path d="M20 56 Q23 60 20 64" stroke="${tom(p.cor, -0.2)}" stroke-width="1.2" fill="none"/>`),
+      nariz: '<path d="M60 66 L58.6 69.4 Q60 70.4 61.2 69.6" stroke="#d99a86" stroke-width="1.3" fill="none" stroke-linecap="round"/>' },
+  };
+
+  // ------------------------------------------------------------------ cabelos e barbas
+  // Desenhados sobre a cabeça (elipse centro 60,54, 40 x 35). "tras" fica atrás do corpo.
+  const CABELOS = {
+    nenhum: { nome: "Sem cabelo" },
+    curto: { nome: "Curto", frente: "M21 52 Q18 14 60 13 Q102 14 99 52 Q94 36 84 31 Q74 40 60 33 Q46 40 36 31 Q26 36 21 52Z" },
+    espetado: { nome: "Espetado (anime)", frente: "M19 54 L13 30 L28 32 L24 10 L42 21 L48 -2 L60 16 L72 -2 L78 21 L96 10 L92 32 L107 30 L101 54 Q95 38 84 35 L76 44 L68 33 L60 44 L52 33 L44 44 L36 35 Q25 38 19 54Z" },
+    franja: { nome: "Chanel com franja", frente: "M19 58 Q16 13 60 13 Q104 13 101 58 L95 46 L90 40 Q60 50 30 40 L25 46Z",
+      tras: "M18 48 Q12 86 26 96 L42 96 Q26 74 26 48Z M102 48 Q108 86 94 96 L78 96 Q94 74 94 48Z" },
+    longo: { nome: "Longo", frente: "M19 62 Q16 13 60 13 Q104 13 101 62 Q97 40 86 32 Q68 46 46 30 Q30 38 24 58Z",
+      tras: "M20 40 Q8 92 16 130 Q32 138 44 126 L42 92 Q28 80 28 52Z M100 40 Q112 92 104 130 Q88 138 76 126 L78 92 Q92 80 92 52Z" },
+    rabo: { nome: "Rabo de cavalo", frente: "M21 54 Q18 13 60 13 Q102 13 99 54 Q94 36 82 30 Q64 40 44 30 Q28 36 21 54Z",
+      tras: "M90 26 Q122 34 116 78 Q112 100 102 110 Q106 82 100 62 Q98 42 88 34Z", enfeite: '<circle cx="96" cy="30" r="4.4" fill="#ff5d8f"/>' },
+    chiquinhas: { nome: "Maria-chiquinha", frente: "M19 58 Q16 13 60 13 Q104 13 101 58 L95 46 L90 40 Q60 50 30 40 L25 46Z",
+      tras: "M26 30 Q-4 42 2 94 Q6 110 16 116 Q10 84 22 56Z M94 30 Q124 42 118 94 Q114 110 104 116 Q110 84 98 56Z",
+      enfeite: '<circle cx="24" cy="32" r="4.6" fill="#ff5d8f"/><circle cx="96" cy="32" r="4.6" fill="#ff5d8f"/>' },
+    coque: { nome: "Coque", frente: "M21 54 Q18 13 60 13 Q102 13 99 54 Q94 36 82 30 Q64 38 44 30 Q28 36 21 54Z M60 -4 a13 12 0 1 0 0.1 0Z" },
+    moicano: { nome: "Moicano", frente: "M50 32 L46 0 L55 10 L58 -8 L64 8 L72 -2 L70 32Z" },
+    cacheado: { nome: "Cacheado", frente: [[24, 40, 11], [32, 24, 12], [46, 14, 12], [60, 11, 12], [74, 14, 12], [88, 24, 12], [96, 40, 11], [40, 32, 9], [60, 26, 9], [80, 32, 9]]
+      .map(([x, y, r]) => `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0Z`).join(" "),
+      tras: [[16, 58, 11], [104, 58, 11], [18, 76, 9], [102, 76, 9]].map(([x, y, r]) => `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0Z`).join(" ") },
+    topete: { nome: "Topete", frente: "M21 52 Q18 20 44 16 Q50 2 70 4 Q92 6 90 20 Q100 30 99 52 Q94 36 84 31 Q74 38 60 32 Q46 38 36 31 Q26 36 21 52Z" },
+  };
+
+  const BARBAS = {
+    nenhuma: { nome: "Nenhuma" },
+    cavanhaque: { nome: "Cavanhaque", d: "M53 83 Q60 96 67 83 Q60 87 53 83Z M50 79 Q60 74 70 79 Q60 77 50 79Z" },
+    cheia: { nome: "Barba cheia", d: "M27 62 Q26 98 60 102 Q94 98 93 62 Q88 82 74 84 Q66 76 60 78 Q54 76 46 84 Q32 82 27 62Z" },
+    longa: { nome: "Barba longa de mago", d: "M27 62 Q24 106 60 130 Q96 106 93 62 Q88 82 74 84 Q66 76 60 78 Q54 76 46 84 Q32 82 27 62Z" },
+    rala: { nome: "Barba rala", d: "M30 66 Q32 96 60 98 Q88 96 90 66 Q86 86 60 90 Q34 86 30 66Z", rala: true },
+    bigodao: { nome: "Bigodão", d: "M60 73 Q50 66 41 72 Q35 76 30 71 Q34 82 46 78 Q55 75 60 74 Q65 75 74 78 Q86 82 90 71 Q85 76 79 72 Q70 66 60 73Z" },
+  };
+
+  // Máscaras vão por cima do rosto (as de olhos deixam os olhos à mostra).
+  const vazado = (x) => `M${x - 8.6} 58 a8.6 8.6 0 1 0 17.2 0 a8.6 8.6 0 1 0 -17.2 0Z`;
+  const MASCARAS = {
+    nenhuma: { nome: "Nenhuma", d: "" },
+    heroi: { nome: "Máscara de herói", d: `<path fill-rule="evenodd" d="M24 54 Q42 42 60 51 Q78 42 96 54 Q98 66 86 70 Q70 72 60 63 Q50 72 34 70 Q22 66 24 54Z ${vazado(44)} ${vazado(76)}" fill="#e53945" stroke="#9e1f2b" stroke-width="1.2"/>` },
+    carnaval: { nome: "Máscara de carnaval", d: `<path fill-rule="evenodd" d="M22 54 Q42 40 60 50 Q78 40 98 54 Q100 68 86 71 Q70 73 60 63 Q50 73 34 71 Q20 68 22 54Z ${vazado(44)} ${vazado(76)}" fill="#7b3fe4" stroke="#ffd23f" stroke-width="2"/><path d="M96 50 Q112 26 104 10 Q102 30 92 46Z" fill="#ff5d8f"/><path d="M98 48 Q118 34 116 18 Q108 34 94 46Z" fill="#ffd23f"/>` },
+    ninja: { nome: "Máscara ninja", cobreBoca: true, d: '<path d="M22 63 Q60 70 98 63 Q100 92 60 98 Q20 92 22 63Z" fill="#2b2f3a"/><path d="M22 63 Q60 70 98 63" stroke="#454b5c" stroke-width="2" fill="none"/>' },
+    hospitalar: { nome: "Máscara hospitalar", cobreBoca: true, d: '<path d="M36 66 Q60 60 84 66 L82 86 Q60 94 38 86Z" fill="#cfe8ff" stroke="#9cc4e8" stroke-width="1.2"/><path d="M40 72 H80 M40 78 H80" stroke="#9cc4e8"/><path d="M36 68 L22 60 M84 68 L98 60" stroke="#e6edf5" stroke-width="1.6"/>' },
+    gas: { nome: "Máscara de gás", cobreBoca: true, d: '<path d="M34 64 Q60 56 86 64 L82 90 Q60 98 38 90Z" fill="#3c4a3e"/><circle cx="60" cy="84" r="8" fill="#5e6e5f" stroke="#2a332b" stroke-width="2"/><path d="M54 84 H66 M56 80 H64 M56 88 H64" stroke="#2a332b" stroke-width="1.4"/>' },
+  };
+
+  // ------------------------------------------------------------------ pernas e pés
+  // Calças cobrem a parte de baixo do corpo (abaixo da cintura, y≈117) e um pedaço das
+  // pernas até o sapato. Saias ficam por fora do corpo.
+  const pernas = (cor) => `<rect x="37" y="120" width="18" height="13" rx="4" fill="${cor}"/><rect x="65" y="120" width="18" height="13" rx="4" fill="${cor}"/>`;
+  const CALCAS = {
+    nenhuma: { nome: "Nenhuma" },
+    jeans: { nome: "Calça jeans", cor: "#3f6fb5", pernas: true, d: (c) => `<path d="M60 120 V136" stroke="${tom(c, -0.3)}" stroke-width="1.2"/><path d="M40 120 Q46 124 52 120 M68 120 Q74 124 80 120" stroke="#f0b35a" stroke-width=".8" fill="none" stroke-dasharray="1.5 1"/>` },
+    social: { nome: "Calça social", cor: "#2c3140", pernas: true, d: (c) => `<path d="M46 120 V134 M74 120 V134" stroke="${tom(c, 0.2)}" stroke-width=".8"/>` },
+    bermuda: { nome: "Bermuda", cor: "#c79a5c", d: (c) => `<path d="M30 126 Q60 132 90 126" stroke="${tom(c, -0.25)}" stroke-width="1.4" fill="none"/><path d="M60 118 V130" stroke="${tom(c, -0.25)}" stroke-width="1"/>` },
+    esporte: { nome: "Short esportivo", cor: "#1f2937", d: () => '<path d="M33 118 L40 133 M87 118 L80 133" stroke="#fff" stroke-width="2"/>' },
+    legging: { nome: "Legging", cor: "#7b3fe4", pernas: true, d: () => "" },
+    cargo: { nome: "Calça cargo", cor: "#6b7a4b", pernas: true, d: (c) => `<rect x="34" y="122" width="9" height="8" rx="1.5" fill="${tom(c, -0.15)}"/><rect x="77" y="122" width="9" height="8" rx="1.5" fill="${tom(c, -0.15)}"/>` },
+    saia: { nome: "Saia", cor: "#e24a6b", saia: true, d: (c) => `<path d="M34 117 Q60 112 86 117 L95 135 Q60 141 25 135Z" fill="${c}"/><path d="M45 117 L41 137 M60 115 V139 M75 117 L79 137" stroke="${tom(c, -0.2)}" stroke-width="1.2"/>` },
+    xadrez: { nome: "Saia xadrez", cor: "#2c4a8a", saia: true, d: (c) => `<path d="M34 117 Q60 112 86 117 L95 135 Q60 141 25 135Z" fill="${c}"/><path d="M30 124 H90 M28 130 H92 M44 117 L40 137 M60 115 V139 M76 117 L80 137" stroke="#e2483d" stroke-width="1.2" opacity=".85"/>` },
+  };
+
+  // Luvas: desenhadas na mão esquerda (ponta do braço) e espelhadas na direita.
+  const luva = (cor, borda, punho, grande = 1, extra = "") => par(
+    `<ellipse cx="30.4" cy="113.6" rx="${7.4 * grande}" ry="${6.8 * grande}" transform="rotate(22 30.4 113.6)" fill="${cor}" stroke="${borda}" stroke-width="1"/>` +
+    `<ellipse cx="27.2" cy="111" rx="2.2" ry="3" transform="rotate(-30 27.2 111)" fill="${cor}" stroke="${borda}" stroke-width=".8"/>` +
+    (punho ? `<ellipse cx="33.6" cy="106.6" rx="${6.4 * grande}" ry="2.6" transform="rotate(22 33.6 106.6)" fill="${punho}" stroke="${borda}" stroke-width=".8"/>` : "") + extra);
+  const LUVAS = {
+    nenhuma: { nome: "Nenhuma", d: "" },
+    branca: { nome: "Luvas brancas", d: luva("#fbfbfb", "#c9ced8", "#fbfbfb", 1, '<path d="M29 113 l3 3 M31.5 111 l3 3" stroke="#c9ced8" stroke-width=".8"/>') },
+    couro: { nome: "Luvas de couro", d: luva("#4a2f1b", "#2a1a0e", "#5c3a22") },
+    inverno: { nome: "Luvas de lã", d: luva("#e2483d", "#a8342b", "#fbfbfb", 1, '<path d="M26 114 Q30 117 35 114" stroke="#fff" stroke-width="1.2" fill="none"/>') },
+    boxe: { nome: "Luvas de boxe", d: luva("#d92b2b", "#8e1616", "#fbfbfb", 1.35, '<ellipse cx="28" cy="110" rx="3" ry="2" fill="#fff" opacity=".35"/>') },
+    heroi: { nome: "Luvas de herói", d: luva("#e53945", "#9e1f2b", "#e53945", 1.1) },
+    cirurgica: { nome: "Luvas cirúrgicas", d: luva("#9fd0ff", "#6aa8e0", null) },
+    trabalho: { nome: "Luvas de trabalho", d: luva("#f2c94c", "#c9a028", "#8a5a2b") },
+    gala: { nome: "Luvas de gala", d: luva("#ffffff", "#d9dce3", "#ffffff", 1, '<ellipse cx="35" cy="103" rx="5" ry="2.2" transform="rotate(22 35 103)" fill="#fff" stroke="#d9dce3" stroke-width=".6"/>') },
+    robo: { nome: "Garras de robô", d: luva("#7d8ea3", "#4c5a6b", "#5fe3ff", 1.1) },
+  };
+
+  // Sapatos: desenhados no pé esquerdo e espelhados no direito.
+  const pe = (d) => par(d);
+  const CALCADOS = {
+    nenhum: { nome: "Descalço" },
+    tenis: { nome: "Tênis", d: pe('<path d="M35 136 Q34 127 45 126 Q55 126 57 132 Q58 137 53 137.5 H38 Q35 137.5 35 136Z" fill="#fbfbfb" stroke="#c9ced8" stroke-width=".8"/><path d="M36 135.6 H57" stroke="#e2483d" stroke-width="2"/><path d="M42 130 Q48 128 52 132" stroke="#3156c9" stroke-width="1.6" fill="none"/>') },
+    botas: { nome: "Botas", d: pe('<path d="M37 137 V121 Q37 118 45 118 Q53 118 53 122 V129 Q58 131 57.5 135 Q57 137.5 53 137.5 H39 Q37 137.5 37 137Z" fill="#7a4d24" stroke="#4f3016" stroke-width=".9"/><path d="M37 124 H53" stroke="#4f3016" stroke-width="1.2"/>') },
+    social: { nome: "Sapato social", d: pe('<path d="M35 136 Q35 128 45 128 Q54 128 57 133 Q58 137.5 53 137.5 H38 Q35 137.5 35 136Z" fill="#1d1d22"/><path d="M40 130 Q45 129 49 131" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/>') },
+    sandalia: { nome: "Sandália", aberto: true, d: pe('<ellipse cx="46" cy="137" rx="11" ry="2.4" fill="#8a5a2b"/><path d="M38 133 Q46 127 54 133 M42 136 Q46 130 50 136" stroke="#8a5a2b" stroke-width="1.8" fill="none"/>') },
+    chinelo: { nome: "Chinelo", aberto: true, d: pe('<ellipse cx="46" cy="137" rx="11" ry="2.4" fill="#2fb171"/><path d="M40 136 L46 130 L52 136" stroke="#ffd23f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>') },
+    pantufa: { nome: "Pantufa", d: pe('<ellipse cx="46" cy="133" rx="11.5" ry="6" fill="#ffb3cf"/><ellipse cx="46" cy="137" rx="11" ry="2" fill="#f58db5"/><circle cx="40" cy="127" r="3" fill="#ffb3cf"/><circle cx="52" cy="127" r="3" fill="#ffb3cf"/>') },
+    sapatilha: { nome: "Sapatilha", d: pe('<path d="M36 136 Q36 129 46 129 Q56 129 56 136 Q56 137.5 52 137.5 H40 Q36 137.5 36 136Z" fill="#e2483d"/><path d="M41 131 Q46 133 51 131" stroke="#fff" stroke-width="1" fill="none"/>') },
+    galocha: { nome: "Galocha", d: pe('<path d="M37 137 V120 Q37 117 45 117 Q53 117 53 121 V129 Q58 131 57.5 135 Q57 137.5 53 137.5 H39 Q37 137.5 37 137Z" fill="#ffd23f" stroke="#d8a90f" stroke-width=".9"/>') },
+  };
+
+  // ------------------------------------------------------------------ roupas novas
+  const capa = (cor) => `<path d="M34 92 Q60 98 86 92 L102 138 Q60 146 18 138Z" fill="${cor}"/><path d="M34 92 Q60 98 86 92 L90 102 Q60 108 30 102Z" fill="${tom(cor, -0.25)}"/>`;
+  Object.assign(ROUPAS, {
+    regata: { nome: "Regata", cor: "#f4f4f2", manga: null, tronco: (c) => fundo(c) + `<path d="M46 86 Q60 100 74 86" stroke="${tom(c, -0.2)}" stroke-width="2" fill="none"/>` },
+    escolar: { nome: "Uniforme escolar", cor: "#fbfbfb", tronco: (c) => fundo(c) +
+      `<path d="M58 90 h4 l1.6 3 l-1.6 14 l-2 2.6 l-2 -2.6 l-1.6 -14z" fill="#c8303a"/><path d="M60 110 V134" stroke="#e1e3e8" stroke-width="1"/>`,
+      frente: () => '<path d="M46 86 L56 96 L60 90 L64 96 L74 86 Q60 84 46 86Z" fill="#fff" stroke="#e1e3e8"/>' },
+    marinheiro: { nome: "Marinheiro", cor: "#fbfbfb", tronco: (c) => fundo(c) + '<path d="M30 126 H90" stroke="#2c4a8a" stroke-width="3"/>',
+      frente: () => '<path d="M38 88 Q60 96 82 88 L84 100 Q72 98 60 110 Q48 98 36 100Z" fill="#2c4a8a"/><path d="M38 96 Q48 96 60 106 Q72 96 82 96" stroke="#fff" stroke-width="1.4" fill="none"/><g transform="translate(60 106)"><path d="M0 0 l-8 -4 v8z M0 0 l8 -4 v8z" fill="#e2483d"/><circle r="2.2" fill="#b8352c"/></g>' },
+    ninja: { nome: "Roupa ninja", cor: "#2b2f3a", tronco: (c) => fundo(c) +
+      `<path d="M44 86 L68 118 M76 86 L52 118" stroke="${tom(c, 0.2)}" stroke-width="3"/><rect x="28" y="114" width="64" height="6" fill="#c8303a"/><path d="M70 120 l6 10 l3 -2 l-5 -9z" fill="#c8303a"/>` },
+    armadura: { nome: "Armadura", cor: "#a9b4c2", tronco: (c) => fundo(c) +
+      `<path d="M30 100 Q60 108 90 100 M30 112 Q60 120 90 112 M30 124 Q60 132 90 124" stroke="${tom(c, -0.3)}" stroke-width="1.6" fill="none"/>` +
+      `<path d="M60 92 l10 4 v8 q0 8 -10 12 q-10 -4 -10 -12 v-8z" fill="#3156c9" stroke="#ffd23f" stroke-width="1.4"/>` + estrela(60, 103, 3.2, "#ffd23f"),
+      frente: (c) => `<ellipse cx="34" cy="96" rx="9" ry="6" fill="${tom(c, 0.15)}" stroke="${tom(c, -0.3)}"/><ellipse cx="86" cy="96" rx="9" ry="6" fill="${tom(c, 0.15)}" stroke="${tom(c, -0.3)}"/>` },
+    heroi: { nome: "Traje de herói", cor: "#2e5bd8", costas: () => capa("#e53945"), tronco: (c) => fundo(c) +
+      `<path d="M60 96 l12 6 l-12 16 l-12 -16z" fill="#ffd23f" stroke="#e53945" stroke-width="1.6"/><rect x="28" y="118" width="64" height="5" fill="#e53945"/>` },
+    gala: { nome: "Vestido de gala", cor: "#b43dd9", manga: null, tronco: (c) => fundo(c) + `<path d="M48 88 Q60 96 72 88" stroke="${tom(c, 0.35)}" stroke-width="2" fill="none"/>` +
+      [52, 60, 68].map((x, i) => `<circle cx="${x}" cy="${100 + i % 2 * 3}" r="1.3" fill="#fff" opacity=".8"/>`).join(""),
+      frente: (c) => `<path d="M36 112 Q60 106 84 112 L100 140 Q60 146 20 140Z" fill="${c}"/><path d="M42 114 Q38 128 30 140 M60 110 V144 M78 114 Q82 128 90 140" stroke="${tom(c, 0.25)}" stroke-width="1.2" fill="none"/>` },
+    jardineira: { nome: "Jardineira", cor: "#f2d16b", tronco: () => fundo() + '', frente: () =>
+      '<path d="M44 104 H76 V118 H44Z" fill="#3f6fb5"/><path d="M44 104 L40 88 M76 104 L80 88" stroke="#3f6fb5" stroke-width="4"/><circle cx="46" cy="106" r="1.6" fill="#ffd23f"/><circle cx="74" cy="106" r="1.6" fill="#ffd23f"/><rect x="54" y="108" width="12" height="7" rx="1.5" fill="#355f9c"/>' },
+    agasalho: { nome: "Agasalho esportivo", cor: "#e2483d", tronco: (c) => fundo(c) +
+      '<path d="M60 86 V134" stroke="#fff" stroke-width="1.6"/><path d="M26 98 L40 134 M94 98 L80 134" stroke="#fff" stroke-width="2.4"/>',
+      frente: (c) => `<path d="M46 86 Q60 92 74 86 L72 90 Q60 96 48 90Z" fill="${tom(c, -0.2)}"/>` },
+    operario: { nome: "Colete de obra", cor: "#ff8a1a", tronco: (c) => fundo(c) +
+      '<path d="M28 108 H92 M28 122 H92" stroke="#e8f0ff" stroke-width="4"/><path d="M60 86 V134" stroke="#c96c10" stroke-width="1.4"/>' },
+    piloto: { nome: "Jaqueta de piloto", cor: "#5a3a22", tronco: (c) => fundo(c) +
+      `<path d="M60 88 V134" stroke="${tom(c, -0.3)}" stroke-width="1.6"/>` + botoes(56, [100, 112], "#d4b483"),
+      frente: () => '<path d="M40 92 Q60 102 80 92 Q78 85 60 85 Q42 85 40 92Z" fill="#f1e4cf"/>' },
+    kimono: { nome: "Quimono de luta", cor: "#fbfbfb", tronco: (c) => fundo(c) +
+      '<path d="M46 86 L66 112 M74 86 L58 100" stroke="#d9dce3" stroke-width="2"/><rect x="28" y="114" width="64" height="5" fill="#1d1d22"/><path d="M58 119 l-4 10 M62 119 l4 10" stroke="#1d1d22" stroke-width="3"/>' },
+  });
+  ROUPAS.mago.costas = () => capa("#3b2170");
+  ROUPAS.realeza.costas = () => capa("#8e0f25");
+
+  // Capacetes, máscaras de cabeça e tiaras.
+  Object.assign(CHAPEUS, {
+    moto: { nome: "Capacete de moto", d: '<path d="M16 60 Q14 6 60 6 Q106 6 104 60 L92 60 Q92 28 60 26 Q28 28 28 60Z" fill="#e53945" stroke="#9e1f2b" stroke-width="1.4"/><path d="M26 34 Q60 22 94 34 L96 42 Q60 30 24 42Z" fill="#1d1d22" opacity=".85"/><path d="M30 18 Q44 10 58 10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>' },
+    obra: { nome: "Capacete de obra", d: '<path d="M27 32 Q28 4 60 4 Q92 4 93 32Z" fill="#ffd23f" stroke="#d8a90f" stroke-width="1.2"/><ellipse cx="60" cy="32" rx="38" ry="5" fill="#f4c20d"/><path d="M60 4 V30" stroke="#d8a90f" stroke-width="3"/>' },
+    viking: { nome: "Capacete viking", d: '<path d="M26 36 Q28 6 60 6 Q92 6 94 36Z" fill="#9aa6b8" stroke="#6b778a" stroke-width="1.2"/><rect x="24" y="30" width="72" height="7" rx="3" fill="#8a5a2b"/><path d="M28 28 Q8 22 12 0 Q18 18 32 20Z M92 28 Q112 22 108 0 Q102 18 88 20Z" fill="#f4ecd8" stroke="#c9b997" stroke-width="1"/>' },
+    cavaleiro: { nome: "Elmo de cavaleiro", d: '<path d="M18 62 Q16 6 60 6 Q104 6 102 62 L90 62 Q90 30 60 28 Q30 30 30 62Z" fill="#b9c3cf" stroke="#7d8896" stroke-width="1.4"/><path d="M60 6 V28" stroke="#7d8896" stroke-width="2"/><path d="M60 6 Q70 -18 92 -14 Q76 -8 66 8Z" fill="#e53945"/>' },
+    bombeiro: { nome: "Capacete de bombeiro", d: '<path d="M26 34 Q28 2 60 2 Q92 2 94 34Z" fill="#d92b2b"/><ellipse cx="60" cy="35" rx="44" ry="6" fill="#b51f1f"/><path d="M52 10 h16 v14 h-16z" fill="#ffd23f"/>' + estrela(60, 17, 4, "#d92b2b") },
+    orelhas_gato: { nome: "Tiara de orelhas", d: '<path d="M26 34 Q60 10 94 34" stroke="#26262c" stroke-width="3.4" fill="none"/><path d="M30 30 L30 8 L46 22Z M90 30 L90 8 L74 22Z" fill="#26262c"/><path d="M33 26 L33.5 14 L42 22Z M87 26 L86.5 14 L78 22Z" fill="#ff8fb8"/>' },
+    faixa: { nome: "Faixa ninja", d: '<path d="M22 34 Q60 22 98 34 L98 42 Q60 30 22 42Z" fill="#c8303a"/><rect x="52" y="28" width="16" height="9" rx="1.5" fill="#c9ced8"/><path d="M98 38 Q110 44 114 58 M98 40 Q106 50 106 64" stroke="#c8303a" stroke-width="3.4" fill="none"/>' },
+    tiara: { nome: "Tiara", d: '<path d="M30 30 Q60 14 90 30" stroke="#ffd23f" stroke-width="3" fill="none"/><path d="M48 22 L52 12 L56 20 L60 8 L64 20 L68 12 L72 22" fill="#ffd23f" stroke="#c9901a" stroke-width=".8"/><circle cx="60" cy="16" r="2.4" fill="#5fd4ff"/>' },
+  });
+
+  // ------------------------------------------------------------------ conjuntos e personagens
+  // Conjuntos completos: roupa de cima, de baixo, sapato e acessórios de uma vez.
+  const conjunto = (nome, roupa, calca, calcado, chapeu = "nenhum", rosto = "nenhum", pescoco = "nenhum", mascara = "nenhuma") =>
+    ({ nome, roupa, calca, calcado, chapeu, rosto, pescoco, mascara });
+  const comLuvas = { inverno: "inverno", heroi: "heroi", lutador: "boxe", cavaleiro: "couro", motoqueiro: "couro",
+    obra: "trabalho", bombeiro: "trabalho", gala: "gala", cientista: "cirurgica", fazenda: "trabalho", astronauta: "branca" };
   const VISUAIS = {
-    classico: { nome: "Clássico", roupa: "nenhuma", chapeu: "nenhum", rosto: "nenhum", pescoco: "nenhum" },
-    casual: { nome: "Casual", roupa: "camiseta", chapeu: "bone", rosto: "nenhum", pescoco: "nenhum" },
-    executivo: { nome: "Executivo", roupa: "terno", chapeu: "nenhum", rosto: "oculos", pescoco: "nenhum" },
-    gamer: { nome: "Gamer", roupa: "gamer", chapeu: "fone", rosto: "nenhum", pescoco: "nenhum" },
-    chef: { nome: "Chef", roupa: "chef", chapeu: "chef", rosto: "bigode", pescoco: "nenhum" },
-    astronauta: { nome: "Astronauta", roupa: "astronauta", chapeu: "capacete", rosto: "nenhum", pescoco: "nenhum" },
-    mago: { nome: "Mago", roupa: "mago", chapeu: "mago", rosto: "nenhum", pescoco: "nenhum" },
-    praia: { nome: "Praia", roupa: "havaiana", chapeu: "palha", rosto: "escuros", pescoco: "nenhum" },
-    inverno: { nome: "Inverno", roupa: "inverno", chapeu: "gorro", rosto: "nenhum", pescoco: "cachecol" },
-    festa: { nome: "Festa", roupa: "vestido", chapeu: "festa", rosto: "coracao", pescoco: "colar" },
-    torcedor: { nome: "Torcedor", roupa: "futebol", chapeu: "nenhum", rosto: "nenhum", pescoco: "medalha" },
-    cientista: { nome: "Cientista", roupa: "jaleco", chapeu: "nenhum", rosto: "oculos", pescoco: "nenhum" },
-    dorminhoco: { nome: "Dorminhoco", roupa: "pijama", chapeu: "touca", rosto: "nenhum", pescoco: "nenhum" },
-    cowboy: { nome: "Cowboy", roupa: "jaqueta", chapeu: "cowboy", rosto: "nenhum", pescoco: "borboleta" },
-    realeza: { nome: "Realeza", roupa: "realeza", chapeu: "coroa", rosto: "monoculo", pescoco: "nenhum" },
-    artista: { nome: "Artista", roupa: "moletom", chapeu: "boina", rosto: "nenhum", pescoco: "nenhum" },
+    classico: conjunto("Clássico", "nenhuma", "nenhuma", "nenhum"),
+    casual: conjunto("Casual", "camiseta", "jeans", "tenis", "bone"),
+    executivo: conjunto("Executivo", "terno", "social", "social", "nenhum", "oculos"),
+    gamer: conjunto("Gamer", "gamer", "cargo", "tenis", "fone"),
+    chef: conjunto("Chef", "chef", "social", "social", "chef", "bigode"),
+    astronauta: conjunto("Astronauta", "astronauta", "cargo", "botas", "capacete"),
+    mago: conjunto("Mago", "mago", "nenhuma", "botas", "mago"),
+    praia: conjunto("Praia", "havaiana", "bermuda", "chinelo", "palha", "escuros"),
+    inverno: conjunto("Inverno", "inverno", "jeans", "galocha", "gorro", "nenhum", "cachecol"),
+    festa: conjunto("Festa", "vestido", "nenhuma", "sapatilha", "festa", "coracao", "colar"),
+    torcedor: conjunto("Torcedor", "futebol", "esporte", "tenis", "nenhum", "nenhum", "medalha"),
+    cientista: conjunto("Cientista", "jaleco", "social", "social", "nenhum", "oculos"),
+    dorminhoco: conjunto("Dorminhoco", "pijama", "nenhuma", "pantufa", "touca"),
+    cowboy: conjunto("Cowboy", "jaqueta", "jeans", "botas", "cowboy", "nenhum", "borboleta"),
+    realeza: conjunto("Realeza", "realeza", "social", "botas", "coroa", "monoculo"),
+    artista: conjunto("Artista", "moletom", "jeans", "tenis", "boina"),
+    ninja: conjunto("Ninja", "ninja", "cargo", "sapatilha", "faixa", "nenhum", "nenhum", "ninja"),
+    heroi: conjunto("Super-herói", "heroi", "legging", "botas", "nenhum", "nenhum", "nenhum", "heroi"),
+    cavaleiro: conjunto("Cavaleiro", "armadura", "social", "botas", "cavaleiro"),
+    viking: conjunto("Viking", "piloto", "cargo", "botas", "viking"),
+    motoqueiro: conjunto("Motoqueiro", "piloto", "jeans", "botas", "moto", "escuros"),
+    escolar: conjunto("Escolar", "escolar", "social", "social"),
+    colegial: conjunto("Colegial", "escolar", "xadrez", "sapatilha", "laco"),
+    marinheiro: conjunto("Marinheiro", "marinheiro", "saia", "sapatilha", "laco"),
+    gala: conjunto("Gala", "gala", "nenhuma", "sapatilha", "tiara", "nenhum", "colar"),
+    obra: conjunto("Obra", "operario", "jeans", "botas", "obra"),
+    bombeiro: conjunto("Bombeiro", "inverno", "cargo", "galocha", "bombeiro"),
+    esporte: conjunto("Esporte", "agasalho", "esporte", "tenis"),
+    lutador: conjunto("Lutador", "kimono", "nenhuma", "nenhum", "faixa"),
+    fazenda: conjunto("Fazenda", "jardineira", "nenhuma", "galocha", "palha"),
+    carnaval: conjunto("Carnaval", "havaiana", "bermuda", "sandalia", "flores", "nenhum", "colar", "carnaval"),
+  };
+
+  for (const k of Object.keys(VISUAIS)) VISUAIS[k].luvas = comLuvas[k] || "nenhuma";
+
+  // Personagens prontos: espécie, gênero, cabelo e conjunto. Nomes e desenhos próprios.
+  const pers = (nome, genero, especie, extra, visual) => Object.assign({}, visual ? VISUAIS[visual] : {}, extra, { nome, genero, especie, visual: visual || "" });
+  const PERSONAGENS = {
+    optimus: pers("Optimus", "masculino", "hamster", { cor: "#e8a96b" }, "classico"),
+    pipoca: pers("Pipoca", "feminino", "hamster", { cor: "#f2c08a", cabelo: "nenhum" }, "festa"),
+    mia: pers("Mia", "feminino", "gato", { cor: "#9aa3b2", olhos: "grandes" }, "colegial"),
+    tigrao: pers("Tigrão", "masculino", "gato", { cor: "#f0a35e" }, "lutador"),
+    rex: pers("Rex", "masculino", "cachorro", { cor: "#c98b52" }, "casual"),
+    bela: pers("Bela", "feminino", "cachorro", { cor: "#f1d4a8", chapeu: "laco" }, "praia"),
+    luna: pers("Luna", "feminino", "coelho", { cor: "#efe9e2", olhos: "grandes" }, "dorminhoco"),
+    pulo: pers("Pulo", "masculino", "coelho", { cor: "#c9b8a6" }, "esporte"),
+    raposo: pers("Raposo", "masculino", "raposa", { cor: "#e8772e" }, "ninja"),
+    ruiva: pers("Ruiva", "feminino", "raposa", { cor: "#e8772e" }, "artista"),
+    bruno: pers("Bruno", "masculino", "urso", { cor: "#8a5a3b" }, "chef"),
+    lili: pers("Lili", "feminino", "panda", { olhos: "grandes" }, "gamer"),
+    bit: pers("Bit", "masculino", "robo", { cor: "#9fb0c4", luvas: "robo" }, "classico"),
+    nova: pers("Nova", "feminino", "robo", { cor: "#d7c6f2", chapeu: "tiara" }, "classico"),
+    arcano: pers("Mestre Arcano", "masculino", "humano", { cabelo: "longo", cor_cabelo: "#e8e4dc", barba: "longa" }, "mago"),
+    feiticeira: pers("Feiticeira", "feminino", "humano", { cabelo: "longo", cor_cabelo: "#5b2a86" }, "mago"),
+    kenji: pers("Kenji", "masculino", "humano", { cabelo: "espetado", cor_cabelo: "#2a2a35" }, "escolar"),
+    aiko: pers("Aiko", "feminino", "humano", { cabelo: "chiquinhas", cor_cabelo: "#ff8fb8" }, "marinheiro"),
+    ryu: pers("Ryu", "masculino", "humano", { cabelo: "espetado", cor_cabelo: "#f2c94c" }, "heroi"),
+    yumi: pers("Yumi", "feminino", "humano", { cabelo: "rabo", cor_cabelo: "#3b2412" }, "esporte"),
+    erik: pers("Erik", "masculino", "humano", { cabelo: "longo", cor_cabelo: "#c0642a", barba: "cheia" }, "viking"),
+    joana: pers("Joana", "feminino", "humano", { cabelo: "franja", cor_cabelo: "#3b2412" }, "cavaleiro"),
+    leo: pers("Léo", "masculino", "humano", { cabelo: "topete", cor_cabelo: "#5a3a22", barba: "rala", cor: "#c98d68" }, "motoqueiro"),
+    maya: pers("Maya", "feminino", "humano", { cabelo: "cacheado", cor_cabelo: "#2a1a12", cor: "#8d5a3c" }, "gala"),
   };
 
   // Configuração antiga (um "acessorio" só) continua funcionando.
@@ -176,30 +419,50 @@
     flor: ["chapeu", "flores"], oculos: ["rosto", "oculos"], oculos_escuros: ["rosto", "escuros"],
     cachecol: ["pescoco", "cachecol"], gravata: ["pescoco", "gravata"] };
   const ACESSORIOS = ["nenhum", ...Object.keys(ANTIGOS)];
+  const PECAS = ["roupa", "calca", "calcado", "luvas", "chapeu", "rosto", "pescoco", "mascara"];
 
+  // Junta personagem pronto + conjunto + peças escolhidas. Campo vazio = vem do conjunto.
   function normalizar(cfg) {
     const c = Object.assign({}, cfg || {});
-    if (c.visual && VISUAIS[c.visual]) for (const k of ["roupa", "chapeu", "rosto", "pescoco"]) if (!c[k]) c[k] = VISUAIS[c.visual][k];
+    const p = PERSONAGENS[c.personagem];
+    if (p) for (const k of ["especie", "genero", "cor", "olhos", "cabelo", "cor_cabelo", "barba", "visual", ...PECAS]) if (!c[k] && p[k]) c[k] = p[k];
+    if (c.visual && VISUAIS[c.visual]) for (const k of PECAS) if (!c[k]) c[k] = VISUAIS[c.visual][k];
     const antigo = ANTIGOS[c.acessorio];
     if (antigo && (!c[antigo[0]] || c[antigo[0]] === "nenhum")) c[antigo[0]] = antigo[1];
+    if (!ESPECIES[c.especie]) c.especie = "hamster";
+    const esp = ESPECIES[c.especie];
+    if (!c.cor) c.cor = esp.cor;
+    if (!c.olhos) c.olhos = esp.olhosPadrao || "redondos";
+    if (esp.humano && !c.cabelo) c.cabelo = c.genero === "feminino" ? "longo" : "curto";
+    if (esp.humano && (!c.roupa || c.roupa === "nenhuma")) c.roupa = "regata";
     return c;
   }
 
   // ------------------------------------------------------------------ rosto
   const OLHO_Y = 58, BOCA_Y = 76;
-  function olho(x, expr, estilo, uid) {
+  function olho(x, expr, estilo, uid, cilios) {
+    const lado = x < 60 ? -1 : 1;
     const r = estilo === "grandes" ? 8.4 : estilo === "pontinhos" ? 3.4 : 6.4;
     const linha = (d) => `<path d="${d}" stroke="#2b1d14" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-    if (expr === "dormindo") return linha(`M${x - 6} ${OLHO_Y} Q${x} ${OLHO_Y + 5} ${x + 6} ${OLHO_Y}`);
+    const pestanas = cilios ? `<path d="M${x + lado * 5} ${OLHO_Y - 5} l${lado * 4} -3 M${x + lado * 7} ${OLHO_Y - 2} l${lado * 4.4} -1" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/>` : "";
+    if (expr === "dormindo") return linha(`M${x - 6} ${OLHO_Y} Q${x} ${OLHO_Y + 5} ${x + 6} ${OLHO_Y}`) + pestanas;
     if (expr === "cansado") return linha(`M${x - 6} ${OLHO_Y + 1} H${x + 6}`) + `<path d="M${x - 5} ${OLHO_Y + 1} Q${x} ${OLHO_Y + 6} ${x + 5} ${OLHO_Y + 1}" fill="#2b1d14"/>`;
-    if (expr === "feliz" || expr === "sucesso") return linha(`M${x - 6} ${OLHO_Y + 2} Q${x} ${OLHO_Y - 6} ${x + 6} ${OLHO_Y + 2}`);
+    if (expr === "feliz" || expr === "sucesso") return linha(`M${x - 6} ${OLHO_Y + 2} Q${x} ${OLHO_Y - 6} ${x + 6} ${OLHO_Y + 2}`) + pestanas;
     if (expr === "apaixonado") return `<path d="M${x} ${OLHO_Y + 6} l-6.5 -6.5 a3.6 3.6 0 0 1 6.5 -4 a3.6 3.6 0 0 1 6.5 4z" fill="#ff3d6e"/><circle cx="${x - 2.6}" cy="${OLHO_Y - 2.6}" r="1.3" fill="#fff"/>`;
     if (expr === "erro") return linha(`M${x - 5} ${OLHO_Y - 5} l10 10 M${x + 5} ${OLHO_Y - 5} l-10 10`);
-    const rr = expr === "surpreso" ? r * 1.3 : r;
     const dy = expr === "pensando" ? -2.5 : 0, dx = expr === "pensando" ? 1.5 : 0;
+    if (estilo === "anime") {
+      const k = expr === "surpreso" ? 1.15 : 1, cx = x + dx, cy = OLHO_Y + dy;
+      return `<g class="olho"><ellipse cx="${cx}" cy="${cy}" rx="${7.4 * k}" ry="${9.6 * k}" fill="#fff"/>` +
+        `<ellipse cx="${cx}" cy="${cy + 1}" rx="${6 * k}" ry="${8.2 * k}" fill="url(#iris-${uid})"/>` +
+        `<ellipse cx="${cx}" cy="${cy + 2}" rx="${2.8 * k}" ry="${3.8 * k}" fill="#0b0607"/>` +
+        `<ellipse cx="${cx + 2.4}" cy="${cy - 3.4}" rx="2.6" ry="3.2" fill="#fff"/><circle cx="${cx - 2.4}" cy="${cy + 4.6}" r="1.3" fill="#fff" opacity=".9"/>` +
+        `<path d="M${cx - 8.4} ${cy - 6} Q${cx} ${cy - 12.4} ${cx + 8.4} ${cy - 6}" stroke="#1a1012" stroke-width="2.6" fill="none" stroke-linecap="round"/>${pestanas}</g>`;
+    }
+    const rr = expr === "surpreso" ? r * 1.3 : r;
     return `<g class="olho"><circle cx="${x + dx}" cy="${OLHO_Y + dy}" r="${rr}" fill="url(#iris-${uid})"/>` +
       `<circle cx="${x + dx + rr * 0.34}" cy="${OLHO_Y + dy - rr * 0.38}" r="${Math.max(1, rr * 0.36)}" fill="#fff"/>` +
-      `<circle cx="${x + dx - rr * 0.36}" cy="${OLHO_Y + dy + rr * 0.36}" r="${Math.max(0.6, rr * 0.15)}" fill="#fff" opacity=".85"/></g>`;
+      `<circle cx="${x + dx - rr * 0.36}" cy="${OLHO_Y + dy + rr * 0.36}" r="${Math.max(0.6, rr * 0.15)}" fill="#fff" opacity=".85"/>${pestanas}</g>`;
   }
 
   const SOBRANCELHAS = {
@@ -208,22 +471,30 @@
     pensando: [[36, 48, 50, 47], [70, 44, 84, 46]], cansado: [[36, 49, 50, 49], [70, 49, 84, 49]],
   };
 
+  // Cores da boca por espécie: robô tem boca de luz, bichos de dente têm os dentinhos.
+  function paletaBoca(cfg) {
+    const esp = ESPECIES[normalizar(cfg).especie];
+    if (esp.robo) return { traco: "#5fe3ff", dentro: "#0b3a46", lingua: "#2bd4f0", dentes: false };
+    return { traco: esp.humano ? "#8a3b2e" : "#3b2018", dentro: "#7a2c2a", lingua: "#ef7a87", dentes: !!esp.dentes };
+  }
+
   // Formas da boca: fechada por expressão e aberta (visemas) quando fala.
-  function boca(expr, visema) {
-    const tr = 'stroke="#3b2018" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"';
-    const aberta = (rx, ry) => `<ellipse cx="60" cy="${BOCA_Y + 1}" rx="${rx}" ry="${ry}" fill="#7a2c2a" stroke="#3b2018" stroke-width="1.6"/>` +
-      `<ellipse cx="60" cy="${BOCA_Y + 1 + ry * 0.45}" rx="${rx * 0.6}" ry="${ry * 0.38}" fill="#ef7a87"/>` +
-      (ry > 2.4 ? `<rect x="57.4" y="${BOCA_Y + 1 - ry + 0.6}" width="5.2" height="${Math.min(3.4, ry * 0.7)}" rx=".8" fill="#fff"/><path d="M60 ${BOCA_Y + 1 - ry + 0.6} v${Math.min(3.4, ry * 0.7)}" stroke="#e6e0d8" stroke-width=".6"/>` : "");
+  function boca(expr, visema, pal = { traco: "#3b2018", dentro: "#7a2c2a", lingua: "#ef7a87", dentes: true }) {
+    const tr = `stroke="${pal.traco}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+    const aberta = (rx, ry) => `<ellipse cx="60" cy="${BOCA_Y + 1}" rx="${rx}" ry="${ry}" fill="${pal.dentro}" stroke="${pal.traco}" stroke-width="1.6"/>` +
+      `<ellipse cx="60" cy="${BOCA_Y + 1 + ry * 0.45}" rx="${rx * 0.6}" ry="${ry * 0.38}" fill="${pal.lingua}"/>` +
+      (pal.dentes && ry > 2.4 ? `<rect x="57.4" y="${BOCA_Y + 1 - ry + 0.6}" width="5.2" height="${Math.min(3.4, ry * 0.7)}" rx=".8" fill="#fff"/><path d="M60 ${BOCA_Y + 1 - ry + 0.6} v${Math.min(3.4, ry * 0.7)}" stroke="#e6e0d8" stroke-width=".6"/>` : "");
     if (visema && visema !== "m") return { a: aberta(5.4, 5.2), e: aberta(7, 3), o: aberta(3.8, 4.8), i: aberta(6, 1.8) }[visema] || aberta(5, 4);
     switch (expr) {
-      case "feliz": case "apaixonado": return `<path d="M50 ${BOCA_Y - 2} Q60 ${BOCA_Y + 10} 70 ${BOCA_Y - 2}" fill="#7a2c2a" stroke="#3b2018" stroke-width="1.8"/><rect x="57.4" y="${BOCA_Y - 1.6}" width="5.2" height="3.2" rx=".8" fill="#fff"/>`;
+      case "feliz": case "apaixonado": return `<path d="M50 ${BOCA_Y - 2} Q60 ${BOCA_Y + 10} 70 ${BOCA_Y - 2}" fill="${pal.dentro}" stroke="${pal.traco}" stroke-width="1.8"/>` +
+        (pal.dentes ? `<rect x="57.4" y="${BOCA_Y - 1.6}" width="5.2" height="3.2" rx=".8" fill="#fff"/>` : `<path d="M54 ${BOCA_Y + 3} Q60 ${BOCA_Y + 7} 66 ${BOCA_Y + 3}" fill="${pal.lingua}"/>`);
       case "sucesso": return aberta(7.5, 5.5);
       case "surpreso": return aberta(3.6, 4.6);
       case "falando": return aberta(5, 3.6);
       case "triste": case "erro": return `<path d="M52 ${BOCA_Y + 3} Q60 ${BOCA_Y - 3} 68 ${BOCA_Y + 3}" ${tr}/>`;
       case "confuso": return `<path d="M52 ${BOCA_Y + 1} Q56 ${BOCA_Y - 2} 60 ${BOCA_Y + 1} T68 ${BOCA_Y}" ${tr}/>`;
       case "pensando": return `<path d="M54 ${BOCA_Y + 1} L66 ${BOCA_Y - 1}" ${tr}/>`;
-      case "dormindo": return `<ellipse cx="60" cy="${BOCA_Y + 1}" rx="2.2" ry="2.6" fill="#7a2c2a"/>`;
+      case "dormindo": return `<ellipse cx="60" cy="${BOCA_Y + 1}" rx="2.2" ry="2.6" fill="${pal.dentro}"/>`;
       default: return `<path d="M52 ${BOCA_Y - 1} Q56 ${BOCA_Y + 3} 60 ${BOCA_Y - 1} Q64 ${BOCA_Y + 3} 68 ${BOCA_Y - 1}" ${tr}/>`;
     }
   }
@@ -231,61 +502,87 @@
   let contador = 0;
   function svg(cfgEntrada, expr = "neutro", visema = "") {
     const cfg = normalizar(cfgEntrada);
+    const esp = ESPECIES[cfg.especie];
     const uid = "oa" + (++contador);
-    const cor = cfg.cor || "#e8a96b", escuro = tom(cor, -0.22), claro = tom(cor, 0.28);
+    const cor = cfg.cor, escuro = tom(cor, -0.22), claro = tom(cor, 0.28);
+    const corCabelo = /^#[0-9a-f]{6}$/i.test(cfg.cor_cabelo || "") ? cfg.cor_cabelo : "#3b2412";
     const roupa = ROUPAS[cfg.roupa] || ROUPAS.nenhuma;
     const corRoupa = roupa.cor || cor;
     const chapeu = cfg.chapeu || "nenhum";
-    const contorno = `stroke="${tom(cor, -0.42)}" stroke-width="1.3" stroke-opacity=".55"`;
+    const calca = CALCAS[cfg.calca] || CALCAS.nenhuma;
+    const calcado = CALCADOS[cfg.calcado] || CALCADOS.nenhum;
+    const cabelo = CABELOS[cfg.cabelo] || CABELOS.nenhum;
+    const mascara = MASCARAS[cfg.mascara] || MASCARAS.nenhuma;
+    const feminino = cfg.genero === "feminino";
     const brilho = expr === "apaixonado" || expr === "feliz" || expr === "sucesso" ? 0.95 : 0.6;
+    const contorno = `stroke="${tom(cor, -0.42)}" stroke-width="1.3" stroke-opacity=".55"`;
+    const iris = esp.robo ? ["#d9fbff", "#13a9c9"] : esp.humano ? [feminino ? "#8a5cd6" : "#6b4a2a", "#1a0f0a"]
+      : [cfg.olhos === "grandes" ? "#7a4a22" : "#4a3020", "#120905"];
+    const p = { cor, pelo: `url(#pelo-${uid})`, creme: `url(#creme-${uid})`, orelha: `url(#orelha-${uid})`, contorno };
+    const membros = esp.membros || p.pelo;
+    const almofada = esp.robo ? "#55657a" : esp.humano ? tom(cor, -0.08) : esp.membros ? "#3a3a42" : "#f2b3ae";
 
     const defs = `<defs>
       <radialGradient id="pelo-${uid}" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="${claro}"/><stop offset=".55" stop-color="${cor}"/><stop offset="1" stop-color="${escuro}"/></radialGradient>
       <radialGradient id="creme-${uid}" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#f1d6ba"/></radialGradient>
       <radialGradient id="orelha-${uid}" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#ffc9c4"/><stop offset="1" stop-color="#e99a98"/></radialGradient>
-      <radialGradient id="iris-${uid}" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${cfg.olhos === "grandes" ? "#7a4a22" : "#4a3020"}"/><stop offset="1" stop-color="#120905"/></radialGradient>
-      <radialGradient id="rubor-${uid}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff8f9a" stop-opacity="${brilho}"/><stop offset="1" stop-color="#ff8f9a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="iris-${uid}" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${iris[0]}"/><stop offset="1" stop-color="${iris[1]}"/></radialGradient>
+      <radialGradient id="rubor-${uid}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${esp.robo ? "#7fe8ff" : "#ff8f9a"}" stop-opacity="${brilho}"/><stop offset="1" stop-color="#ff8f9a" stop-opacity="0"/></radialGradient>
       <linearGradient id="roupa-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tom(corRoupa, 0.12)}"/><stop offset="1" stop-color="${tom(corRoupa, -0.12)}"/></linearGradient>
+      <linearGradient id="cabelo-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tom(corCabelo, 0.18)}"/><stop offset="1" stop-color="${tom(corCabelo, -0.18)}"/></linearGradient>
+      <linearGradient id="calca-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tom(calca.cor || "#555", 0.1)}"/><stop offset="1" stop-color="${tom(calca.cor || "#555", -0.15)}"/></linearGradient>
       <radialGradient id="luz-${uid}" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <filter id="sombra-${uid}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#000" flood-opacity=".28"/></filter>
       <clipPath id="corpo-${uid}"><ellipse cx="60" cy="111" rx="30" ry="24"/></clipPath>
       <clipPath id="bracos-${uid}"><ellipse cx="33" cy="106" rx="7.5" ry="11.5" transform="rotate(22 33 106)"/><ellipse cx="87" cy="106" rx="7.5" ry="11.5" transform="rotate(-22 87 106)"/></clipPath>
     </defs>`;
 
+    const cabeloCor = `fill="url(#cabelo-${uid})" stroke="${tom(corCabelo, -0.4)}" stroke-width="1.1" stroke-opacity=".6"`;
+    const atras = (roupa.costas ? roupa.costas(corRoupa) : "") + (esp.cauda ? esp.cauda(p) : "") +
+      (cabelo.tras ? `<path d="${cabelo.tras}" ${cabeloCor}/>` : "");
     const pes = `<ellipse cx="60" cy="137" rx="30" ry="3.4" fill="#000" opacity=".18"/>
-      <ellipse cx="46" cy="133" rx="10" ry="5" fill="url(#pelo-${uid})" ${contorno}/><ellipse cx="74" cy="133" rx="10" ry="5" fill="url(#pelo-${uid})" ${contorno}/>
-      <ellipse cx="46" cy="134.5" rx="5" ry="2" fill="#f2b3ae"/><ellipse cx="74" cy="134.5" rx="5" ry="2" fill="#f2b3ae"/>
-      <g fill="#f2b3ae"><circle cx="40" cy="131.6" r="1.3"/><circle cx="44" cy="130.6" r="1.3"/><circle cx="76" cy="130.6" r="1.3"/><circle cx="80" cy="131.6" r="1.3"/></g>`;
-    const corpo = `<ellipse cx="60" cy="111" rx="30" ry="24" fill="url(#pelo-${uid})" ${contorno}/>
-      <ellipse cx="60" cy="115" rx="18" ry="15" fill="url(#creme-${uid})"/>`;
+      <ellipse cx="46" cy="133" rx="10" ry="5" fill="${membros}" ${contorno}/><ellipse cx="74" cy="133" rx="10" ry="5" fill="${membros}" ${contorno}/>` +
+      (calcado.d && !calcado.aberto ? "" : `<ellipse cx="46" cy="134.5" rx="5" ry="2" fill="${almofada}"/><ellipse cx="74" cy="134.5" rx="5" ry="2" fill="${almofada}"/>
+      <g fill="${almofada}"><circle cx="40" cy="131.6" r="1.3"/><circle cx="44" cy="130.6" r="1.3"/><circle cx="76" cy="130.6" r="1.3"/><circle cx="80" cy="131.6" r="1.3"/></g>`) +
+      (calcado.d || "");
+    const barriga = esp.robo ? esp.peito() : esp.humano ? "" : `<ellipse cx="60" cy="115" rx="18" ry="15" fill="${esp.membros ? "#fff" : p.creme}"/>`;
+    const corpo = `<ellipse cx="60" cy="111" rx="30" ry="24" fill="${p.pelo}" ${contorno}/>${barriga}`;
     const sombraCabeca = `<g clip-path="url(#corpo-${uid})"><ellipse cx="60" cy="88" rx="30" ry="9" fill="#000" opacity=".16"/></g>`;
     const veste = roupa.tronco ? `<g clip-path="url(#corpo-${uid})">${roupa.tronco(corRoupa).replace("ROUPA_GRAD", `url(#roupa-${uid})`)}</g>` : "";
-    const bracos = `<ellipse cx="33" cy="106" rx="7.5" ry="11.5" transform="rotate(22 33 106)" fill="url(#pelo-${uid})" ${contorno}/>
-      <ellipse cx="87" cy="106" rx="7.5" ry="11.5" transform="rotate(-22 87 106)" fill="url(#pelo-${uid})" ${contorno}/>
-      <ellipse cx="29.5" cy="115" rx="3.2" ry="2.4" fill="#f2b3ae"/><ellipse cx="90.5" cy="115" rx="3.2" ry="2.4" fill="#f2b3ae"/>`;
+    const calcaCor = calca.cor || "#555";
+    const calcaSvg = !calca.d ? "" : calca.saia ? calca.d(calcaCor)
+      : (calca.pernas ? pernas(`url(#calca-${uid})`) : "") +
+        `<g clip-path="url(#corpo-${uid})"><rect x="20" y="117" width="80" height="24" fill="url(#calca-${uid})"/>${calca.d(calcaCor)}</g>`;
+    const bracos = `<ellipse cx="33" cy="106" rx="7.5" ry="11.5" transform="rotate(22 33 106)" fill="${membros}" ${contorno}/>
+      <ellipse cx="87" cy="106" rx="7.5" ry="11.5" transform="rotate(-22 87 106)" fill="${membros}" ${contorno}/>
+      <ellipse cx="29.5" cy="115" rx="3.2" ry="2.4" fill="${almofada}"/><ellipse cx="90.5" cy="115" rx="3.2" ry="2.4" fill="${almofada}"/>`;
     const manga = roupa.tronco && roupa.manga !== null
       ? `<g clip-path="url(#bracos-${uid})"><rect x="20" y="88" width="80" height="${roupa.nome === "Vestido" ? 12 : 21}" fill="url(#roupa-${uid})"/></g>` : "";
-    const frente = roupa.frente ? roupa.frente(corRoupa) : "";
+    const frente = (roupa.frente ? roupa.frente(corRoupa) : "") + (LUVAS[cfg.luvas] || LUVAS.nenhuma).d;
     const pescoco = (PESCOCOS[cfg.pescoco] || PESCOCOS.nenhum).d;
 
-    const orelhas = `<g class="orelhas">
-      <ellipse cx="27" cy="25" rx="12.5" ry="12" fill="url(#pelo-${uid})" ${contorno}/><ellipse cx="27" cy="26" rx="7.5" ry="7.2" fill="url(#orelha-${uid})"/>
-      <ellipse cx="93" cy="25" rx="12.5" ry="12" fill="url(#pelo-${uid})" ${contorno}/><ellipse cx="93" cy="26" rx="7.5" ry="7.2" fill="url(#orelha-${uid})"/>
-      <path d="M21 23 Q27 17 33 23" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M87 23 Q93 17 99 23" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
-    const cabeca = `<ellipse cx="31" cy="69" rx="15" ry="13" fill="url(#pelo-${uid})"/><ellipse cx="89" cy="69" rx="15" ry="13" fill="url(#pelo-${uid})"/>
-      <ellipse cx="60" cy="54" rx="40" ry="35" fill="url(#pelo-${uid})" ${contorno}/>
-      <ellipse cx="60" cy="40" rx="30" ry="18" fill="url(#luz-${uid})"/>
-      <path d="M54 20 Q60 12 66 20 Q60 17 54 20Z" fill="${escuro}" opacity=".7"/>
-      <path d="M60 52 C44 52 32 60 32 72 C32 84 46 90 60 90 C74 90 88 84 88 72 C88 60 76 52 60 52Z" fill="url(#creme-${uid})"/>
-      <ellipse cx="45" cy="34" rx="12" ry="6" fill="#fff" opacity=".13" transform="rotate(-20 45 34)"/>`;
+    const orelhas = `<g class="orelhas">${esp.orelhas ? esp.orelhas(p) : ""}</g>`;
+    const forma = esp.robo ? `<rect x="20" y="18" width="80" height="72" rx="26" fill="${p.pelo}" ${contorno}/>`
+      : `<ellipse cx="60" cy="54" rx="40" ry="35" fill="${p.pelo}" ${contorno}/>`;
+    const cabeca = (esp.bochechas ? `<ellipse cx="31" cy="69" rx="15" ry="13" fill="${p.pelo}"/><ellipse cx="89" cy="69" rx="15" ry="13" fill="${p.pelo}"/>` : "") +
+      forma + `<ellipse cx="60" cy="40" rx="30" ry="18" fill="url(#luz-${uid})"/>` +
+      (esp.topete ? `<path d="M54 20 Q60 12 66 20 Q60 17 54 20Z" fill="${escuro}" opacity=".7"/>` : "") +
+      (esp.testa ? esp.testa(p) : "") + (esp.antena ? esp.antena() : "") + (esp.focinho ? esp.focinho(p) : "") +
+      (esp.manchas ? esp.manchas() : "") + (esp.orelhasFrente ? esp.orelhasFrente(p) : "") +
+      `<ellipse cx="45" cy="34" rx="12" ry="6" fill="#fff" opacity=".13" transform="rotate(-20 45 34)"/>`;
+    const corSobr = esp.robo ? "#5fe3ff" : esp.humano ? tom(corCabelo, -0.1) : tom(cor, -0.5);
     const sob = (SOBRANCELHAS[expr] || []).map(([x1, y1, x2, y2]) =>
-      `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${tom(cor, -0.5)}" stroke-width="2.4" stroke-linecap="round"/>`).join("");
+      `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${corSobr}" stroke-width="2.4" stroke-linecap="round"/>`).join("");
+    const nariz = esp.robo ? "" : esp.nariz || '<path d="M56 67 Q60 64.6 64 67 Q60 71.6 56 67Z" fill="#d9776a"/><ellipse cx="59" cy="66.6" rx="1.3" ry=".7" fill="#fff" opacity=".7"/>';
+    const bigodes = !esp.bigodes ? "" : esp.bigodesLongos
+      ? `<g stroke="${tom(cor, -0.45)}" stroke-width=".9" opacity=".6" stroke-linecap="round"><path d="M42 72 L20 68 M42 76 L22 80 M78 72 L100 68 M78 76 L98 80"/></g>`
+      : `<g stroke="${tom(cor, -0.35)}" stroke-width=".8" opacity=".45" stroke-linecap="round"><path d="M40 72 L27 70 M40 75 L28 77 M80 72 L93 70 M80 75 L92 77"/></g>`;
+    const barba = (BARBAS[cfg.barba] || BARBAS.nenhuma);
+    const barbaSvg = barba.d ? `<path d="${barba.d}" ${cabeloCor}${barba.rala ? ' opacity=".45"' : ""}/>` : "";
     const rosto = `<ellipse cx="36" cy="72" rx="9" ry="6" fill="url(#rubor-${uid})"/><ellipse cx="84" cy="72" rx="9" ry="6" fill="url(#rubor-${uid})"/>
-      <g class="olhos">${olho(44, expr, cfg.olhos, uid)}${olho(76, expr, cfg.olhos, uid)}</g>${sob}
-      <path d="M56 67 Q60 64.6 64 67 Q60 71.6 56 67Z" fill="#d9776a"/><ellipse cx="59" cy="66.6" rx="1.3" ry=".7" fill="#fff" opacity=".7"/>
-      <g stroke="${tom(cor, -0.35)}" stroke-width=".8" opacity=".45" stroke-linecap="round"><path d="M40 72 L27 70 M40 75 L28 77 M80 72 L93 70 M80 75 L92 77"/></g>
-      <g class="boca">${boca(expr, visema)}</g>`;
+      <g class="olhos">${olho(44, expr, cfg.olhos, uid, feminino)}${olho(76, expr, cfg.olhos, uid, feminino)}</g>${sob}
+      ${nariz}${bigodes}${barbaSvg}<g class="boca">${mascara.cobreBoca ? "" : boca(expr, visema, paletaBoca(cfg))}</g>`;
+    const cabeloFrente = cabelo.frente ? `<path d="${cabelo.frente}" ${cabeloCor}/><path d="M34 26 Q46 18 58 18" stroke="#fff" stroke-opacity=".28" stroke-width="2.4" fill="none" stroke-linecap="round"/>` + (cabelo.enfeite || "") : "";
     const enfeiteRosto = (ROSTOS[cfg.rosto] || ROSTOS.nenhum).d;
     const enfeiteCabeca = (CHAPEUS[chapeu] || CHAPEUS.nenhum).d;
     const capacete = chapeu === "capacete" ? `<circle cx="60" cy="58" r="47" fill="rgba(170,215,255,.16)" stroke="rgba(225,242,255,.85)" stroke-width="2.4"/>
@@ -302,9 +599,10 @@
       apaixonado: '<path class="coracao-sobe" d="M100 30 l-5 -5 a2.8 2.8 0 0 1 5 -3 a2.8 2.8 0 0 1 5 3z" fill="#ff3d6e"/>',
     }[expr] || "";
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cfg.recorte === "busto" ? "-8 -30 136 136" : "-6 -32 132 174"}" class="optimus-avatar expr-${expr}" role="img" aria-label="${cfg.nome || "Optimus"}: ${expr}">${defs}
-      <g class="corpo-todo" filter="url(#sombra-${uid})">${pes}<g class="tronco">${corpo}${sombraCabeca}${veste}${bracos}${manga}${frente}${pescoco}</g>
-      <g class="olhar"><g class="cabeca">${orelhas}${cabeca}${rosto}${enfeiteRosto}${enfeiteCabeca}</g>${capacete}</g>${extras}</g></svg>`;
+    const nome = String(cfg.nome || (PERSONAGENS[cfg.personagem] || {}).nome || "Optimus").replace(/[<>&"]/g, "");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cfg.recorte === "busto" ? "-8 -30 136 136" : "-6 -32 132 174"}" class="optimus-avatar expr-${expr} especie-${cfg.especie}" role="img" aria-label="${nome}: ${expr}">${defs}
+      <g class="corpo-todo" filter="url(#sombra-${uid})"><g class="atras">${atras}</g>${pes}<g class="tronco">${corpo}${sombraCabeca}${veste}${calcaSvg}${bracos}${manga}${frente}${pescoco}</g>
+      <g class="olhar"><g class="cabeca">${orelhas}${cabeca}${rosto}${mascara.d}${cabeloFrente}${enfeiteRosto}${enfeiteCabeca}</g>${capacete}</g>${extras}</g></svg>`;
   }
 
   const ESTILO = `
@@ -335,6 +633,10 @@
     .avatar-balao::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff}
     .avatar-particula{position:absolute;pointer-events:none;font-size:16px;animation:oa-particula 1.1s ease-out forwards;z-index:5}
     .optimus-avatar:not(.expr-ouvindo) .orelhas{animation:oa-orelhinha 7s ease-in-out infinite}
+    .optimus-avatar .antena{animation:oa-antena 1.6s ease-in-out infinite}
+    .optimus-avatar .abana{transform-box:fill-box;transform-origin:0% 100%;animation:oa-abana .5s ease-in-out infinite alternate}
+    @keyframes oa-antena{50%{fill:#b8f6ff;opacity:.6}}
+    @keyframes oa-abana{to{transform:rotate(-18deg)}}
     @keyframes oa-orelhinha{0%,92%,100%{transform:rotate(0)}95%{transform:rotate(-4deg)}}
     @keyframes oa-balao{from{opacity:0;transform:translate(-50%,-80%) scale(.8)}}
     @keyframes oa-particula{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1.1)}}
@@ -383,7 +685,9 @@
     const tirarBrinquedo = () => { if (brinquedo) { brinquedo.remove(); brinquedo = null; } };
     const trocarBoca = () => {
       const g = alvo.querySelector(".boca");
-      if (g) g.innerHTML = boca(atual, visema); else desenhar();
+      if (!g) return desenhar();
+      const n = normalizar(cfg);
+      if (!(MASCARAS[n.mascara] || {}).cobreBoca) g.innerHTML = boca(atual, visema, paletaBoca(n));
     };
 
     function expressao(nome, segundos) {
@@ -596,5 +900,5 @@
   }
 
   window.OptimusAvatar = { criar, svg, normalizar, EXPRESSOES, OLHOS, ROUPAS, CHAPEUS, ROSTOS, PESCOCOS,
-    VISUAIS, ACESSORIOS, tom };
+    VISUAIS, ACESSORIOS, ESPECIES, CABELOS, BARBAS, MASCARAS, CALCAS, CALCADOS, LUVAS, PERSONAGENS, tom };
 })();

@@ -238,20 +238,41 @@
         </div>
         <form id="form-gr" class="cartao formulario gr-opcoes">
           <label>Vestir quem<select id="gr-quem" class="campo"></select></label>
-          <h3>Visuais prontos</h3>
+          <h3>Personagens prontos</h3>
+          <div id="gr-personagens" class="gr-visuais"></div>
+          <h3>Conjuntos completos</h3>
           <div id="gr-visuais" class="gr-visuais"></div>
           <h3>Peça por peça</h3>
           <div class="linha">
+            <label>Personagem<select name="especie" class="campo"></select></label>
+            <label>Gênero<select name="genero" class="campo"><option value="masculino">Masculino</option><option value="feminino">Feminino</option></select></label>
+          </div>
+          <div class="linha">
+            <label>Cor do pelo ou da pele<input name="cor" type="color" class="campo"></label>
+            <label>Olhos<select name="olhos" class="campo"><option value="redondos">Redondos</option><option value="grandes">Grandes</option><option value="pontinhos">Pontinhos</option><option value="anime">Anime</option></select></label>
+          </div>
+          <div class="linha">
+            <label>Cabelo<select name="cabelo" class="campo"></select></label>
+            <label>Cor do cabelo<input name="cor_cabelo" type="color" class="campo"></label>
+          </div>
+          <div class="linha">
+            <label>Barba<select name="barba" class="campo"></select></label>
+            <label>Máscara<select name="mascara" class="campo"></select></label>
+          </div>
+          <div class="linha">
             <label>Roupa<select name="roupa" class="campo"></select></label>
-            <label>Chapéu<select name="chapeu" class="campo"></select></label>
+            <label>Calça ou saia<select name="calca" class="campo"></select></label>
+          </div>
+          <div class="linha">
+            <label>Sapato<select name="calcado" class="campo"></select></label>
+            <label>Chapéu ou capacete<select name="chapeu" class="campo"></select></label>
           </div>
           <div class="linha">
             <label>Rosto<select name="rosto" class="campo"></select></label>
             <label>Pescoço<select name="pescoco" class="campo"></select></label>
           </div>
           <div class="linha">
-            <label>Cor do pelo<input name="cor" type="color" class="campo"></label>
-            <label>Olhos<select name="olhos" class="campo"><option value="redondos">Redondos</option><option value="grandes">Grandes</option><option value="pontinhos">Pontinhos</option></select></label>
+            <label>Luvas<select name="luvas" class="campo"></select></label>
           </div>
           <div class="linha"><button class="botao primario">Salvar visual</button>
             <button type="button" class="botao" id="gr-padrao">Usar o visual padrão</button></div>

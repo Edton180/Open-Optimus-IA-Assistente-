@@ -7,30 +7,60 @@
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let dados = { padrao: {}, personas: {} }, avatar = null, atual = {};
 
-  const opcoes = (sel, lista) => { form[sel].innerHTML = Object.entries(lista).map(([k, v]) => `<option value="${k}">${esc(v.nome)}</option>`).join(""); };
-  opcoes("roupa", A.ROUPAS); opcoes("chapeu", A.CHAPEUS); opcoes("rosto", A.ROSTOS); opcoes("pescoco", A.PESCOCOS);
+  const CAMPOS = ["especie", "genero", "cor", "olhos", "cabelo", "cor_cabelo", "barba", "mascara",
+    "roupa", "calca", "calcado", "luvas", "chapeu", "rosto", "pescoco"];
+  const VAZIO = Object.fromEntries([...CAMPOS, "personagem", "visual", "acessorio"].map((k) => [k, ""]));
+  const LISTAS = { especie: A.ESPECIES, cabelo: A.CABELOS, barba: A.BARBAS, mascara: A.MASCARAS, roupa: A.ROUPAS,
+    calca: A.CALCAS, calcado: A.CALCADOS, luvas: A.LUVAS, chapeu: A.CHAPEUS, rosto: A.ROSTOS, pescoco: A.PESCOCOS };
+  for (const [campo, lista] of Object.entries(LISTAS))
+    form[campo].innerHTML = Object.entries(lista).map(([k, v]) => `<option value="${k}">${esc(v.nome)}</option>`).join("");
   $g("#gr-expressao").innerHTML = A.EXPRESSOES.map((e) => `<option>${e}</option>`).join("");
 
-  function mostrar() {
-    const c = A.normalizar(atual);
-    for (const k of ["roupa", "chapeu", "rosto", "pescoco"]) form[k].value = c[k] || Object.keys({ roupa: A.ROUPAS, chapeu: A.CHAPEUS, rosto: A.ROSTOS, pescoco: A.PESCOCOS }[k])[0];
-    form.cor.value = c.cor || "#e8a96b";
-    form.olhos.value = c.olhos || "redondos";
-    if (!avatar) avatar = A.criar($g("#gr-avatar"), {});
-    avatar.configurar(Object.assign({ roupa: "", chapeu: "", rosto: "", pescoco: "", visual: "", acessorio: "" }, atual));
-    $g("#gr-visuais").querySelectorAll("button").forEach((b) => b.classList.toggle("ativo", b.dataset.visual === atual.visual));
+  // Tudo explícito: o que está na tela é o que salva.
+  const completo = (cfg) => {
+    const c = A.normalizar(cfg);
+    const saida = Object.assign({}, VAZIO, { personagem: cfg.personagem || "", visual: cfg.visual || "" });
+    for (const k of CAMPOS) saida[k] = c[k] || (LISTAS[k] ? Object.keys(LISTAS[k])[0] : "");
+    if (!/^#[0-9a-f]{6}$/i.test(saida.cor_cabelo)) saida.cor_cabelo = "#3b2412";
+    if (!saida.genero) saida.genero = "masculino";
+    return saida;
+  };
+
+  function desenharConjuntos() {
+    const base = Object.assign({}, atual, { visual: "", acessorio: "" });
+    $g("#gr-visuais").innerHTML = Object.entries(A.VISUAIS).map(([k, v]) =>
+      `<button type="button" data-visual="${k}" title="${esc(v.nome)}"><span>${A.svg(Object.assign({}, base, v, { visual: k }), "feliz")}</span>${esc(v.nome)}</button>`).join("");
   }
 
-  function lerFormulario() {
-    atual = { cor: form.cor.value, olhos: form.olhos.value, roupa: form.roupa.value, chapeu: form.chapeu.value,
-      rosto: form.rosto.value, pescoco: form.pescoco.value, visual: "", acessorio: "" };
+  function mostrar() {
+    atual = completo(atual);
+    for (const k of CAMPOS) if (form[k]) form[k].value = atual[k];
+    if (!avatar) avatar = A.criar($g("#gr-avatar"), {});
+    avatar.configurar(Object.assign({}, atual));
+    $g("#gr-visuais").querySelectorAll("button").forEach((b) => b.classList.toggle("ativo", b.dataset.visual === atual.visual));
+    $g("#gr-personagens").querySelectorAll("button").forEach((b) => b.classList.toggle("ativo", b.dataset.personagem === atual.personagem));
+  }
+
+  function lerFormulario(mudou) {
+    const novo = Object.assign({}, VAZIO);
+    for (const k of CAMPOS) novo[k] = form[k].value;
+    if (mudou === "especie") {
+      const esp = A.ESPECIES[novo.especie];
+      novo.cor = esp.cor;
+      novo.olhos = esp.olhosPadrao || "redondos";
+      if (!esp.humano) { novo.cabelo = "nenhum"; novo.barba = "nenhuma"; }
+      else if (novo.cabelo === "nenhum") novo.cabelo = novo.genero === "feminino" ? "longo" : "curto";
+    }
+    atual = novo;
     mostrar();
+    if (mudou === "especie") desenharConjuntos();
   }
 
   function escolherQuem() {
     const quem = $g("#gr-quem").value;
     atual = Object.assign({}, quem ? (dados.personas[quem] || dados.padrao) : dados.padrao);
     mostrar();
+    desenharConjuntos();
   }
 
   window.carregarGuardaRoupa = async () => {
@@ -40,17 +70,27 @@
     $g("#gr-quem").innerHTML = '<option value="">Visual padrão (todas as personas sem visual próprio)</option>' +
       p.personas.map((x) => `<option value="${esc(x.chave)}">${esc(x.nome)}${dados.personas[x.chave] ? " ✓" : ""}</option>`).join("");
     $g("#gr-quem").value = antes || "";
-    $g("#gr-visuais").innerHTML = Object.entries(A.VISUAIS).map(([k, v]) =>
-      `<button type="button" data-visual="${k}" title="${esc(v.nome)}"><span>${A.svg(Object.assign({}, dados.padrao, { visual: k, roupa: "", chapeu: "", rosto: "", pescoco: "", acessorio: "" }), "feliz")}</span>${esc(v.nome)}</button>`).join("");
+    $g("#gr-personagens").innerHTML = Object.entries(A.PERSONAGENS).map(([k, v]) =>
+      `<button type="button" data-personagem="${k}" title="${esc(v.nome)}"><span>${A.svg({ personagem: k }, "feliz")}</span>${esc(v.nome)}</button>`).join("");
     escolherQuem();
   };
 
   $g("#gr-quem").addEventListener("change", escolherQuem);
-  form.addEventListener("change", (e) => { if (e.target.id !== "gr-quem") lerFormulario(); });
+  form.addEventListener("change", (e) => { if (e.target.id !== "gr-quem" && e.target.name) lerFormulario(e.target.name); });
+  $g("#gr-personagens").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-personagem]"); if (!b) return;
+    atual = completo({ personagem: b.dataset.personagem });
+    mostrar();
+    desenharConjuntos();
+    mostrar();
+    avatar.expressao("feliz", 2);
+    avatar.balao(`Oi, eu sou ${A.PERSONAGENS[b.dataset.personagem].nome}!`);
+  });
   $g("#gr-visuais").addEventListener("click", (e) => {
     const b = e.target.closest("[data-visual]"); if (!b) return;
     const v = A.VISUAIS[b.dataset.visual];
-    atual = Object.assign({}, atual, { visual: b.dataset.visual, roupa: v.roupa, chapeu: v.chapeu, rosto: v.rosto, pescoco: v.pescoco, acessorio: "" });
+    atual = Object.assign({}, atual, { visual: b.dataset.visual, roupa: v.roupa, calca: v.calca, calcado: v.calcado, luvas: v.luvas,
+      chapeu: v.chapeu, rosto: v.rosto, pescoco: v.pescoco, mascara: v.mascara, acessorio: "" });
     mostrar();
     avatar.expressao("feliz", 2);
   });
@@ -71,7 +111,7 @@
   });
   $g("#gr-padrao").addEventListener("click", async () => {
     const quem = $g("#gr-quem").value;
-    if (!quem) { atual = { cor: "#e8a96b", olhos: "redondos" }; mostrar(); return; }
+    if (!quem) { atual = { personagem: "optimus" }; mostrar(); desenharConjuntos(); return; }
     await fetch("/api/visual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ persona: quem, visual: null }) });
     $g("#gr-status").textContent = "Esta persona voltou a usar o visual padrão.";
     window.carregarGuardaRoupa();
