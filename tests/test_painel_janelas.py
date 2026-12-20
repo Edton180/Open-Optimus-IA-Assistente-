@@ -92,3 +92,21 @@ def test_hud_mostra_o_personagem_do_guarda_roupa():
     assert 'id="hud-avatar"' in html and "/janelas.js" in html
     hoje = (ESTATICOS / "hoje.js").read_text(encoding="utf-8")
     assert 'getElementById("hud-avatar")' in hoje and "Hud.personagem(true)" in hoje
+
+
+def test_criar_lembrete_pela_tela():
+    import time
+
+    httpd, base = _subir()
+    try:
+        d = _req(base + "/api/lembretes", {"texto": "Ligar para o João", "quando": time.time() + 3600,
+                                           "repetir_minutos": 1440})
+        assert d["ok"]
+        lista = _req(base + "/api/lembretes")["lembretes"]
+        assert any(x["texto"] == "Ligar para o João" and x["repetir_minutos"] == 1440 for x in lista)
+        import urllib.error
+
+        with pytest.raises(urllib.error.HTTPError):
+            _req(base + "/api/lembretes", {"texto": "passado", "quando": time.time() - 3600})
+    finally:
+        httpd.shutdown()

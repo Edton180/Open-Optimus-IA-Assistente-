@@ -4,6 +4,12 @@
 
 Correções do teste em PC real (Ubuntu, 7 GB):
 
+- **Lembretes pela tela:** criar com data, hora e repetição (uma vez, de hora em hora, todo dia,
+  toda semana), sem precisar do chat. A memória ganhou busca.
+- **"Ajustar para este PC"** em Configurações > Desempenho: escolhe uso, contexto, modelo de
+  reconhecimento de voz e prioridade pela RAM do computador.
+- Central de módulos explica o erro comum do Docker no Linux (usuário fora do grupo `docker`).
+
 - **O personagem do guarda-roupa fica no centro do HUD**, no lugar do emblema fixo: a roupa, o
   chapéu e o personagem trocados aparecem na hora, e ele mexe a boca e muda de expressão junto
   com o Optimus.

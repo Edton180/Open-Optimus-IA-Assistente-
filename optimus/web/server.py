@@ -1335,6 +1335,17 @@ class Manipulador(BaseHTTPRequestHandler):
         if recurso == "lembretes":
             if metodo == "GET":
                 return self._json({"lembretes": banco.lembretes()})
+            if metodo == "POST":
+                corpo = self._corpo()
+                texto_l = str(corpo.get("texto", "")).strip()
+                try:
+                    quando = float(corpo.get("quando", 0))
+                    repetir = max(0, int(corpo.get("repetir_minutos", 0) or 0))
+                except (TypeError, ValueError):
+                    return self._json({"erro": "data ou repetição inválida"}, 400)
+                if not texto_l or quando < time.time() - 60:
+                    return self._json({"erro": "informe o texto e um horário futuro"}, 400)
+                return self._json({"ok": True, "id": banco.criar_lembrete(texto_l, quando, repetir)})
             banco.apagar_lembrete(int(ident))
             return self._json({"ok": True})
         if recurso == "acoes":

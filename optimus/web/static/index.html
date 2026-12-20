@@ -310,10 +310,20 @@
     <section id="tela-memoria" class="tela">
       <div class="tela-cabecalho"><h2>Memória e lembretes</h2><p>O que o Optimus sabe sobre você e o que ele vai te lembrar.</p></div>
       <div class="duas-colunas">
-        <div class="cartao"><h3>🧠 Memória de longo prazo</h3><ul id="lista-fatos" class="lista"></ul>
+        <div class="cartao"><h3>🧠 Memória de longo prazo</h3>
+          <input id="busca-fatos" class="campo" type="search" placeholder="Procurar na memória…" aria-label="Procurar na memória">
+          <ul id="lista-fatos" class="lista"></ul>
           <form id="form-fato" class="linha"><input name="texto" class="campo" placeholder="Ex.: Meu time é o Flamengo"><button class="botao">Guardar</button></form></div>
         <div class="cartao"><h3>⏰ Lembretes</h3><ul id="lista-lembretes" class="lista"></ul>
-          <p class="sutil">Peça no chat: "me lembre de ligar para o João às 15:00".</p></div>
+          <form id="form-lembrete" class="formulario">
+            <input name="texto" class="campo" placeholder="Ex.: Ligar para o João" required aria-label="Lembrete">
+            <div class="linha"><input name="quando" type="datetime-local" class="campo" required aria-label="Quando">
+              <select name="repetir" class="campo" aria-label="Repetir">
+                <option value="0">Uma vez</option><option value="60">De hora em hora</option>
+                <option value="1440">Todo dia</option><option value="10080">Toda semana</option></select>
+              <button class="botao">Criar</button></div>
+          </form>
+          <p class="sutil">Ou peça no chat: "me lembre de ligar para o João às 15:00".</p></div>
       </div>
       <div class="cartao"><h3>🕸️ Mapa da memória</h3>
         <p class="sutil">Como o que ele sabe de você se liga: assuntos em comum no meio, fatos em volta, o que ele estudou em verde. Arraste para mover.</p>
@@ -855,6 +865,8 @@
           </div>
         </div>
         <div data-painel="recursos" class="painel">
+          <div class="linha"><button type="button" class="botao primario" id="ajustar-pc">⚡ Ajustar para este PC</button>
+            <span id="ajuste-pc" class="sutil">Escolhe uso, contexto, reconhecimento de voz e prioridade pela memória deste PC.</span></div>
           <label>Quanto do PC o Optimus pode usar
             <select name="recursos.uso" class="campo">
               <option value="economico">Econômico: metade dos núcleos, contexto menor (PC fraco ou jogando)</option>
