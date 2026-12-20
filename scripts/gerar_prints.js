@@ -113,7 +113,7 @@ async function perguntar(pagina, texto, ms = 2500) {
   await salvar(imersivo, "28-imersivo.jpg");
 
   // O personagem: expressões e visuais prontos (desenho próprio, avatar.js).
-  const galeria = await nav.newPage({ viewport: { width: 1440, height: 660 } });
+  const galeria = await nav.newPage({ viewport: { width: 1440, height: 460 } });
   await galeria.goto(`${BASE}/widget.html?tipo=relogio`, { waitUntil: "networkidle" });
   await galeria.evaluate(async (base) => {
     await new Promise((ok) => { const s = document.createElement("script"); s.src = base + "/avatar.js"; s.onload = ok; document.head.appendChild(s); });
@@ -151,5 +151,29 @@ async function perguntar(pagina, texto, ms = 2500) {
   await vivo.click('[data-tela="hud"]').catch(() => {});
   await espera(1500);
   await salvar(vivo, "18-celular-ao-vivo.jpg");
+
+  // Personagem interativo (carinho na cabeça) e o personagem virando a logo. Fica por último
+  // porque troca a logo; no fim volta a original.
+  const brinca = await nav.newPage({ viewport: { width: 1440, height: 900 } });
+  await brinca.goto(BASE, { waitUntil: "networkidle" });
+  await tela(brinca, "guardaroupa");
+  await brinca.click('#gr-visuais button[data-visual="mago"]');
+  await espera(600);
+  const caixa = await (await brinca.$("#gr-avatar")).boundingBox();
+  for (let i = 0; i < 8; i++) {
+    await brinca.mouse.move(caixa.x + caixa.width * (i % 2 ? 0.35 : 0.65), caixa.y + caixa.height * 0.25, { steps: 3 });
+    await espera(60);
+  }
+  await espera(450);
+  await salvar(brinca, "32-personagem-interativo.jpg");
+  await brinca.click("#gr-logo");
+  await brinca.waitForFunction(() => /Pronto/.test(document.querySelector("#gr-status").textContent));
+  await brinca.goto(BASE, { waitUntil: "networkidle" });
+  await tela(brinca, "chat");
+  await brinca.click("text=Nova conversa").catch(() => {});
+  await espera(900);
+  await salvar(brinca, "33-personagem-logo.jpg");
+  await brinca.evaluate(() => fetch("/api/logo", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ original: true }) }));
   await nav.close();
 })();

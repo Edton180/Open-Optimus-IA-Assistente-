@@ -6,7 +6,9 @@ Abre em http://127.0.0.1:8765. Para usar pelo celular na mesma rede, inicie com
 
 from __future__ import annotations
 
+import binascii
 import hmac
+import os
 import json
 import logging
 import mimetypes
@@ -42,6 +44,43 @@ log = logging.getLogger(__name__)
 _reinicio_solicitado = threading.Event()
 API_CONTRATO = 3
 ESTATICOS = Path(__file__).parent / "static"
+# Imagens da marca que o usuário pode trocar pelo personagem dele (Guarda-roupa > Usar como logo).
+LOGO_ARQUIVOS = {"favicon.png": 2_000_000, "icone-192.png": 2_000_000, "icone-512.png": 4_000_000,
+                 "emblema.png": 4_000_000, "logo.png": 4_000_000}
+
+
+def pasta_logo() -> Path:
+    from optimus.config import pasta_base
+    return pasta_base() / "logo"
+
+
+def salvar_logo(imagens: dict) -> list[str]:
+    """Grava os PNGs da logo do usuário. Só aceita os nomes conhecidos e PNG de verdade."""
+    import base64
+    validas = {}
+    for nome, dado in (imagens or {}).items():
+        if nome not in LOGO_ARQUIVOS or not isinstance(dado, str):
+            continue
+        bruto = base64.b64decode(dado.split(",", 1)[-1], validate=True)
+        if not bruto.startswith(b"\x89PNG\r\n\x1a\n") or len(bruto) > LOGO_ARQUIVOS[nome]:
+            raise ValueError(f"{nome} não é um PNG válido")
+        validas[nome] = bruto
+    if not validas:
+        raise ValueError("nenhuma imagem válida")
+    pasta = pasta_logo()
+    pasta.mkdir(parents=True, exist_ok=True)
+    for nome, bruto in validas.items():
+        (pasta / nome).write_bytes(bruto)
+    # Ícone do menu de aplicativos no Linux, se o instalador criou um.
+    icone = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "optimus" / "icone" / "optimus.png"
+    if "icone-512.png" in validas and icone.is_file() and not os.environ.get("OPTIMUS_HOME"):
+        icone.write_bytes(validas["icone-512.png"])
+    return sorted(validas)
+
+
+def apagar_logo() -> None:
+    for nome in LOGO_ARQUIVOS:
+        (pasta_logo() / nome).unlink(missing_ok=True)
 _SEGREDOS = ("chave_api", "token", "senha", "elevenlabs_chave", "token_comando",
              "token_agenda", "refresh_token", "calendarios_ics", "chave_local")
 
@@ -509,6 +548,9 @@ class Manipulador(BaseHTTPRequestHandler):
     def _estatico(self, caminho: str) -> None:
         if caminho in ("/", ""):
             caminho = "/index.html"
+        proprio = pasta_logo() / caminho.lstrip("/")
+        if caminho.lstrip("/") in LOGO_ARQUIVOS and proprio.is_file():
+            return self._bytes(proprio.read_bytes(), "image/png")
         alvo = (ESTATICOS / caminho.lstrip("/")).resolve()
         if not str(alvo).startswith(str(ESTATICOS.resolve())) or not alvo.is_file():
             self.send_error(HTTPStatus.NOT_FOUND)
@@ -817,6 +859,17 @@ class Manipulador(BaseHTTPRequestHandler):
         if recurso == "painel" and ident == "fala" and metodo == "POST":
             estado.falando = bool(self._corpo().get("falando"))
             return self._json({"ok": True})
+        if recurso == "logo":
+            if metodo == "GET":
+                return self._json({"personalizada": [n for n in LOGO_ARQUIVOS if (pasta_logo() / n).is_file()]})
+            corpo = self._corpo()
+            if corpo.get("original"):
+                apagar_logo()
+                return self._json({"ok": True})
+            try:
+                return self._json({"ok": True, "salvas": salvar_logo(corpo.get("imagens"))})
+            except (ValueError, binascii.Error) as erro:
+                return self._json({"erro": str(erro)}, 400)
         if recurso == "visual":
             from optimus.web import painel
 

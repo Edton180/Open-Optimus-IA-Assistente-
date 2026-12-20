@@ -30,7 +30,8 @@ const telas = [
   ["00-nucleo-hud.jpg", "Núcleo do Optimus"], ["01-inicio.jpg", "Início com o cartão Hoje"],
   ["27-assistente-no-topo.jpg", "Ilha no topo da tela e widgets"], ["28-imersivo.jpg", "Modo imersivo"],
   ["29-personagem.jpg", "O personagem: expressões e visuais prontos"],
-  ["30-guarda-roupa.jpg", "Guarda-roupa do personagem"], ["31-mapa-memoria.jpg", "Mapa da memória"],
+  ["30-guarda-roupa.jpg", "Guarda-roupa do personagem"], ["32-personagem-interativo.jpg", "Personagem interativo"],
+  ["33-personagem-logo.jpg", "O personagem como logo"], ["31-mapa-memoria.jpg", "Mapa da memória"],
   ["02-conversa.jpg", "Conversa com comandos instantâneos"], ["03-confirmacao.jpg", "Confirmação de ação crítica"],
   ["19-confirmacao-hud.jpg", "Confirmação no núcleo"], ["05-personas.jpg", "Personas"],
   ["06-prompts.jpg", "Biblioteca de prompts"], ["07-memoria.jpg", "Memória e lembretes"],
@@ -58,7 +59,7 @@ paginasTelas += `<section class="pagina telas celular">${celular
 
 const novidades = [
   ["Assistente no topo da tela", "Ilha discreta no topo do PC com hora, timers, tarefas, música e um campo para pedir. Widgets e modo imersivo."],
-  ["Personagem que fala", "Boca no ritmo da voz, 13 expressões e guarda-roupa com roupas, chapéus e 16 visuais prontos."],
+  ["Personagem que fala", "Fala no ritmo da voz, reage a clique e carinho, tem guarda-roupa com 16 visuais e pode virar a logo."],
   ["Produtividade", "Tarefas com prazo e subtarefas, Pomodoro, Google Agenda, Todoist e o bom dia completo."],
   ["Música e conexões", "Spotify, caixas e TVs da casa, WhatsApp, e-mails, automações, Smart Life e Claude Code ou Codex."],
   ["Cuidar do PC", "Otimização do Windows com ponto de restauração, alertas, limpeza segura e instaladores prontos."],
