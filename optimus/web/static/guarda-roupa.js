@@ -76,6 +76,59 @@
     $g("#gr-status").textContent = "Esta persona voltou a usar o visual padrão.";
     window.carregarGuardaRoupa();
   });
+  // ------------------------------------------------------------ personagem como logo
+  const carregarImagem = (svgTexto) => new Promise((ok, erro) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = erro;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgTexto);
+  });
+  async function png(cfg, lado, comFundo, recorte) {
+    const proporcao = recorte === "busto" ? 1 : 174 / 132;
+    const img = await carregarImagem(A.svg(Object.assign({}, cfg, { recorte }), "feliz"));
+    const c = document.createElement("canvas");
+    c.width = lado; c.height = lado;
+    const x = c.getContext("2d");
+    if (comFundo) {
+      const g = x.createLinearGradient(0, 0, lado, lado);
+      g.addColorStop(0, "#2a1f55"); g.addColorStop(1, "#0d3550");
+      x.fillStyle = g;
+      x.beginPath(); x.roundRect(0, 0, lado, lado, lado * 0.22); x.fill();
+      x.clip();  // o busto encosta na borda de baixo do ícone
+    }
+    const alto = lado * (comFundo ? 0.94 : 0.96), largo = alto / proporcao;
+    x.drawImage(img, (lado - largo) / 2, comFundo ? lado - alto : lado * 0.02, largo, alto);
+    return c.toDataURL("image/png");
+  }
+  function atualizarMarcas() {
+    const v = "?v=" + Date.now();
+    document.querySelectorAll('img[src*="emblema.png"], img[src*="logo.png"]').forEach((i) => { i.src = i.src.split("?")[0] + v; });
+    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((l) => { l.href = l.href.split("?")[0] + v; });
+  }
+  $g("#gr-logo").addEventListener("click", async () => {
+    const cfg = Object.assign({}, atual, { interativo: false });
+    $g("#gr-status").textContent = "Desenhando a logo…";
+    try {
+      const imagens = {
+        "icone-512.png": await png(cfg, 512, true, "busto"), "icone-192.png": await png(cfg, 192, true, "busto"),
+        "favicon.png": await png(cfg, 64, true, "busto"), "emblema.png": await png(cfg, 256, false, "busto"),
+        "logo.png": await png(cfg, 512, false, ""),
+      };
+      const r = await fetch("/api/logo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ imagens }) });
+      if (!r.ok) throw new Error((await r.json()).erro || r.status);
+      atualizarMarcas();
+      avatar.expressao("sucesso", 2);
+      avatar.balao("Agora eu sou a logo! ⭐");
+      $g("#gr-status").textContent = "Pronto: o personagem é a logo do Optimus (menu, aba, ícone do app e núcleo).";
+    } catch (erro) {
+      $g("#gr-status").textContent = "Não consegui trocar a logo: " + erro.message;
+    }
+  });
+  $g("#gr-logo-original").addEventListener("click", async () => {
+    const r = await fetch("/api/logo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ original: true }) });
+    if (r.ok) { atualizarMarcas(); $g("#gr-status").textContent = "A logo original voltou."; }
+  });
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const quem = $g("#gr-quem").value;

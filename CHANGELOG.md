@@ -50,6 +50,11 @@ Funções de assistente de produtividade (ideias inspiradas no Kobi, código pr�
   na ilha do topo e no modo imersivo.
 - **Guarda-roupa** (menu 👕): 15 roupas, 16 chapéus, óculos, cachecol, gravata e medalha,
   16 visuais prontos e um visual para cada persona. "Testar fala" mostra ele falando vestido.
+- **Personagem interativo:** olhos e cabeça seguem o mouse, balões com respostas ao clique,
+  carinho na cabeça (fica apaixonado), cócegas na barriga, arrastar e soltar, tontura com muitos
+  cliques e duplo clique no cartão Hoje para começar a ouvir. Contorno, sombra e luz no desenho.
+- **O personagem vira a logo:** Guarda-roupa > "⭐ Usar como logo" troca menu, tela inicial, aba,
+  ícones do app, núcleo e avisos (`/api/logo`, arquivos em `logo/` na pasta do Optimus).
 - **Mapa da memória:** os fatos que ele sabe de você ligados por assunto, com as fontes que
   estudou, num desenho que dá para arrastar (`/api/memoria/mapa`).
 - **Otimização profunda do Windows:** `pc_otimizar_profundo` cria um ponto de restauração

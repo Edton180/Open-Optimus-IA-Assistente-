@@ -4,6 +4,8 @@
   const caixa = document.getElementById("hoje-avatar");
   if (!caixa || !window.OptimusAvatar) return;
   const avatar = OptimusAvatar.criar(caixa, {});
+  // Duplo clique no personagem: começa a ouvir, como o botão do microfone.
+  avatar.aoInteragir((tipo) => { if (tipo === "duplo") document.getElementById("microfone")?.click(); });
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const saudacao = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };

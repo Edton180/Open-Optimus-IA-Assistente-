@@ -236,6 +236,7 @@
     const roupa = ROUPAS[cfg.roupa] || ROUPAS.nenhuma;
     const corRoupa = roupa.cor || cor;
     const chapeu = cfg.chapeu || "nenhum";
+    const contorno = `stroke="${tom(cor, -0.42)}" stroke-width="1.3" stroke-opacity=".55"`;
     const brilho = expr === "apaixonado" || expr === "feliz" || expr === "sucesso" ? 0.95 : 0.6;
 
     const defs = `<defs>
@@ -245,18 +246,22 @@
       <radialGradient id="iris-${uid}" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${cfg.olhos === "grandes" ? "#7a4a22" : "#4a3020"}"/><stop offset="1" stop-color="#120905"/></radialGradient>
       <radialGradient id="rubor-${uid}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff8f9a" stop-opacity="${brilho}"/><stop offset="1" stop-color="#ff8f9a" stop-opacity="0"/></radialGradient>
       <linearGradient id="roupa-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tom(corRoupa, 0.12)}"/><stop offset="1" stop-color="${tom(corRoupa, -0.12)}"/></linearGradient>
+      <radialGradient id="luz-${uid}" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <filter id="sombra-${uid}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#000" flood-opacity=".28"/></filter>
       <clipPath id="corpo-${uid}"><ellipse cx="60" cy="111" rx="30" ry="24"/></clipPath>
       <clipPath id="bracos-${uid}"><ellipse cx="33" cy="106" rx="7.5" ry="11.5" transform="rotate(22 33 106)"/><ellipse cx="87" cy="106" rx="7.5" ry="11.5" transform="rotate(-22 87 106)"/></clipPath>
     </defs>`;
 
     const pes = `<ellipse cx="60" cy="137" rx="30" ry="3.4" fill="#000" opacity=".18"/>
-      <ellipse cx="46" cy="133" rx="10" ry="5" fill="url(#pelo-${uid})"/><ellipse cx="74" cy="133" rx="10" ry="5" fill="url(#pelo-${uid})"/>
-      <ellipse cx="46" cy="134.5" rx="5" ry="2" fill="#f2b3ae"/><ellipse cx="74" cy="134.5" rx="5" ry="2" fill="#f2b3ae"/>`;
-    const corpo = `<ellipse cx="60" cy="111" rx="30" ry="24" fill="url(#pelo-${uid})"/>
+      <ellipse cx="46" cy="133" rx="10" ry="5" fill="url(#pelo-${uid})" ${contorno}/><ellipse cx="74" cy="133" rx="10" ry="5" fill="url(#pelo-${uid})" ${contorno}/>
+      <ellipse cx="46" cy="134.5" rx="5" ry="2" fill="#f2b3ae"/><ellipse cx="74" cy="134.5" rx="5" ry="2" fill="#f2b3ae"/>
+      <g fill="#f2b3ae"><circle cx="40" cy="131.6" r="1.3"/><circle cx="44" cy="130.6" r="1.3"/><circle cx="76" cy="130.6" r="1.3"/><circle cx="80" cy="131.6" r="1.3"/></g>`;
+    const corpo = `<ellipse cx="60" cy="111" rx="30" ry="24" fill="url(#pelo-${uid})" ${contorno}/>
       <ellipse cx="60" cy="115" rx="18" ry="15" fill="url(#creme-${uid})"/>`;
+    const sombraCabeca = `<g clip-path="url(#corpo-${uid})"><ellipse cx="60" cy="88" rx="30" ry="9" fill="#000" opacity=".16"/></g>`;
     const veste = roupa.tronco ? `<g clip-path="url(#corpo-${uid})">${roupa.tronco(corRoupa).replace("ROUPA_GRAD", `url(#roupa-${uid})`)}</g>` : "";
-    const bracos = `<ellipse cx="33" cy="106" rx="7.5" ry="11.5" transform="rotate(22 33 106)" fill="url(#pelo-${uid})"/>
-      <ellipse cx="87" cy="106" rx="7.5" ry="11.5" transform="rotate(-22 87 106)" fill="url(#pelo-${uid})"/>
+    const bracos = `<ellipse cx="33" cy="106" rx="7.5" ry="11.5" transform="rotate(22 33 106)" fill="url(#pelo-${uid})" ${contorno}/>
+      <ellipse cx="87" cy="106" rx="7.5" ry="11.5" transform="rotate(-22 87 106)" fill="url(#pelo-${uid})" ${contorno}/>
       <ellipse cx="29.5" cy="115" rx="3.2" ry="2.4" fill="#f2b3ae"/><ellipse cx="90.5" cy="115" rx="3.2" ry="2.4" fill="#f2b3ae"/>`;
     const manga = roupa.tronco && roupa.manga !== null
       ? `<g clip-path="url(#bracos-${uid})"><rect x="20" y="88" width="80" height="${roupa.nome === "Vestido" ? 12 : 21}" fill="url(#roupa-${uid})"/></g>` : "";
@@ -264,10 +269,13 @@
     const pescoco = (PESCOCOS[cfg.pescoco] || PESCOCOS.nenhum).d;
 
     const orelhas = `<g class="orelhas">
-      <ellipse cx="27" cy="25" rx="12.5" ry="12" fill="url(#pelo-${uid})"/><ellipse cx="27" cy="26" rx="7.5" ry="7.2" fill="url(#orelha-${uid})"/>
-      <ellipse cx="93" cy="25" rx="12.5" ry="12" fill="url(#pelo-${uid})"/><ellipse cx="93" cy="26" rx="7.5" ry="7.2" fill="url(#orelha-${uid})"/></g>`;
+      <ellipse cx="27" cy="25" rx="12.5" ry="12" fill="url(#pelo-${uid})" ${contorno}/><ellipse cx="27" cy="26" rx="7.5" ry="7.2" fill="url(#orelha-${uid})"/>
+      <ellipse cx="93" cy="25" rx="12.5" ry="12" fill="url(#pelo-${uid})" ${contorno}/><ellipse cx="93" cy="26" rx="7.5" ry="7.2" fill="url(#orelha-${uid})"/>
+      <path d="M21 23 Q27 17 33 23" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M87 23 Q93 17 99 23" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
     const cabeca = `<ellipse cx="31" cy="69" rx="15" ry="13" fill="url(#pelo-${uid})"/><ellipse cx="89" cy="69" rx="15" ry="13" fill="url(#pelo-${uid})"/>
-      <ellipse cx="60" cy="54" rx="40" ry="35" fill="url(#pelo-${uid})"/>
+      <ellipse cx="60" cy="54" rx="40" ry="35" fill="url(#pelo-${uid})" ${contorno}/>
+      <ellipse cx="60" cy="40" rx="30" ry="18" fill="url(#luz-${uid})"/>
       <path d="M54 20 Q60 12 66 20 Q60 17 54 20Z" fill="${escuro}" opacity=".7"/>
       <path d="M60 52 C44 52 32 60 32 72 C32 84 46 90 60 90 C74 90 88 84 88 72 C88 60 76 52 60 52Z" fill="url(#creme-${uid})"/>
       <ellipse cx="45" cy="34" rx="12" ry="6" fill="#fff" opacity=".13" transform="rotate(-20 45 34)"/>`;
@@ -294,9 +302,9 @@
       apaixonado: '<path class="coracao-sobe" d="M100 30 l-5 -5 a2.8 2.8 0 0 1 5 -3 a2.8 2.8 0 0 1 5 3z" fill="#ff3d6e"/>',
     }[expr] || "";
 
-    return `<svg viewBox="-6 -32 132 174" class="optimus-avatar expr-${expr}" role="img" aria-label="${cfg.nome || "Optimus"}: ${expr}">${defs}
-      <g class="corpo-todo">${pes}<g class="tronco">${corpo}${veste}${bracos}${manga}${frente}${pescoco}</g>
-      <g class="cabeca">${orelhas}${cabeca}${rosto}${enfeiteRosto}${enfeiteCabeca}</g>${capacete}${extras}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cfg.recorte === "busto" ? "-8 -30 136 136" : "-6 -32 132 174"}" class="optimus-avatar expr-${expr}" role="img" aria-label="${cfg.nome || "Optimus"}: ${expr}">${defs}
+      <g class="corpo-todo" filter="url(#sombra-${uid})">${pes}<g class="tronco">${corpo}${sombraCabeca}${veste}${bracos}${manga}${frente}${pescoco}</g>
+      <g class="olhar"><g class="cabeca">${orelhas}${cabeca}${rosto}${enfeiteRosto}${enfeiteCabeca}</g>${capacete}</g>${extras}</g></svg>`;
   }
 
   const ESTILO = `
@@ -317,6 +325,19 @@
     .zz{animation:oa-sobe 2.4s ease-in-out infinite}.zz2{animation-delay:1.2s}
     .coracao-sobe{animation:oa-sobe 1.6s ease-in-out infinite}
     .avatar-brinquedo{position:absolute;pointer-events:none}
+    .avatar-interativo{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+    .avatar-interativo.arrastando{cursor:grabbing}
+    .avatar-interativo>svg{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+    .avatar-interativo.arrastando>svg{transition:none}
+    .avatar-balao{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);background:#fff;color:#2a1d14;
+      font:600 12px/1.25 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;
+      box-shadow:0 4px 14px rgba(0,0,0,.25);animation:oa-balao .25s ease-out;z-index:5}
+    .avatar-balao::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff}
+    .avatar-particula{position:absolute;pointer-events:none;font-size:16px;animation:oa-particula 1.1s ease-out forwards;z-index:5}
+    .optimus-avatar:not(.expr-ouvindo) .orelhas{animation:oa-orelhinha 7s ease-in-out infinite}
+    @keyframes oa-orelhinha{0%,92%,100%{transform:rotate(0)}95%{transform:rotate(-4deg)}}
+    @keyframes oa-balao{from{opacity:0;transform:translate(-50%,-80%) scale(.8)}}
+    @keyframes oa-particula{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1.1)}}
     @keyframes oa-respira{50%{transform:scale(1.02,.985)}}
     @keyframes oa-pisca{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
     @keyframes oa-fala{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.2deg)}70%{transform:rotate(2deg)}}
@@ -347,7 +368,18 @@
     alvo.style.position = alvo.style.position || "relative";
     let atual = "neutro", parado = Date.now(), brinquedo = null, timerVolta = null;
     let visema = "", passo = 0, ultimoNivel = 0, falaSozinha = null;
-    const desenhar = () => { alvo.innerHTML = svg(cfg, atual, visema); };
+    let olharX = 0, olharY = 0;
+    const aplicarOlhar = () => {
+      const olhos = alvo.querySelector(".olhos"), cab = alvo.querySelector(".olhar");
+      if (olhos) olhos.setAttribute("transform", `translate(${olharX * 2.6} ${olharY * 2.2})`);
+      if (cab) cab.setAttribute("transform", `rotate(${olharX * 4} 60 80)`);
+    };
+    const desenhar = () => {
+      const balao = alvo.querySelector(".avatar-balao");
+      alvo.innerHTML = svg(cfg, atual, visema);
+      if (balao) alvo.appendChild(balao);
+      aplicarOlhar();
+    };
     const tirarBrinquedo = () => { if (brinquedo) { brinquedo.remove(); brinquedo = null; } };
     const trocarBoca = () => {
       const g = alvo.querySelector(".boca");
@@ -403,11 +435,10 @@
         if (tipo === "mosca") { x = w / 2 + Math.cos(t * 2.3) * w * 0.55; y = h * 0.25 + Math.sin(t * 3.1) * h * 0.2; }
         else { x = w * 0.5 + Math.sin(t * 1.4) * w * 0.4; y = h * 0.88 - Math.abs(Math.sin(t * 3.2)) * h * 0.35; }
         brinquedo.style.left = x + "px"; brinquedo.style.top = y + "px";
-        alvo.querySelectorAll(".olho").forEach((o) => {
-          const dx = Math.max(-2.2, Math.min(2.2, (x - w / 2) / w * 7)), dy = Math.max(-2, Math.min(2, (y - h * 0.4) / h * 6));
-          o.setAttribute("transform", `translate(${dx} ${dy})`);
-        });
-        if (t < 8) requestAnimationFrame(passoAnim); else { tirarBrinquedo(); desenhar(); parado = Date.now(); }
+        olharX = Math.max(-1, Math.min(1, (x - w / 2) / w * 2.6));
+        olharY = Math.max(-1, Math.min(1, (y - h * 0.4) / h * 2.6));
+        aplicarOlhar();
+        if (t < 8) requestAnimationFrame(passoAnim); else { tirarBrinquedo(); olharX = olharY = 0; desenhar(); parado = Date.now(); }
       };
       requestAnimationFrame(passoAnim);
     }
@@ -420,9 +451,141 @@
         brincar(Math.random() < 0.5 ? "mosca" : "bolinha");
     }, 4000);
 
+    // ---------------------------------------------------------------- interação
+    // Olhos e cabeça seguem o mouse; clique, carinho (passar o mouse para lá e para cá na
+    // cabeça), arrastar e soltar, duplo clique. Cada gesto avisa quem usa o avatar.
+    const ouvintes = [];
+    const avisar = (tipo) => ouvintes.forEach((f) => { try { f(tipo); } catch (e) { console.warn(e); } });
+    let timerBalao = null;
+    function balao(texto, segundos = 2.4) {
+      alvo.querySelector(".avatar-balao")?.remove();
+      clearTimeout(timerBalao);
+      if (!texto) return;
+      const b = document.createElement("div");
+      b.className = "avatar-balao";
+      b.textContent = texto;
+      alvo.appendChild(b);
+      timerBalao = setTimeout(() => b.remove(), segundos * 1000);
+    }
+    function particulas(simbolo, n = 4) {
+      for (let i = 0; i < n; i++) {
+        const p = document.createElement("span");
+        p.className = "avatar-particula";
+        p.textContent = simbolo;
+        p.style.left = 25 + Math.random() * 50 + "%";
+        p.style.top = 10 + Math.random() * 30 + "%";
+        p.style.animationDelay = i * 0.12 + "s";
+        alvo.appendChild(p);
+        setTimeout(() => p.remove(), 1600 + i * 120);
+      }
+    }
+    const FALAS = {
+      clique: ["Oi! 👋", "Tô aqui!", "Pode pedir!", "Hehe", "Precisa de algo?"],
+      barriga: ["Hihi, cócegas!", "Ei, isso faz cócegas!", "Hahaha"],
+      carinho: ["Que carinho bom ♥", "Hmm… gostei!", "Obrigado ♥"],
+      tonto: ["Calma, tô tonto!", "Uou, devagar!"],
+      solto: ["Ufa!", "Wiii!", "De volta!"],
+      acordou: ["Hã? Tô acordado!", "Só descansando os olhos…"],
+    };
+    const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
+    const reagir = (expr, fala, segundos = 1.8) => { expressao(expr, segundos); if (cfg.baloes !== false) balao(sortear(FALAS[fala])); };
+
+    if (cfg.interativo !== false) {
+      alvo.classList.add("avatar-interativo");
+      alvo.title = alvo.title || "Clique, faça carinho na cabeça ou arraste";
+      let quadro = 0, cliques = [], ultimoX = null, direcao = 0, viradas = [], press = null;
+      const centro = () => {
+        const r = alvo.getBoundingClientRect();
+        return { r, cx: r.left + r.width / 2, cy: r.top + r.height * 0.38 };
+      };
+      document.addEventListener("pointermove", (ev) => {
+        if (quadro || press?.arrastando) return;
+        quadro = requestAnimationFrame(() => {
+          quadro = 0;
+          if (brinquedo || !alvo.isConnected) return;
+          const { r, cx, cy } = centro();
+          const alcance = Math.max(240, r.width * 2.5);
+          olharX = Math.max(-1, Math.min(1, (ev.clientX - cx) / alcance));
+          olharY = Math.max(-1, Math.min(1, (ev.clientY - cy) / alcance));
+          aplicarOlhar();
+        });
+      }, { passive: true });
+      document.addEventListener("pointerleave", () => { olharX = olharY = 0; aplicarOlhar(); });
+
+      alvo.addEventListener("pointerenter", () => {
+        parado = Date.now();
+        if (atual === "dormindo") reagir("surpreso", "acordou", 1.4);
+      });
+      // Carinho: mexer o mouse de um lado para o outro sobre a cabeça.
+      alvo.addEventListener("pointermove", (ev) => {
+        const r = alvo.getBoundingClientRect();
+        if (press?.arrastando || ev.clientY > r.top + r.height * 0.55) { ultimoX = null; return; }
+        if (ultimoX !== null) {
+          const d = Math.sign(ev.clientX - ultimoX);
+          if (d && d !== direcao) { viradas.push(Date.now()); direcao = d; }
+        }
+        ultimoX = ev.clientX;
+        viradas = viradas.filter((t) => Date.now() - t < 1300);
+        if (viradas.length >= 4 && atual !== "apaixonado") {
+          viradas = [];
+          reagir("apaixonado", "carinho", 2.6);
+          particulas("♥", 4);
+          avisar("carinho");
+        }
+      });
+      alvo.addEventListener("pointerdown", (ev) => {
+        press = { x: ev.clientX, y: ev.clientY, arrastando: false, inicio: Date.now(), dist: 0 };
+        alvo.setPointerCapture?.(ev.pointerId);
+      });
+      alvo.addEventListener("pointermove", (ev) => {
+        if (!press) return;
+        const dx = ev.clientX - press.x, dy = ev.clientY - press.y;
+        if (!press.arrastando && Math.hypot(dx, dy) > 8) {
+          press.arrastando = true;
+          alvo.classList.add("arrastando");
+          expressao("surpreso");
+          avisar("arrastar");
+        }
+        if (press.arrastando) {
+          press.dist += Math.hypot(dx - (press.ux || 0), dy - (press.uy || 0));
+          press.ux = dx; press.uy = dy;
+          const svgEl = alvo.querySelector("svg");
+          if (svgEl) svgEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-25, Math.min(25, dx / 4))}deg)`;
+        }
+      });
+      const soltar = (ev) => {
+        if (!press) return;
+        const p = press;
+        press = null;
+        alvo.classList.remove("arrastando");
+        const svgEl = alvo.querySelector("svg");
+        if (svgEl) svgEl.style.transform = "";
+        if (p.arrastando) {
+          const tempo = (Date.now() - p.inicio) / 1000;
+          if (p.dist / Math.max(tempo, 0.1) > 1600) { reagir("confuso", "tonto", 2); particulas("💫", 3); }
+          else reagir("feliz", "solto", 1.4);
+          return;
+        }
+        if (ev.type === "pointercancel") return;
+        cliques = cliques.filter((t) => Date.now() - t < 1500);
+        cliques.push(Date.now());
+        if (cliques.length >= 5) { cliques = []; reagir("confuso", "tonto", 2); particulas("💫", 3); avisar("tonto"); return; }
+        const r = alvo.getBoundingClientRect();
+        const naBarriga = ev.clientY > r.top + r.height * 0.62;
+        if (atual === "dormindo") reagir("surpreso", "acordou", 1.4);
+        else if (naBarriga) { reagir("feliz", "barriga", 1.6); particulas("✨", 2); }
+        else reagir(Math.random() < 0.3 ? "surpreso" : "feliz", "clique", 1.5);
+        avisar("clique");
+      };
+      alvo.addEventListener("pointerup", soltar);
+      alvo.addEventListener("pointercancel", soltar);
+      alvo.addEventListener("dblclick", () => avisar("duplo"));
+    }
+
     desenhar();
     return {
-      expressao, brincar, nivel, falar,
+      expressao, brincar, nivel, falar, balao,
+      aoInteragir(fn) { if (typeof fn === "function") ouvintes.push(fn); },
       configurar(novo) {
         const antes = JSON.stringify(cfg);
         Object.assign(cfg, novo || {});

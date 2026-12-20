@@ -41,6 +41,18 @@ ter o seu visual. **🔊 Testar fala** mostra ele falando com a roupa escolhida.
 
 ![Guarda-roupa](imagens/telas/30-guarda-roupa.jpg)
 
+**Interativo:** os olhos e a cabeça seguem o mouse. Clique e ele responde num balão, passe o
+mouse de um lado para o outro na cabeça para fazer carinho, clique na barriga para cócegas,
+arraste e solte, e dê duplo clique no cartão Hoje para ele começar a ouvir.
+
+![Personagem interativo](imagens/telas/32-personagem-interativo.jpg)
+
+**⭐ Usar como logo:** o personagem do jeito que está no guarda-roupa vira a logo do Optimus no
+menu, na tela inicial, na aba do navegador, no ícone do app no celular, no núcleo e nos avisos
+(e no ícone do menu de aplicativos do Linux). "Voltar à logo original" desfaz.
+
+![Personagem como logo](imagens/telas/33-personagem-logo.jpg)
+
 ## Núcleo (HUD)
 
 ![Núcleo](imagens/telas/00-nucleo-hud.jpg)

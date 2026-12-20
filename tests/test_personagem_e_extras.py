@@ -166,3 +166,31 @@ def test_notificacoes_do_dbus_e_filtro(ctx):
     assert [n["app"] for n in r["notificacoes"]] == ["WhatsApp"]  # apps padrão: whatsapp, telegram
     assert notificacoes_ver(ctx, "thunder")["notificacoes"][0]["titulo"] == "Fatura"
     assert notificacoes.iniciar(Config()) == "desligado"
+
+
+# --------------------------------------------------------------------------- logo
+def test_personagem_vira_logo_e_volta_a_original():
+    import base64
+    import urllib.error
+    import urllib.request
+
+    from tests.test_web import _req, _subir
+
+    png = b"\x89PNG\r\n\x1a\n" + b"x" * 40
+    dado = "data:image/png;base64," + base64.b64encode(png).decode()
+    httpd, base = _subir()
+    try:
+        original = urllib.request.urlopen(base + "/favicon.png").read()
+        resp = _req(base + "/api/logo", {"imagens": {"favicon.png": dado, "../config.toml": dado}})
+        assert resp["salvas"] == ["favicon.png"]
+        assert urllib.request.urlopen(base + "/favicon.png").read() == png
+        assert urllib.request.urlopen(base + "/emblema.png").read() != png  # só o que foi salvo muda
+        assert _req(base + "/api/logo")["personalizada"] == ["favicon.png"]
+        with pytest.raises(urllib.error.HTTPError) as erro:
+            _req(base + "/api/logo", {"imagens": {"logo.png": "data:image/png;base64," +
+                                                  base64.b64encode(b"<svg>").decode()}})
+        assert erro.value.code == 400
+        _req(base + "/api/logo", {"original": True})
+        assert urllib.request.urlopen(base + "/favicon.png").read() == original
+    finally:
+        httpd.shutdown()
