@@ -1600,7 +1600,18 @@ def porta_celular(config, porta_principal: int) -> int:
     return int(config.get("web", "porta_celular", 0) or (int(porta_principal) + 1))
 
 
-class ServidorHttps(ThreadingHTTPServer):
+class Servidor(ThreadingHTTPServer):
+    """ThreadingHTTPServer sem o socket.getfqdn() do bind: no macOS essa busca de nome do
+    0.0.0.0 pode levar segundos e o primeiro pedido estoura o tempo."""
+
+    def server_bind(self):
+        import socketserver
+
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = str(self.server_address[0]), self.server_address[1]
+
+
+class ServidorHttps(Servidor):
     """Mesmo servidor, em https. O aperto de mão TLS roda na linha de cada pedido, para um
     celular lento não travar quem chega depois."""
 
@@ -1748,7 +1759,7 @@ def ligar_celular(optimus: Optimus, porta: int) -> ThreadingHTTPServer:
                             porta_https(optimus.config, _servidor_celular.server_address[1]))
             return _servidor_celular
         manipulador = type("ManipuladorCelular", (Manipulador,), {"senha": senha})
-        servidor = ThreadingHTTPServer(("0.0.0.0", porta), manipulador)
+        servidor = Servidor(("0.0.0.0", porta), manipulador)
         servidor.daemon_threads = True
         threading.Thread(target=servidor.serve_forever, daemon=True,
                          name="optimus-celular").start()
@@ -1792,7 +1803,7 @@ def iniciar(host: str = "127.0.0.1", porta: int = 8765, abrir_navegador: bool = 
     # A senha da rede/túnel não deve bloquear o próprio usuário no acesso local.
     # Ela só é exigida quando a interface é exposta na rede ou por um túnel.
     Manipulador.senha = _senha_para_acesso(senha, host, tunel)
-    servidor = ThreadingHTTPServer((host, porta), Manipulador)
+    servidor = Servidor((host, porta), Manipulador)
     _porta_principal = servidor.server_address[1]
     servidor.daemon_threads = True
     if tunel:

@@ -2,7 +2,8 @@
 
 Windows: compara a janela da frente com o tamanho do monitor (API do Windows via ctypes).
 Linux (X11): pergunta ao gerenciador de janelas pelo estado _NET_WM_STATE_FULLSCREEN (xprop).
-macOS e Wayland: sem forma confiável sem permissões extras, então responde False.
+macOS: pergunta ao System Events (AXFullScreen); precisa da permissão de Acessibilidade.
+Wayland: sem forma confiável, então responde False.
 """
 
 from __future__ import annotations
@@ -50,12 +51,23 @@ def _linux(executar=subprocess.run) -> bool:
     return "_NET_WM_STATE_FULLSCREEN" in estado
 
 
+def _mac(executar=subprocess.run) -> bool:
+    """Pergunta ao System Events se a janela da frente está em tela cheia (precisa da permissão
+    de Acessibilidade; sem ela, o osascript falha e tratamos como 'não está')."""
+    script = ('tell application "System Events" to tell (first process whose frontmost is true) '
+              'to get value of attribute "AXFullScreen" of window 1')
+    r = executar(["osascript", "-e", script], capture_output=True, text=True, timeout=2)
+    return r.returncode == 0 and r.stdout.strip().lower() == "true"
+
+
 def em_tela_cheia() -> bool:
     try:
         if sys.platform == "win32":
             return _windows()
         if sys.platform.startswith("linux"):
             return _linux()
+        if sys.platform == "darwin":
+            return _mac()
     except Exception:  # noqa: BLE001 - sem tela, sem X, API indisponível
         return False
     return False

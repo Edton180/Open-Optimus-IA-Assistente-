@@ -134,7 +134,8 @@ def recursos() -> dict:
         disco = None
     try:
         cpu = psutil.cpu_percent(interval=None)
-        frequencia = psutil.cpu_freq()
+        # O psutil não tem cpu_freq em alguns Macs com chip Apple.
+        frequencia = psutil.cpu_freq() if hasattr(psutil, "cpu_freq") else None
     except (psutil.Error, OSError):
         cpu, frequencia = 0.0, None
     return {

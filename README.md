@@ -5,11 +5,12 @@
 # Open Optimus
 
 **Assistente de IA pessoal, autônomo e de código aberto, que roda no seu próprio computador.
-Conversa por voz, pesquisa na internet, controla o PC e integra dispositivos de casa por adaptadores configurados. Windows, Linux e Android.**
+Conversa por voz, pesquisa na internet, controla o PC e integra dispositivos de casa por adaptadores configurados. Windows, macOS, Linux e Android.**
 
 [![CI](https://github.com/Edton180/Open-Optimus-IA-Assistente-/actions/workflows/ci.yml/badge.svg)](https://github.com/Edton180/Open-Optimus-IA-Assistente-/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
+![macOS](https://img.shields.io/badge/macOS-12%2B%20%7C%20Apple%20Silicon-000000?logo=apple&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Ubuntu%20%7C%20Fedora%20%7C%20Arch-FCC624?logo=linux&logoColor=black)
 ![Android](https://img.shields.io/badge/Android-Termux-3DDC84?logo=android&logoColor=white)
 ![IA local](https://img.shields.io/badge/IA-100%25%20local%20ou%20nuvem-7a5cff)
