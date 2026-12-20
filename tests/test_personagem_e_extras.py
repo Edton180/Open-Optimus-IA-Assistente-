@@ -204,6 +204,9 @@ def test_visual_aceita_campos_novos_do_personagem():
                                   "mascara": "heroi", "barba": "nenhuma", "personagem": "aiko"})
     assert limpo["cor_cabelo"] == "#FF8FB8" and limpo["calcado"] == "tenis" and limpo["especie"] == "robo"
     assert "cor_cabelo" not in painel.limpar_visual({"cor_cabelo": "url(javascript:x)"})
+    epico = painel.limpar_visual({"especie": "centauro", "mao": "espada_escudo", "cor_extra": "#8a5a3b"})
+    assert epico == {"especie": "centauro", "mao": "espada_escudo", "cor_extra": "#8a5a3b"}
+    assert "cor_extra" not in painel.limpar_visual({"cor_extra": "red;x"})
 
 
 def test_todos_os_personagens_e_pecas_desenham(tmp_path):
@@ -225,7 +228,7 @@ let n = 0;
 const ok = (s, o) => {{ if (!s.endsWith("</svg>") || s.includes("undefined") || s.includes("NaN")) throw new Error(JSON.stringify(o)); n++; }};
 for (const k of Object.keys(A.PERSONAGENS)) for (const e of A.EXPRESSOES) ok(A.svg({{personagem: k}}, e, e === "falando" ? "a" : ""), k);
 const listas = {{cabelo: A.CABELOS, barba: A.BARBAS, mascara: A.MASCARAS, roupa: A.ROUPAS, calca: A.CALCAS,
-  calcado: A.CALCADOS, luvas: A.LUVAS, chapeu: A.CHAPEUS, rosto: A.ROSTOS, pescoco: A.PESCOCOS, visual: A.VISUAIS}};
+  calcado: A.CALCADOS, luvas: A.LUVAS, mao: A.MAOS, chapeu: A.CHAPEUS, rosto: A.ROSTOS, pescoco: A.PESCOCOS, visual: A.VISUAIS}};
 for (const especie of Object.keys(A.ESPECIES)) for (const genero of ["masculino", "feminino"])
   for (const [campo, lista] of Object.entries(listas)) for (const v of Object.keys(lista))
     ok(A.svg({{especie, genero, [campo]: v, olhos: "anime"}}, "neutro"), {{especie, campo, v}});

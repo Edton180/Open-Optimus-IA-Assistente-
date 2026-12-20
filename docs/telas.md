@@ -27,9 +27,10 @@ os widgets.
 
 ## O personagem
 
-Desenhos próprios do Optimus: 9 tipos (hamster, gato, cachorro, coelho, raposa, urso, panda,
-robô e humano no estilo anime), masculinos e femininos, com 13 expressões e a boca que acompanha
-a voz enquanto falam, com qualquer roupa. São 24 personagens prontos.
+Desenhos próprios do Optimus: 17 tipos (hamster, gato, cachorro, coelho, raposa, urso, panda,
+robô, humano no estilo anime, dragão, dragão serpente, elfo, fada, anão, sereia/tritão, centauro
+e ciclope), masculinos e femininos, com 13 expressões e a boca que acompanha a voz enquanto
+falam, com qualquer roupa. São 47 personagens prontos, com cavaleiros e Papai Noel.
 
 ![Personagem](imagens/telas/29-personagem.jpg)
 

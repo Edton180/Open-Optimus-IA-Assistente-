@@ -277,7 +277,7 @@ PADRAO: dict[str, Any] = {
     "aparencia": {"cor": "#e8a96b", "olhos": "redondos", "acessorio": "nenhum", "visual": "",
                   "roupa": "", "chapeu": "", "rosto": "", "pescoco": "", "personagem": "",
                   "especie": "", "genero": "", "cabelo": "", "cor_cabelo": "", "barba": "",
-                  "mascara": "", "calca": "", "calcado": "", "luvas": ""},
+                  "mascara": "", "calca": "", "calcado": "", "luvas": "", "mao": "", "cor_extra": ""},
     # Bom dia completo: música para começar a tocar no Spotify (vazio = sem música).
     "despertar": {"musica": ""},
     "presenca": {

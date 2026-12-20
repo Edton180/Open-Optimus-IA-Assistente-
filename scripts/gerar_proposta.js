@@ -59,7 +59,7 @@ paginasTelas += `<section class="pagina telas celular">${celular
 
 const novidades = [
   ["Assistente no topo da tela", "Ilha discreta no topo do PC com hora, timers, tarefas, música e um campo para pedir. Widgets e modo imersivo."],
-  ["Personagem que fala", "24 personagens (animais, robôs, anime), roupas, cabelos e sapatos; falam, reagem ao toque e viram logo."],
+  ["Personagem que fala", "47 personagens (animais, dragões, elfos, fadas, sereias, robôs, anime), 53 conjuntos e espadas; falam, reagem ao toque e viram logo."],
   ["Produtividade", "Tarefas com prazo e subtarefas, Pomodoro, Google Agenda, Todoist e o bom dia completo."],
   ["Música e conexões", "Spotify, caixas e TVs da casa, WhatsApp, e-mails, automações, Smart Life e Claude Code ou Codex."],
   ["Cuidar do PC", "Otimização do Windows com ponto de restauração, alertas, limpeza segura e instaladores prontos."],

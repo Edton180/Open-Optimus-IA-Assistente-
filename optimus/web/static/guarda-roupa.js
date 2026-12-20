@@ -8,10 +8,10 @@
   let dados = { padrao: {}, personas: {} }, avatar = null, atual = {};
 
   const CAMPOS = ["especie", "genero", "cor", "olhos", "cabelo", "cor_cabelo", "barba", "mascara",
-    "roupa", "calca", "calcado", "luvas", "chapeu", "rosto", "pescoco"];
+    "roupa", "calca", "calcado", "luvas", "chapeu", "rosto", "pescoco", "mao", "cor_extra"];
   const VAZIO = Object.fromEntries([...CAMPOS, "personagem", "visual", "acessorio"].map((k) => [k, ""]));
   const LISTAS = { especie: A.ESPECIES, cabelo: A.CABELOS, barba: A.BARBAS, mascara: A.MASCARAS, roupa: A.ROUPAS,
-    calca: A.CALCAS, calcado: A.CALCADOS, luvas: A.LUVAS, chapeu: A.CHAPEUS, rosto: A.ROSTOS, pescoco: A.PESCOCOS };
+    calca: A.CALCAS, calcado: A.CALCADOS, luvas: A.LUVAS, chapeu: A.CHAPEUS, rosto: A.ROSTOS, pescoco: A.PESCOCOS, mao: A.MAOS };
   for (const [campo, lista] of Object.entries(LISTAS))
     form[campo].innerHTML = Object.entries(lista).map(([k, v]) => `<option value="${k}">${esc(v.nome)}</option>`).join("");
   $g("#gr-expressao").innerHTML = A.EXPRESSOES.map((e) => `<option>${e}</option>`).join("");
@@ -22,14 +22,17 @@
     const saida = Object.assign({}, VAZIO, { personagem: cfg.personagem || "", visual: cfg.visual || "" });
     for (const k of CAMPOS) saida[k] = c[k] || (LISTAS[k] ? Object.keys(LISTAS[k])[0] : "");
     if (!/^#[0-9a-f]{6}$/i.test(saida.cor_cabelo)) saida.cor_cabelo = "#3b2412";
+    if (!/^#[0-9a-f]{6}$/i.test(saida.cor_extra)) saida.cor_extra = A.ESPECIES[saida.especie].corExtra || "#2f7d4f";
     if (!saida.genero) saida.genero = "masculino";
     return saida;
   };
 
   function desenharConjuntos() {
     const base = Object.assign({}, atual, { visual: "", acessorio: "" });
-    $g("#gr-visuais").innerHTML = Object.entries(A.VISUAIS).map(([k, v]) =>
-      `<button type="button" data-visual="${k}" title="${esc(v.nome)}"><span>${A.svg(Object.assign({}, base, v, { visual: k }), "feliz")}</span>${esc(v.nome)}</button>`).join("");
+    // Agrupados por estilo: dia a dia, modernos, medievais, futuristas, místicos...
+    $g("#gr-visuais").innerHTML = Object.entries(A.ESTILOS).map(([estilo, titulo]) =>
+      `<p class="gr-estilo">${esc(titulo)}</p>` + Object.entries(A.VISUAIS).filter(([, v]) => v.estilo === estilo).map(([k, v]) =>
+        `<button type="button" data-visual="${k}" title="${esc(v.nome)}"><span>${A.svg(Object.assign({}, base, v, { visual: k }), "feliz")}</span>${esc(v.nome)}</button>`).join("")).join("");
   }
 
   function mostrar() {
@@ -47,6 +50,8 @@
     if (mudou === "especie") {
       const esp = A.ESPECIES[novo.especie];
       novo.cor = esp.cor;
+      novo.cor_extra = esp.corExtra || novo.cor_extra;
+      novo.barba = esp.barbaPadrao && novo.genero !== "feminino" ? esp.barbaPadrao : novo.barba;
       novo.olhos = esp.olhosPadrao || "redondos";
       if (!esp.humano) { novo.cabelo = "nenhum"; novo.barba = "nenhuma"; }
       else if (novo.cabelo === "nenhum") novo.cabelo = novo.genero === "feminino" ? "longo" : "curto";
@@ -90,7 +95,7 @@
     const b = e.target.closest("[data-visual]"); if (!b) return;
     const v = A.VISUAIS[b.dataset.visual];
     atual = Object.assign({}, atual, { visual: b.dataset.visual, roupa: v.roupa, calca: v.calca, calcado: v.calcado, luvas: v.luvas,
-      chapeu: v.chapeu, rosto: v.rosto, pescoco: v.pescoco, mascara: v.mascara, acessorio: "" });
+      chapeu: v.chapeu, rosto: v.rosto, pescoco: v.pescoco, mascara: v.mascara, mao: v.mao || "nenhum", acessorio: "" });
     mostrar();
     avatar.expressao("feliz", 2);
   });

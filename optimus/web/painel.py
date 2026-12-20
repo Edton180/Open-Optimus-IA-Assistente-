@@ -65,8 +65,8 @@ def _spotify(config) -> dict[str, Any] | None:
 
 CAMPOS_VISUAL = ("cor", "olhos", "roupa", "chapeu", "rosto", "pescoco", "visual", "acessorio",
                  "personagem", "especie", "genero", "cabelo", "cor_cabelo", "barba", "mascara",
-                 "calca", "calcado", "luvas")
-CAMPOS_COR = ("cor", "cor_cabelo")
+                 "calca", "calcado", "luvas", "mao", "cor_extra")
+CAMPOS_COR = ("cor", "cor_cabelo", "cor_extra")
 
 
 def aparencia(config) -> dict[str, str]:

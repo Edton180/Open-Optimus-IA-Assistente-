@@ -342,6 +342,190 @@
     tiara: { nome: "Tiara", d: '<path d="M30 30 Q60 14 90 30" stroke="#ffd23f" stroke-width="3" fill="none"/><path d="M48 22 L52 12 L56 20 L60 8 L64 20 L68 12 L72 22" fill="#ffd23f" stroke="#c9901a" stroke-width=".8"/><circle cx="60" cy="16" r="2.4" fill="#5fd4ff"/>' },
   });
 
+  // ------------------------------------------------------------------ seres fantásticos
+  // Ganchos extras de espécie: asas e atras (atrás do corpo), nuca (atrás da cabeça),
+  // cintura (cobre a parte de baixo do corpo: cauda de sereia, peito de cavalo, espiral),
+  // semPes (não desenha pés nem calça/sapato), ciclope (um olho só), iris, corExtra.
+  const orelhaPontuda = (p) => par(`<path d="M25 50 Q10 36 1 24 Q6 48 23 66Z" fill="${p.pelo}" ${p.contorno} stroke-linejoin="round"/><path d="M21 52 Q11 42 6 33" stroke="${tom(p.cor, -0.2)}" stroke-width="1.2" fill="none"/>`);
+  const orelhaHumana = ESPECIES.humano.orelhas;
+  const asasMorcego = (p) => par(`<path d="M44 100 Q26 74 0 60 Q6 72 2 82 Q12 80 12 92 Q22 88 24 100 Q32 98 38 108Z" fill="${p.extra}" stroke="${tom(p.extraCor, -0.35)}" stroke-width="1.2" stroke-linejoin="round"/>` +
+    `<path d="M42 102 L4 64 M40 104 L10 86 M40 106 L22 96" stroke="${tom(p.extraCor, -0.35)}" stroke-width="1.2" fill="none" opacity=".7"/>`);
+  const asasFada = (p) => par(`<path d="M50 100 Q18 50 4 74 Q-2 96 46 106Z" fill="${p.extraCor}" fill-opacity=".45" stroke="${tom(p.extraCor, 0.3)}" stroke-width="1.2"/>` +
+    `<path d="M48 108 Q16 114 18 130 Q28 138 50 114Z" fill="${p.extraCor}" fill-opacity=".4" stroke="${tom(p.extraCor, 0.3)}" stroke-width="1.2"/>` +
+    `<path d="M46 102 Q24 80 14 76 M46 110 Q30 118 24 126" stroke="#fff" stroke-opacity=".6" stroke-width=".9" fill="none"/>`) +
+    estrela(6, 66, 2.2, "#fff6c2") + estrela(112, 120, 1.8, "#fff6c2");
+  const escamas = (cor, linhas) => linhas.map(([x, y, n]) => Array.from({ length: n }, (_, i) =>
+    `<path d="M${x + i * 7} ${y} q3.5 4 7 0" stroke="${cor}" stroke-width="1" fill="none" opacity=".55"/>`).join("")).join("");
+  const casco = (x, y) => `<rect x="${x - 5}" y="${y}" width="10" height="12" rx="3" fill="url(#extra-UID)"/><rect x="${x - 5.6}" y="${y + 9}" width="11.2" height="4.4" rx="1.6" fill="#3a2a1e"/>`;
+  Object.assign(ESPECIES, {
+    dragao: { nome: "Dragão", cor: "#4caf6a", corExtra: "#2f7d4f", iris: ["#ffe27a", "#d77a12"],
+      orelhas: (p) => par(`<path d="M38 26 Q30 4 20 -8 Q36 -2 46 20Z" fill="#f4ecd8" stroke="#c9b997" stroke-width="1"/><path d="M22 48 L6 36 L13 52 L4 60 L22 60Z" fill="${p.extra}" ${p.contorno}/>`),
+      testa: (p) => `<path d="M53 22 L60 9 L67 22Z M47 26 L50 17 L55 24Z M65 24 L70 17 L73 26Z" fill="${p.extra}"/>`,
+      focinho: (p) => `<ellipse cx="60" cy="74" rx="19" ry="13" fill="${tom(p.cor, 0.38)}"/>`,
+      nariz: '<ellipse cx="55" cy="68" rx="1.8" ry="1.3" fill="#1d3a26"/><ellipse cx="65" cy="68" rx="1.8" ry="1.3" fill="#1d3a26"/>',
+      barriga: (p) => `<ellipse cx="60" cy="115" rx="17" ry="15" fill="${tom(p.cor, 0.4)}"/><path d="M45 108 H75 M44 114 H76 M45 120 H75 M48 126 H72" stroke="${tom(p.cor, 0.1)}" stroke-width="1.2"/>`,
+      asas: asasMorcego,
+      cauda: (p) => `<path d="M84 124 Q114 134 116 106 Q118 94 110 90 Q112 106 100 112 Q92 118 84 116Z" fill="${p.pelo}" ${p.contorno}/><path d="M110 90 L120 84 L116 96Z M114 104 L124 102 L117 110Z M104 118 L110 126 L100 122Z" fill="${p.extra}"/>` },
+    serpente: { nome: "Dragão serpente", cor: "#d94a3d", corExtra: "#ffd23f", iris: ["#fff3a3", "#c98a12"], semPes: true,
+      nuca: (p) => `<path d="${Array.from({ length: 19 }, (_, i) => { const a = Math.PI * (0.95 + i * 1.1 / 18), r = i % 2 ? 52 : 42; return `${i ? "L" : "M"}${(60 + Math.cos(a) * r * 1.1).toFixed(1)} ${(58 + Math.sin(a) * r).toFixed(1)}`; }).join(" ")} Z" fill="${p.extraCor}" stroke="${tom(p.extraCor, -0.3)}" stroke-width="1.2"/>`,
+      orelhas: () => par('<path d="M38 24 Q32 8 26 -8 M31 8 Q22 6 17 -1 M34 16 Q42 8 42 0" stroke="#e8c66a" stroke-width="3.6" fill="none" stroke-linecap="round"/>'),
+      focinho: (p) => `<ellipse cx="60" cy="74" rx="20" ry="14" fill="${tom(p.cor, 0.35)}"/>`,
+      nariz: '<ellipse cx="54" cy="67" rx="2" ry="1.4" fill="#5a1a14"/><ellipse cx="66" cy="67" rx="2" ry="1.4" fill="#5a1a14"/><g stroke="#e8c66a" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M50 70 Q30 70 22 82 Q16 92 8 88"/><path d="M70 70 Q90 70 98 82 Q104 92 112 88"/></g>',
+      barriga: (p) => `<ellipse cx="60" cy="115" rx="15" ry="15" fill="${p.extraCor}" opacity=".85"/><path d="M47 108 H73 M46 114 H74 M47 120 H73" stroke="${tom(p.extraCor, -0.3)}" stroke-width="1"/>`,
+      cintura: (p) => `<path d="M36 120 Q16 140 50 141 Q86 142 96 124 Q104 108 114 104" stroke="${p.pelo}" stroke-width="16" fill="none" stroke-linecap="round"/>` +
+        `<path d="M36 124 Q22 138 50 137 Q82 138 92 122 Q100 108 112 104" stroke="${p.extraCor}" stroke-width="5" fill="none" stroke-dasharray="4 2.4" opacity=".9"/>` +
+        `<path d="M113 104 L120 90 L120 104 L126 110 L114 112Z" fill="${p.extraCor}" stroke="${tom(p.extraCor, -0.3)}" stroke-width="1"/>` +
+        `<path d="M58 134 l3 -6 l3 6 M74 132 l3 -6 l3 5 M88 126 l4 -5 l1 6" fill="${p.extraCor}"/>` },
+    elfo: { nome: "Elfo", cor: "#f3d3b8", humano: true, olhosPadrao: "anime", iris: ["#4fc48a", "#123d24"], orelhas: orelhaPontuda, nariz: ESPECIES.humano.nariz },
+    fada: { nome: "Fada", cor: "#f8dcc8", humano: true, olhosPadrao: "anime", corExtra: "#9fe6ff", iris: ["#ff8fd0", "#5a1a46"],
+      orelhas: orelhaPontuda, nariz: ESPECIES.humano.nariz, asas: asasFada },
+    anao: { nome: "Anão", cor: "#e9b394", humano: true, olhosPadrao: "redondos", barbaPadrao: "cheia",
+      orelhas: orelhaHumana, nariz: '<ellipse cx="60" cy="68" rx="6.4" ry="5.2" fill="#d98f78"/><ellipse cx="58" cy="66" rx="2" ry="1.3" fill="#fff" opacity=".5"/>' },
+    sereia: { nome: "Sereia / tritão", cor: "#f6d2b8", humano: true, olhosPadrao: "anime", corExtra: "#2bb5a8", semPes: true,
+      orelhas: orelhaHumana, nariz: ESPECIES.humano.nariz, iris: ["#3fd0d4", "#0b3a46"],
+      cintura: (p) => `<path d="M30 114 Q60 124 90 114 Q94 132 78 138 Q70 141 72 132 Q66 140 54 138 Q32 134 30 114Z" fill="${p.extra}" stroke="${tom(p.extraCor, -0.35)}" stroke-width="1.2"/>` +
+        escamas(tom(p.extraCor, -0.4), [[36, 120, 7], [40, 127, 6], [50, 133, 3]]) +
+        `<path d="M74 134 Q92 120 110 126 Q98 132 100 142 Q88 134 74 138Z" fill="${tom(p.extraCor, 0.15)}" stroke="${tom(p.extraCor, -0.35)}" stroke-width="1.2"/>` +
+        `<path d="M80 134 Q94 128 104 128 M80 136 Q92 136 98 140" stroke="#fff" stroke-opacity=".5" stroke-width=".9" fill="none"/>` },
+    centauro: { nome: "Centauro", cor: "#efc6a4", humano: true, olhosPadrao: "anime", corExtra: "#8a5a3b", semPes: true,
+      orelhas: orelhaHumana, nariz: ESPECIES.humano.nariz,
+      atras: (p) => `<path d="M112 104 Q128 110 124 140 Q118 130 112 136 Q116 122 106 114Z" fill="${tom(p.extraCor, -0.35)}"/>` +
+        casco(100, 124) + casco(112, 122) +
+        `<ellipse cx="88" cy="114" rx="30" ry="17" fill="${p.extra}" stroke="${tom(p.extraCor, -0.35)}" stroke-width="1.2"/><path d="M70 104 Q90 98 110 106" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none"/>`,
+      cintura: (p) => `<ellipse cx="60" cy="126" rx="30.5" ry="11" fill="${p.extra}" stroke="${tom(p.extraCor, -0.35)}" stroke-width="1.2"/>` +
+        casco(48, 128) + casco(70, 128) },
+    ciclope: { nome: "Ciclope", cor: "#a9cdb4", humano: true, ciclope: true, olhosPadrao: "redondos", iris: ["#ff9a3d", "#6a1e06"],
+      orelhas: orelhaHumana, testa: () => '<path d="M55 24 Q60 6 65 24Z" fill="#f4ecd8" stroke="#c9b997" stroke-width="1"/>',
+      nariz: '<path d="M57 70 Q60 67 63 70" stroke="#6f9a7c" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+  });
+
+  // ------------------------------------------------------------------ roupas épicas
+  const runa = (x, y, cor) => `<path d="M${x} ${y - 4} v8 M${x - 3} ${y - 2} l3 2 l3 -2" stroke="${cor}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+  const neon = (cor) => `stroke="${cor}" stroke-width="1.8" fill="none" stroke-linecap="round" filter="url(#brilho-UID)"`;
+  Object.assign(ROUPAS, {
+    streetwear: { nome: "Jaqueta urbana", cor: "#3b5f45", tronco: (c) => fundo(c) +
+      `<path d="M60 86 V134" stroke="${tom(c, -0.35)}" stroke-width="1.6"/><rect x="66" y="98" width="12" height="9" rx="2" fill="#ff8a1a"/><path d="M28 128 H92" stroke="${tom(c, -0.25)}" stroke-width="4"/>`,
+      frente: () => '<path d="M44 88 Q60 96 76 88 L74 92 Q60 100 46 92Z" fill="#e8e4dc"/>' },
+    rock: { nome: "Jaqueta de couro", cor: "#1d1d22", tronco: (c) => fundo(c) +
+      `<path d="M50 86 L70 134" stroke="#c9ced8" stroke-width="1.4"/><path d="M48 86 L42 104 L52 100 M72 86 L78 104 L68 100" stroke="${tom(c, 0.3)}" stroke-width="1.6" fill="none"/>` +
+      [[38, 112], [82, 112], [40, 120]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#c9ced8"/>`).join("") },
+    cota: { nome: "Cota de malha", cor: "#9aa6b8", tronco: (c) => fundo(c) +
+      Array.from({ length: 6 }, (_, i) => `<path d="M24 ${96 + i * 6} ${Array.from({ length: 12 }, () => "q3 3 6 0").join(" ")}" stroke="${tom(c, -0.3)}" stroke-width=".8" fill="none"/>`).join("") +
+      '<path d="M44 90 H76 L74 132 H46Z" fill="#2c4a8a"/><path d="M60 98 V122 M52 108 H68" stroke="#ffd23f" stroke-width="3"/><rect x="28" y="118" width="64" height="5" fill="#5a3a22"/><rect x="56" y="117" width="8" height="7" rx="1" fill="#ffd23f"/>' },
+    paladino: { nome: "Armadura dourada", cor: "#e9c46a", costas: () => capa("#f4f1ec"), tronco: (c) => fundo(c) +
+      `<path d="M30 102 Q60 110 90 102 M30 116 Q60 124 90 116" stroke="${tom(c, -0.35)}" stroke-width="1.6" fill="none"/>` +
+      `<path d="M60 90 l12 6 v10 q0 10 -12 15 q-12 -5 -12 -15 v-10z" fill="#f4f1ec" stroke="${tom(c, -0.35)}" stroke-width="1.4"/><path d="M60 95 V116 M52 103 H68" stroke="#c8303a" stroke-width="3"/>`,
+      frente: (c) => `<path d="M24 98 Q34 86 44 94 L40 104 Q32 100 26 106Z M96 98 Q86 86 76 94 L80 104 Q88 100 94 106Z" fill="${tom(c, 0.15)}" stroke="${tom(c, -0.35)}" stroke-width="1"/>` },
+    princesa: { nome: "Vestido medieval", cor: "#7a3fb8", tronco: (c) => fundo(c) +
+      `<path d="M50 92 L60 118 L70 92" stroke="#ffd23f" stroke-width="1.4" fill="none"/><path d="M52 98 L68 98 M54 104 L66 104 M56 110 L64 110" stroke="#ffd23f" stroke-width="1"/>`,
+      frente: (c) => `<path d="M34 114 Q60 108 86 114 L102 140 Q60 146 18 140Z" fill="${c}"/><path d="M30 132 Q60 140 90 132" stroke="#ffd23f" stroke-width="1.6" fill="none"/>` +
+        `<ellipse cx="34" cy="96" rx="8" ry="6" fill="${tom(c, 0.2)}"/><ellipse cx="86" cy="96" rx="8" ry="6" fill="${tom(c, 0.2)}"/>` },
+    tunica: { nome: "Túnica de arqueiro", cor: "#3f7a3a", costas: () => capa("#2c5a2a"), tronco: (c) => fundo(c) +
+      `<path d="M48 86 L60 100 L72 86" stroke="${tom(c, -0.3)}" stroke-width="2" fill="none"/><rect x="28" y="116" width="64" height="5" fill="#6b4423"/><path d="M36 92 L78 124" stroke="#6b4423" stroke-width="3"/>` },
+    anao: { nome: "Couraça de anão", cor: "#8a6a4a", tronco: (c) => fundo(c) +
+      `<path d="M34 94 H86 V112 H34Z" fill="${tom(c, -0.15)}"/><path d="M44 94 V112 M60 94 V112 M76 94 V112" stroke="${tom(c, -0.4)}" stroke-width="1"/>` +
+      '<rect x="28" y="114" width="64" height="9" rx="2" fill="#3a2a1e"/><rect x="53" y="113" width="14" height="11" rx="2" fill="#e8c66a" stroke="#9a7a2a"/>' },
+    cyber: { nome: "Traje cyber", cor: "#16161f", tronco: (c) => fundo(c) +
+      `<path d="M38 92 L52 108 L52 134 M82 92 L68 108 L68 134 M30 118 H52 M68 118 H90" ${neon("#39f0ff")}/><circle cx="60" cy="104" r="4" fill="#ff3df0" filter="url(#brilho-UID)"/>` },
+    mech: { nome: "Armadura futurista", cor: "#e8edf4", tronco: (c) => fundo(c) +
+      `<path d="M30 104 L44 98 V128 M90 104 L76 98 V128" stroke="${tom(c, -0.3)}" stroke-width="1.4" fill="none"/><path d="M48 96 H72 L68 120 H52Z" fill="#2a3448"/>` +
+      `<circle cx="60" cy="106" r="6" fill="#5fe3ff" filter="url(#brilho-UID)"/><circle cx="60" cy="106" r="2.6" fill="#fff"/><path d="M30 126 H90" stroke="#3156c9" stroke-width="3"/>`,
+      frente: (c) => `<rect x="22" y="92" width="18" height="12" rx="5" fill="${c}" stroke="${tom(c, -0.3)}"/><rect x="80" y="92" width="18" height="12" rx="5" fill="${c}" stroke="${tom(c, -0.3)}"/><path d="M26 98 H36 M84 98 H94" stroke="#3156c9" stroke-width="2"/>` },
+    espacial: { nome: "Traje espacial neon", cor: "#c9d2df", tronco: (c) => fundo(c) +
+      `<path d="M60 88 V134" stroke="${tom(c, -0.3)}" stroke-width="1.4"/><path d="M28 112 H92" ${neon("#b26bff")}/><rect x="64" y="96" width="14" height="10" rx="2" fill="#2a3448"/><circle cx="68" cy="101" r="1.6" fill="#39ff88"/><circle cx="74" cy="101" r="1.6" fill="#ff3d6e"/>` },
+    druida: { nome: "Manto de druida", cor: "#6b5a3a", tronco: (c) => fundo(c) +
+      `<path d="M60 86 V134" stroke="${tom(c, -0.3)}" stroke-width="1.4"/><rect x="28" y="116" width="64" height="4" fill="#3f7a3a"/>` +
+      [[40, 98, -30], [80, 98, 30], [46, 126, -10], [76, 128, 20]].map(([x, y, r]) => `<path d="M${x} ${y} q5 -6 10 0 q-5 6 -10 0z" transform="rotate(${r} ${x} ${y})" fill="#4caf50"/>`).join(""),
+      frente: () => '<path d="M40 90 Q60 100 80 90 L82 96 Q60 108 38 96Z" fill="#3f7a3a"/>' },
+    sombrio: { nome: "Manto sombrio", cor: "#2a1d3a", costas: () => capa("#1a1024"), tronco: (c) => fundo(c) +
+      `<path d="M50 86 L60 134 L70 86" fill="${tom(c, -0.25)}"/>` + runa(42, 106, "#b26bff") + runa(78, 106, "#b26bff") + runa(60, 122, "#b26bff") },
+    sacerdotisa: { nome: "Vestido de sacerdotisa", cor: "#f6f2ea", manga: null, tronco: (c) => fundo(c) +
+      '<path d="M44 88 Q60 100 76 88" stroke="#e8c66a" stroke-width="3" fill="none"/>' + estrela(60, 106, 4, "#e8c66a"),
+      frente: (c) => `<path d="M34 114 Q60 108 86 114 L100 140 Q60 146 20 140Z" fill="${c}"/><path d="M26 134 Q60 142 94 134" stroke="#e8c66a" stroke-width="2" fill="none"/>` },
+    fada: { nome: "Vestido de pétalas", cor: "#ff9ccf", manga: null, tronco: (c) => fundo(c) + `<path d="M46 88 Q60 98 74 88" stroke="${tom(c, 0.3)}" stroke-width="2" fill="none"/>`,
+      frente: (c) => [30, 44, 60, 76, 90].map((x, i) => `<path d="M60 114 Q${x - 14} ${126} ${x} ${140} Q${x + 8} ${128} 60 114Z" fill="${i % 2 ? tom(c, 0.2) : c}" stroke="${tom(c, -0.15)}" stroke-width=".8"/>`).join("") },
+    elfico: { nome: "Manto élfico", cor: "#5f8f7a", costas: () => capa("#c9d6cf"), tronco: (c) => fundo(c) +
+      `<path d="M48 86 Q60 112 72 86" stroke="#d9c27a" stroke-width="2" fill="none"/><path d="M60 112 q-6 -10 0 -16 q6 6 0 16z" fill="#d9c27a"/><rect x="28" y="118" width="64" height="4" fill="#d9c27a"/>` },
+    noel: { nome: "Roupa de Noel", cor: "#d62828", tronco: (c) => fundo(c) +
+      '<path d="M60 86 V134" stroke="#fbfbfb" stroke-width="6"/><rect x="26" y="114" width="68" height="8" fill="#1d1d22"/><rect x="53" y="112" width="14" height="12" rx="2" fill="none" stroke="#ffd23f" stroke-width="2.4"/>',
+      frente: () => '<path d="M40 90 Q60 100 80 90 Q78 84 60 84 Q42 84 40 90Z" fill="#fbfbfb"/>' },
+    conchas: { nome: "Top de conchas", cor: "#ff9a8a", manga: null, tronco: (c) => [46, 74].map((x) =>
+      `<path d="M${x - 9} 104 Q${x} 90 ${x + 9} 104Z" fill="${c}" stroke="${tom(c, -0.3)}" stroke-width="1"/><path d="M${x} 104 V94 M${x - 4} 104 L${x - 2} 95 M${x + 4} 104 L${x + 2} 95" stroke="${tom(c, -0.3)}" stroke-width=".8"/>`).join("") +
+      '<path d="M37 104 Q60 100 83 104" stroke="#ffd7cf" stroke-width="1.4" fill="none"/>' },
+  });
+
+  Object.assign(CHAPEUS, {
+    noel: { nome: "Gorro de Noel", d: '<path d="M26 34 Q30 4 62 4 Q92 6 106 34 Q100 50 92 34 Q86 20 80 30Z" fill="#d62828"/><rect x="22" y="28" width="74" height="11" rx="5.5" fill="#fbfbfb"/><circle cx="104" cy="42" r="7" fill="#fbfbfb"/>' },
+    capuz: { nome: "Capuz", d: '<path fill-rule="evenodd" d="M10 84 Q6 4 60 2 Q114 4 110 84 Q104 96 92 92 Q100 66 94 46 Q84 24 60 24 Q36 24 26 46 Q20 66 28 92 Q16 96 10 84Z" fill="#2c5a2a" stroke="#1f4120" stroke-width="1.2"/><path d="M60 2 Q50 -10 40 -14 Q56 -2 60 2Z" fill="#2c5a2a"/>' },
+    elmo_dourado: { nome: "Elmo dourado", d: '<path d="M18 62 Q16 6 60 6 Q104 6 102 62 L90 62 Q90 30 60 28 Q30 30 30 62Z" fill="#e9c46a" stroke="#a8802a" stroke-width="1.4"/><path d="M18 36 Q0 20 4 4 Q12 22 24 26Z M102 36 Q120 20 116 4 Q108 22 96 26Z" fill="#f4f1ec" stroke="#c9b997"/><path d="M60 6 V28" stroke="#a8802a" stroke-width="2"/>' + estrela(60, 18, 4, "#c8303a") },
+    elmo_anao: { nome: "Elmo de anão", d: '<path d="M22 40 Q22 4 60 4 Q98 4 98 40Z" fill="#9aa6b8" stroke="#6b778a" stroke-width="1.2"/><rect x="20" y="34" width="80" height="8" rx="3" fill="#8a6a4a"/><path d="M60 4 V36" stroke="#6b778a" stroke-width="4"/><path d="M24 30 Q10 26 12 12 Q18 22 28 24Z M96 30 Q110 26 108 12 Q102 22 92 24Z" fill="#f4ecd8"/>' },
+    bruxa: { nome: "Chapéu de bruxa", d: '<ellipse cx="60" cy="28" rx="46" ry="8" fill="#1d1024"/><path d="M34 28 Q48 -6 58 -20 Q64 -34 82 -28 Q68 -20 74 0 L86 28Z" fill="#2a1d3a"/><path d="M36 22 Q60 28 84 22 L85 27 Q60 33 35 27Z" fill="#b26bff"/>' },
+    folhas: { nome: "Coroa de folhas", d: [[30, 30, -50], [38, 20, -35], [48, 14, -15], [60, 12, 0], [72, 14, 15], [82, 20, 35], [90, 30, 50]].map(([x, y, r]) =>
+      `<path d="M${x} ${y} q4 -8 0 -14 q-4 6 0 14z" transform="rotate(${r} ${x} ${y})" fill="#6fbf73" stroke="#3f7a3a" stroke-width=".8"/>`).join("") + '<path d="M28 32 Q60 8 92 32" stroke="#d9c27a" stroke-width="2" fill="none"/>' },
+    diadema: { nome: "Diadema místico", d: '<path d="M26 34 Q60 16 94 34" stroke="#e8c66a" stroke-width="3" fill="none"/><path d="M60 16 l7 9 l-7 9 l-7 -9z" fill="#b26bff" stroke="#e8c66a" stroke-width="1.4"/><circle cx="58" cy="22" r="1.4" fill="#fff"/>' },
+    chifres: { nome: "Chifres", d: '<path d="M34 28 Q20 12 24 -6 Q30 12 44 20Z M86 28 Q100 12 96 -6 Q90 12 76 20Z" fill="#3a2a2a" stroke="#1d1414" stroke-width="1"/>' },
+    neon: { nome: "Auréola neon", d: '<ellipse cx="60" cy="2" rx="26" ry="6" fill="none" stroke="#39f0ff" stroke-width="3" filter="url(#brilho-UID)"/><path d="M22 40 Q24 14 60 12 Q96 14 98 40" stroke="#2a3448" stroke-width="4" fill="none"/><rect x="92" y="34" width="10" height="16" rx="3" fill="#2a3448"/><circle cx="97" cy="42" r="2" fill="#39f0ff"/>' },
+  });
+
+  Object.assign(ROSTOS, {
+    aviador: { nome: "Óculos aviador", d: '<g fill="#3a3f4a" fill-opacity=".85" stroke="#c9a028" stroke-width="1.6"><path d="M32 52 H55 Q56 66 44 67 Q32 66 32 52Z"/><path d="M65 52 H88 Q88 66 76 67 Q64 66 65 52Z"/></g><path d="M55 54 Q60 51 65 54" stroke="#c9a028" stroke-width="1.6" fill="none"/><path d="M36 55 l5 -1" stroke="#fff" stroke-width="1.4" opacity=".5"/>' },
+    visor: { nome: "Visor futurista", d: '<path d="M22 50 Q60 42 98 50 L96 64 Q60 58 24 64Z" fill="#39f0ff" fill-opacity=".55" stroke="#1b8fa8" stroke-width="1.6" filter="url(#brilho-UID)"/><path d="M30 54 H90" stroke="#fff" stroke-width="1" opacity=".7"/>' },
+    steampunk: { nome: "Óculos steampunk", d: [44, 76].map((x) => `<circle cx="${x}" cy="58" r="11" fill="rgba(255,190,90,.3)" stroke="#8a5a2b" stroke-width="3.4"/><circle cx="${x}" cy="58" r="13" fill="none" stroke="#c9a028" stroke-width="1"/>`).join("") + '<path d="M55 58 H65" stroke="#8a5a2b" stroke-width="3"/><path d="M20 56 H31 M89 56 H100" stroke="#5a3a22" stroke-width="3"/>' },
+    gatinho: { nome: "Óculos gatinho", d: [44, 76].map((x) => `<path d="M${x - 11} ${52 + (x < 60 ? -4 : 0)} Q${x} 50 ${x + 11} ${52 + (x < 60 ? 0 : -4)} Q${x + 10} 66 ${x} 66 Q${x - 10} 66 ${x - 11} ${52 + (x < 60 ? -4 : 0)}Z" fill="rgba(255,180,220,.2)" stroke="#b81d6a" stroke-width="2"/>`).join("") + '<path d="M55 56 Q60 54 65 56" stroke="#b81d6a" stroke-width="2" fill="none"/>' },
+    estrela: { nome: "Óculos de estrela", d: estrela(44, 58, 12, "#ffd23f") + estrela(76, 58, 12, "#ffd23f") + '<path d="M55 57 H65" stroke="#c9901a" stroke-width="2"/>' },
+    tapa_olho: { nome: "Tapa-olho", d: '<path d="M22 44 L98 68" stroke="#1d1d22" stroke-width="1.8"/><ellipse cx="76" cy="60" rx="10" ry="9" fill="#1d1d22"/>' },
+    pintura: { nome: "Pintura de guerra", d: '<g fill="#3156c9" opacity=".75"><path d="M28 66 l14 -3 l-14 7z M92 66 l-14 -3 l14 7z"/><path d="M58 36 h4 v8 h-4z"/></g>' },
+    runas: { nome: "Marcas místicas", d: '<g stroke="#b26bff" stroke-width="1.4" fill="none" stroke-linecap="round" filter="url(#brilho-UID)"><path d="M60 35 v9 M55 38 l5 3 l5 -3"/><path d="M30 68 q4 4 8 0 M82 68 q4 4 8 0"/></g>' },
+  });
+
+  Object.assign(CALCAS, {
+    malha: { nome: "Malha medieval", cor: "#8792a4", pernas: true, d: (c) => Array.from({ length: 3 }, (_, i) => `<path d="M24 ${121 + i * 5} ${Array.from({ length: 12 }, () => "q3 3 6 0").join(" ")}" stroke="${tom(c, -0.3)}" stroke-width=".8" fill="none"/>`).join("") },
+    neon: { nome: "Calça neon", cor: "#1b1d2a", pernas: true, d: () => `<path d="M40 118 V136 M80 118 V136" ${neon("#39f0ff")}/>` },
+    vermelha: { nome: "Calça de veludo", cor: "#c62020", pernas: true, d: (c) => `<path d="M60 120 V136" stroke="${tom(c, -0.3)}" stroke-width="1"/>` },
+    couro: { nome: "Calça de couro", cor: "#26262c", pernas: true, d: () => '<path d="M40 122 Q44 120 48 122 M72 122 Q76 120 80 122" stroke="#c9ced8" stroke-width=".8" fill="none"/>' },
+  });
+
+  Object.assign(CALCADOS, {
+    medieval: { nome: "Botas medievais", d: pe('<path d="M37 137 V122 Q37 119 45 119 Q53 119 53 123 V129 Q58 131 57.5 135 Q57 137.5 53 137.5 H39 Q37 137.5 37 137Z" fill="#6b4423" stroke="#3f2914" stroke-width=".9"/><path d="M35 120 Q45 126 55 120 L55 124 Q45 130 35 124Z" fill="#8a5a2b"/>') },
+    armadura: { nome: "Botas de armadura", d: pe('<path d="M37 137 V120 Q37 117 45 117 Q53 117 53 121 V129 Q58 131 57.5 135 Q57 137.5 53 137.5 H39 Q37 137.5 37 137Z" fill="#b9c3cf" stroke="#7d8896" stroke-width="1"/><path d="M37 124 H53 M37 130 H55" stroke="#7d8896" stroke-width="1"/>') },
+    futurista: { nome: "Botas futuristas", d: pe('<path d="M36 137 V121 Q36 118 45 118 Q54 118 54 122 V129 Q59 131 58.5 135 Q58 137.5 54 137.5 H38 Q36 137.5 36 137Z" fill="#e8edf4" stroke="#9aa6b8" stroke-width=".9"/><path d="M36 133 H58" stroke="#39f0ff" stroke-width="2"/>') },
+    botas_pretas: { nome: "Botas pretas", d: pe('<path d="M37 137 V121 Q37 118 45 118 Q53 118 53 122 V129 Q58 131 57.5 135 Q57 137.5 53 137.5 H39 Q37 137.5 37 137Z" fill="#1d1d22" stroke="#000" stroke-width=".9"/><path d="M37 122 H53" stroke="#fbfbfb" stroke-width="2.6"/>') },
+  });
+
+  Object.assign(LUVAS, {
+    manopla: { nome: "Manoplas de armadura", d: luva("#b9c3cf", "#7d8896", "#9aa6b8", 1.15, '<path d="M26 113 l8 3 M27 116 l7 2" stroke="#7d8896" stroke-width=".8"/>') },
+    dourada: { nome: "Manoplas douradas", d: luva("#e9c46a", "#a8802a", "#f4f1ec", 1.15) },
+    neon: { nome: "Luvas neon", d: luva("#16161f", "#39f0ff", "#39f0ff", 1.05) },
+    mistica: { nome: "Luvas místicas", d: luva("#4b2a8a", "#2a1d3a", "#b26bff", 1, '<circle cx="30" cy="114" r="1.6" fill="#e9d3ff"/>') },
+  });
+
+  // ------------------------------------------------------------------ na mão
+  // Itens seguros pela mão direita (origem = punho, lâmina para cima) e, às vezes, a esquerda.
+  const mao = (d) => `<g transform="translate(91 114) rotate(28)">${d}</g>`;
+  const outraMao = (d) => `<g transform="translate(28 116)">${d}</g>`;
+  const lamina = (comp, larg, cor, borda) => `<path d="M${-larg} -3 V${-comp} L0 ${-comp - 7} L${larg} ${-comp} V-3Z" fill="${cor}" stroke="${borda}" stroke-width="1"/><path d="M0 -5 V${-comp - 2}" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>`;
+  const cabo = (cor, guarda) => `<rect x="-9" y="-4" width="18" height="4.4" rx="2" fill="${guarda}"/><rect x="-2" y="0" width="4" height="10" rx="1" fill="${cor}"/><circle cy="11.4" r="2.6" fill="${guarda}"/>`;
+  const escudo = '<path d="M-12 -14 H12 V0 Q12 12 0 18 Q-12 12 -12 0Z" fill="#2c4a8a" stroke="#c9ced8" stroke-width="2"/><path d="M0 -10 V12 M-8 -2 H8" stroke="#ffd23f" stroke-width="3"/>';
+  const MAOS = {
+    nenhum: { nome: "Nada", d: "" },
+    espada: { nome: "Espada", d: mao(lamina(40, 3, "#dfe6ee", "#8a96a6") + cabo("#5a3a22", "#c9a028")) },
+    espada_escudo: { nome: "Espada e escudo", d: mao(lamina(40, 3, "#dfe6ee", "#8a96a6") + cabo("#5a3a22", "#c9a028")) + outraMao(escudo) },
+    katana: { nome: "Katana", d: mao('<path d="M-2 -3 Q-3 -26 3 -46 L4 -40 Q0 -22 2 -3Z" fill="#e8edf4" stroke="#8a96a6" stroke-width=".9"/><ellipse cy="-2" rx="6" ry="2" fill="#c9a028"/><rect x="-2" y="0" width="4" height="13" fill="#1d1d22"/><path d="M-2 3 l4 2 M-2 7 l4 2" stroke="#c8303a" stroke-width="1"/>') },
+    sabre: { nome: "Sabre de energia", d: mao('<rect x="-3" y="-46" width="6" height="44" rx="3" fill="#39f0ff" filter="url(#brilho-UID)"/><rect x="-1.4" y="-45" width="2.8" height="42" rx="1.4" fill="#fff"/><rect x="-3" y="-3" width="6" height="15" rx="1.4" fill="#9aa6b8" stroke="#4c5a6b"/><rect x="-3" y="2" width="6" height="2" fill="#1d1d22"/>') },
+    espada_elfica: { nome: "Espada élfica", d: mao('<path d="M-3 -3 Q-6 -24 0 -48 Q6 -24 3 -3Z" fill="#e6f2ec" stroke="#5f8f7a" stroke-width="1"/><path d="M-10 -2 Q0 -8 10 -2" stroke="#d9c27a" stroke-width="2.6" fill="none"/><rect x="-2" y="0" width="4" height="10" fill="#3f7a3a"/><circle cy="11.4" r="2.4" fill="#4fc48a"/>') },
+    machado: { nome: "Machado", d: mao('<rect x="-2" y="-40" width="4" height="52" rx="1.5" fill="#6b4423"/><path d="M2 -38 Q20 -44 22 -26 Q20 -14 2 -20Z" fill="#c9d2df" stroke="#6b778a" stroke-width="1.2"/><path d="M-2 -36 Q-12 -32 -12 -26 Q-12 -22 -2 -22Z" fill="#c9d2df" stroke="#6b778a"/>') },
+    martelo: { nome: "Martelo de guerra", d: mao('<rect x="-2" y="-34" width="4" height="46" rx="1.5" fill="#6b4423"/><rect x="-13" y="-46" width="26" height="14" rx="3" fill="#9aa6b8" stroke="#6b778a" stroke-width="1.2"/><path d="M-13 -39 H13" stroke="#e8c66a" stroke-width="2"/>') },
+    cajado: { nome: "Cajado mágico", d: mao('<path d="M0 12 Q-3 -20 0 -44" stroke="#6b4423" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0 -44 Q-8 -50 -4 -56 M0 -44 Q8 -50 4 -56" stroke="#6b4423" stroke-width="2.4" fill="none"/><circle cy="-52" r="5.6" fill="#b26bff" filter="url(#brilho-UID)"/><circle cx="-1.6" cy="-54" r="1.6" fill="#fff"/>') },
+    varinha: { nome: "Varinha", d: mao('<rect x="-1.4" y="-24" width="2.8" height="34" rx="1.4" fill="#f4ecd8" stroke="#c9b997" stroke-width=".6"/>' + estrela(0, -28, 7, "#ffd23f") + '<g fill="#fff6c2"><circle cx="9" cy="-36" r="1.4"/><circle cx="-8" cy="-38" r="1"/><circle cx="4" cy="-44" r="1.2"/></g>') },
+    tridente: { nome: "Tridente", d: mao('<rect x="-1.8" y="-40" width="3.6" height="52" rx="1.5" fill="#e8c66a" stroke="#a8802a" stroke-width=".6"/><path d="M-10 -40 Q0 -36 10 -40 M-10 -40 V-52 L-8 -48 M0 -40 V-56 M10 -40 V-52 L8 -48" stroke="#e8c66a" stroke-width="3" fill="none" stroke-linecap="round"/>') },
+    arco: { nome: "Arco e flecha", d: mao('<path d="M-4 -30 Q14 -6 -4 22" stroke="#6b4423" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-4 -30 V22" stroke="#f4f1ec" stroke-width=".8"/><path d="M-6 -4 H22" stroke="#8a5a2b" stroke-width="1.6"/><path d="M22 -4 l-5 -3 v6z" fill="#9aa6b8"/><path d="M-6 -4 l-3 -3 M-6 -4 l-3 3" stroke="#e2483d" stroke-width="1.4"/>') },
+    lanca: { nome: "Lança", d: mao('<rect x="-1.6" y="-50" width="3.2" height="62" rx="1.4" fill="#8a5a2b"/><path d="M0 -62 L5 -50 H-5Z" fill="#dfe6ee" stroke="#8a96a6"/><path d="M-4 -48 Q0 -44 4 -48" stroke="#c8303a" stroke-width="2" fill="none"/>') },
+    escudo: { nome: "Escudo", d: outraMao(escudo) },
+    presentes: { nome: "Saco de presentes", d: '<g transform="translate(98 118)"><path d="M-12 -6 Q-16 18 0 20 Q16 18 12 -6 Q0 -12 -12 -6Z" fill="#8a5a2b" stroke="#5a3a22"/><path d="M-6 -8 L0 -14 L6 -8" stroke="#5a3a22" stroke-width="2" fill="none"/><rect x="-8" y="-20" width="9" height="9" fill="#2fb171"/><rect x="0" y="-18" width="8" height="7" fill="#e2483d"/><path d="M-3.5 -20 V-11 M4 -18 V-11" stroke="#ffd23f" stroke-width="1.4"/></g>' },
+    microfone: { nome: "Microfone", d: mao('<path d="M-3.4 -16 L-2.4 10 H2.4 L3.4 -16Z" fill="#1d1d22"/><circle cy="-21" r="8" fill="#9aa6b8" stroke="#4c5a6b"/><path d="M-6 -24 H6 M-7 -20 H7 M-5 -16 H5" stroke="#4c5a6b" stroke-width=".9"/><rect x="-4" y="-15" width="8" height="3" fill="#c8303a"/>') },
+    celular: { nome: "Celular", d: mao('<rect x="-6" y="-16" width="12" height="20" rx="2.4" fill="#1d1d22"/><rect x="-4.6" y="-14" width="9.2" height="15" rx="1" fill="#5fd4ff"/>') },
+  };
+
   // ------------------------------------------------------------------ conjuntos e personagens
   // Conjuntos completos: roupa de cima, de baixo, sapato e acessórios de uma vez.
   const conjunto = (nome, roupa, calca, calcado, chapeu = "nenhum", rosto = "nenhum", pescoco = "nenhum", mascara = "nenhuma") =>
@@ -383,6 +567,39 @@
   };
 
   for (const k of Object.keys(VISUAIS)) VISUAIS[k].luvas = comLuvas[k] || "nenhuma";
+  const ESTILOS = { dia: "Dia a dia", profissao: "Profissões", moderno: "Modernos", medieval: "Medievais", futurista: "Futuristas", mistico: "Místicos", festa: "Festas" };
+  const estiloDe = { executivo: "profissao", chef: "profissao", cientista: "profissao", obra: "profissao", bombeiro: "profissao", marinheiro: "profissao", fazenda: "profissao",
+    cowboy: "profissao", gamer: "moderno", motoqueiro: "moderno", heroi: "moderno", ninja: "moderno", lutador: "moderno", esporte: "moderno",
+    cavaleiro: "medieval", viking: "medieval", realeza: "medieval", astronauta: "futurista", mago: "mistico", festa: "festa", carnaval: "festa", gala: "festa" };
+  const maoDe = { cavaleiro: "espada_escudo", viking: "machado", mago: "cajado", ninja: "katana", astronauta: "nenhum" };
+  for (const k of Object.keys(VISUAIS)) Object.assign(VISUAIS[k], { estilo: estiloDe[k] || "dia", mao: maoDe[k] || "nenhum" });
+  // Conjuntos épicos: tudo da cabeça aos pés, com o item na mão.
+  const ep = (nome, estilo, roupa, calca, calcado, resto = {}) => Object.assign({ nome, estilo, roupa, calca, calcado, luvas: "nenhuma",
+    chapeu: "nenhum", rosto: "nenhum", pescoco: "nenhum", mascara: "nenhuma", mao: "nenhum" }, resto);
+  Object.assign(VISUAIS, {
+    urbano: ep("Estilo urbano", "moderno", "streetwear", "jeans", "tenis", { chapeu: "bone", rosto: "escuros", mao: "celular" }),
+    rockstar: ep("Rockstar", "moderno", "rock", "couro", "botas_pretas", { rosto: "escuros", luvas: "couro", mao: "microfone" }),
+    agente: ep("Agente secreto", "moderno", "terno", "social", "social", { rosto: "aviador", luvas: "couro", pescoco: "gravata", mao: "celular" }),
+    paladino: ep("Paladino", "medieval", "paladino", "malha", "armadura", { chapeu: "elmo_dourado", luvas: "dourada", mao: "espada_escudo" }),
+    cavaleiro_real: ep("Cavaleiro real", "medieval", "cota", "malha", "armadura", { chapeu: "cavaleiro", luvas: "manopla", mao: "espada" }),
+    princesa: ep("Princesa medieval", "medieval", "princesa", "nenhuma", "sapatilha", { chapeu: "tiara", pescoco: "colar", luvas: "gala" }),
+    arqueiro: ep("Arqueiro", "medieval", "tunica", "couro", "medieval", { chapeu: "capuz", luvas: "couro", mao: "arco" }),
+    guerreiro_anao: ep("Guerreiro anão", "medieval", "anao", "malha", "medieval", { chapeu: "elmo_anao", luvas: "couro", mao: "machado" }),
+    martelo: ep("Ferreiro da montanha", "medieval", "anao", "cargo", "botas", { luvas: "trabalho", mao: "martelo" }),
+    cyber: ep("Cyber", "futurista", "cyber", "neon", "futurista", { rosto: "visor", luvas: "neon", mao: "sabre" }),
+    cyber_ninja: ep("Ninja cyber", "futurista", "ninja", "neon", "futurista", { chapeu: "faixa", rosto: "visor", mascara: "ninja", luvas: "neon", mao: "katana" }),
+    mech: ep("Piloto de mecha", "futurista", "mech", "neon", "futurista", { chapeu: "neon", luvas: "robo", mao: "lanca" }),
+    estelar: ep("Explorador estelar", "futurista", "espacial", "neon", "futurista", { chapeu: "capacete", luvas: "branca", mao: "sabre" }),
+    druida: ep("Druida", "mistico", "druida", "nenhuma", "sandalia", { chapeu: "folhas", rosto: "pintura", mao: "cajado" }),
+    sombrio: ep("Feiticeiro sombrio", "mistico", "sombrio", "social", "botas_pretas", { chapeu: "capuz", rosto: "runas", luvas: "mistica", mao: "cajado" }),
+    bruxa: ep("Bruxa", "mistico", "sombrio", "saia", "botas_pretas", { chapeu: "bruxa", luvas: "mistica", mao: "varinha" }),
+    sacerdotisa: ep("Sacerdotisa", "mistico", "sacerdotisa", "nenhuma", "sandalia", { chapeu: "diadema", pescoco: "colar", mao: "varinha" }),
+    elfico: ep("Guardião élfico", "mistico", "elfico", "legging", "medieval", { chapeu: "folhas", mao: "espada_elfica" }),
+    fada: ep("Fada das flores", "mistico", "fada", "nenhuma", "sapatilha", { chapeu: "flores", mao: "varinha" }),
+    oceano: ep("Reino do oceano", "mistico", "conchas", "nenhuma", "nenhum", { chapeu: "tiara", pescoco: "colar", mao: "tridente" }),
+    dragao: ep("Domador de dragões", "mistico", "armadura", "couro", "medieval", { chapeu: "chifres", luvas: "couro", mao: "lanca" }),
+    noel: ep("Papai Noel", "festa", "noel", "vermelha", "botas_pretas", { chapeu: "noel", rosto: "oculos", luvas: "branca", mao: "presentes" }),
+  });
 
   // Personagens prontos: espécie, gênero, cabelo e conjunto. Nomes e desenhos próprios.
   const pers = (nome, genero, especie, extra, visual) => Object.assign({}, visual ? VISUAIS[visual] : {}, extra, { nome, genero, especie, visual: visual || "" });
@@ -411,6 +628,29 @@
     joana: pers("Joana", "feminino", "humano", { cabelo: "franja", cor_cabelo: "#3b2412" }, "cavaleiro"),
     leo: pers("Léo", "masculino", "humano", { cabelo: "topete", cor_cabelo: "#5a3a22", barba: "rala", cor: "#c98d68" }, "motoqueiro"),
     maya: pers("Maya", "feminino", "humano", { cabelo: "cacheado", cor_cabelo: "#2a1a12", cor: "#8d5a3c" }, "gala"),
+    ignis: pers("Ignis", "masculino", "dragao", { cor: "#4caf6a", cor_extra: "#2f7d4f" }, "classico"),
+    safira: pers("Safira", "feminino", "dragao", { cor: "#5b8def", cor_extra: "#8e5bef", olhos: "grandes", chapeu: "tiara" }, "classico"),
+    long: pers("Long", "masculino", "serpente", { cor: "#d94a3d", cor_extra: "#ffd23f" }, "classico"),
+    jade: pers("Jade", "feminino", "serpente", { cor: "#3fb58a", cor_extra: "#e8f6ef", olhos: "grandes", pescoco: "colar" }, "classico"),
+    aelar: pers("Aelar", "masculino", "elfo", { cabelo: "longo", cor_cabelo: "#f2e2a0" }, "arqueiro"),
+    lirien: pers("Lirien", "feminino", "elfo", { cabelo: "longo", cor_cabelo: "#dfe6ee" }, "elfico"),
+    fifi: pers("Fifi", "feminino", "fada", { cabelo: "coque", cor_cabelo: "#ff8fb8", cor_extra: "#ffc2e8" }, "fada"),
+    polen: pers("Pólen", "masculino", "fada", { cabelo: "espetado", cor_cabelo: "#6fbf73", cor_extra: "#b8ffb0" }, "druida"),
+    noel: pers("Papai Noel", "masculino", "humano", { cabelo: "curto", cor_cabelo: "#f4f1ec", barba: "longa", cor: "#f6c9ad" }, "noel"),
+    mamae_noel: pers("Mamãe Noel", "feminino", "humano", { cabelo: "coque", cor_cabelo: "#f4f1ec", calca: "saia", cor: "#f6c9ad" }, "noel"),
+    borin: pers("Borin", "masculino", "anao", { cabelo: "curto", cor_cabelo: "#c0642a", barba: "longa" }, "guerreiro_anao"),
+    brunna: pers("Brunna", "feminino", "anao", { cabelo: "chiquinhas", cor_cabelo: "#c0642a", chapeu: "nenhum" }, "martelo"),
+    marina: pers("Marina", "feminino", "sereia", { cabelo: "longo", cor_cabelo: "#e2483d", cor_extra: "#2bb5a8" }, "oceano"),
+    coral: pers("Coral", "masculino", "sereia", { cabelo: "espetado", cor_cabelo: "#3d6fd9", cor_extra: "#3d6fd9", roupa: "nenhuma", chapeu: "coroa", pescoco: "nenhum" }, "oceano"),
+    cairon: pers("Cairon", "masculino", "centauro", { cabelo: "longo", cor_cabelo: "#5a3a22", barba: "cheia", cor_extra: "#8a5a3b", chapeu: "nenhum" }, "arqueiro"),
+    selene: pers("Selene", "feminino", "centauro", { cabelo: "rabo", cor_cabelo: "#f4f1ec", cor_extra: "#e8e4dc" }, "elfico"),
+    ciclo: pers("Ciclo", "masculino", "ciclope", { cabelo: "moicano", cor_cabelo: "#3b2412" }, "guerreiro_anao"),
+    iris: pers("Íris", "feminino", "ciclope", { cabelo: "chiquinhas", cor_cabelo: "#7b3fe4", cor: "#b8d6e8" }, "urbano"),
+    rolando: pers("Sir Rolando", "masculino", "humano", { cabelo: "curto", cor_cabelo: "#5a3a22", barba: "cavanhaque" }, "cavaleiro_real"),
+    valeria: pers("Dama Valéria", "feminino", "humano", { cabelo: "rabo", cor_cabelo: "#f2c94c" }, "paladino"),
+    zed: pers("Zed", "masculino", "humano", { cabelo: "espetado", cor_cabelo: "#f4f1ec" }, "cyber"),
+    pixel: pers("Pixel", "feminino", "humano", { cabelo: "franja", cor_cabelo: "#39c6f0" }, "mech"),
+    nix: pers("Nix", "feminino", "humano", { cabelo: "longo", cor_cabelo: "#1d1d22", cor: "#e9d6c8" }, "bruxa"),
   };
 
   // Configuração antiga (um "acessorio" só) continua funcionando.
@@ -419,13 +659,13 @@
     flor: ["chapeu", "flores"], oculos: ["rosto", "oculos"], oculos_escuros: ["rosto", "escuros"],
     cachecol: ["pescoco", "cachecol"], gravata: ["pescoco", "gravata"] };
   const ACESSORIOS = ["nenhum", ...Object.keys(ANTIGOS)];
-  const PECAS = ["roupa", "calca", "calcado", "luvas", "chapeu", "rosto", "pescoco", "mascara"];
+  const PECAS = ["roupa", "calca", "calcado", "luvas", "chapeu", "rosto", "pescoco", "mascara", "mao"];
 
   // Junta personagem pronto + conjunto + peças escolhidas. Campo vazio = vem do conjunto.
   function normalizar(cfg) {
     const c = Object.assign({}, cfg || {});
     const p = PERSONAGENS[c.personagem];
-    if (p) for (const k of ["especie", "genero", "cor", "olhos", "cabelo", "cor_cabelo", "barba", "visual", ...PECAS]) if (!c[k] && p[k]) c[k] = p[k];
+    if (p) for (const k of ["especie", "genero", "cor", "cor_extra", "olhos", "cabelo", "cor_cabelo", "barba", "visual", ...PECAS]) if (!c[k] && p[k]) c[k] = p[k];
     if (c.visual && VISUAIS[c.visual]) for (const k of PECAS) if (!c[k]) c[k] = VISUAIS[c.visual][k];
     const antigo = ANTIGOS[c.acessorio];
     if (antigo && (!c[antigo[0]] || c[antigo[0]] === "nenhum")) c[antigo[0]] = antigo[1];
@@ -433,6 +673,7 @@
     const esp = ESPECIES[c.especie];
     if (!c.cor) c.cor = esp.cor;
     if (!c.olhos) c.olhos = esp.olhosPadrao || "redondos";
+    if (esp.barbaPadrao && !c.barba && c.genero !== "feminino") c.barba = esp.barbaPadrao;
     if (esp.humano && !c.cabelo) c.cabelo = c.genero === "feminino" ? "longo" : "curto";
     if (esp.humano && (!c.roupa || c.roupa === "nenhuma")) c.roupa = "regata";
     return c;
@@ -516,9 +757,10 @@
     const feminino = cfg.genero === "feminino";
     const brilho = expr === "apaixonado" || expr === "feliz" || expr === "sucesso" ? 0.95 : 0.6;
     const contorno = `stroke="${tom(cor, -0.42)}" stroke-width="1.3" stroke-opacity=".55"`;
-    const iris = esp.robo ? ["#d9fbff", "#13a9c9"] : esp.humano ? [feminino ? "#8a5cd6" : "#6b4a2a", "#1a0f0a"]
-      : [cfg.olhos === "grandes" ? "#7a4a22" : "#4a3020", "#120905"];
-    const p = { cor, pelo: `url(#pelo-${uid})`, creme: `url(#creme-${uid})`, orelha: `url(#orelha-${uid})`, contorno };
+    const corExtra = /^#[0-9a-f]{6}$/i.test(cfg.cor_extra || "") ? cfg.cor_extra : esp.corExtra || tom(cor, -0.25);
+    const iris = esp.iris || (esp.robo ? ["#d9fbff", "#13a9c9"] : esp.humano ? [feminino ? "#8a5cd6" : "#6b4a2a", "#1a0f0a"]
+      : [cfg.olhos === "grandes" ? "#7a4a22" : "#4a3020", "#120905"]);
+    const p = { cor, pelo: `url(#pelo-${uid})`, creme: `url(#creme-${uid})`, orelha: `url(#orelha-${uid})`, contorno, extra: `url(#extra-${uid})`, extraCor: corExtra };
     const membros = esp.membros || p.pelo;
     const almofada = esp.robo ? "#55657a" : esp.humano ? tom(cor, -0.08) : esp.membros ? "#3a3a42" : "#f2b3ae";
 
@@ -532,25 +774,27 @@
       <linearGradient id="cabelo-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tom(corCabelo, 0.18)}"/><stop offset="1" stop-color="${tom(corCabelo, -0.18)}"/></linearGradient>
       <linearGradient id="calca-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tom(calca.cor || "#555", 0.1)}"/><stop offset="1" stop-color="${tom(calca.cor || "#555", -0.15)}"/></linearGradient>
       <radialGradient id="luz-${uid}" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="extra-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tom(corExtra, 0.2)}"/><stop offset="1" stop-color="${tom(corExtra, -0.18)}"/></linearGradient>
+      <filter id="brilho-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <filter id="sombra-${uid}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#000" flood-opacity=".28"/></filter>
       <clipPath id="corpo-${uid}"><ellipse cx="60" cy="111" rx="30" ry="24"/></clipPath>
       <clipPath id="bracos-${uid}"><ellipse cx="33" cy="106" rx="7.5" ry="11.5" transform="rotate(22 33 106)"/><ellipse cx="87" cy="106" rx="7.5" ry="11.5" transform="rotate(-22 87 106)"/></clipPath>
     </defs>`;
 
     const cabeloCor = `fill="url(#cabelo-${uid})" stroke="${tom(corCabelo, -0.4)}" stroke-width="1.1" stroke-opacity=".6"`;
-    const atras = (roupa.costas ? roupa.costas(corRoupa) : "") + (esp.cauda ? esp.cauda(p) : "") +
+    const atras = (esp.asas ? esp.asas(p) : "") + (roupa.costas ? roupa.costas(corRoupa) : "") + (esp.atras ? esp.atras(p) : "") + (esp.cauda ? esp.cauda(p) : "") +
       (cabelo.tras ? `<path d="${cabelo.tras}" ${cabeloCor}/>` : "");
-    const pes = `<ellipse cx="60" cy="137" rx="30" ry="3.4" fill="#000" opacity=".18"/>
+    const pes = `<ellipse cx="60" cy="137" rx="${esp.atras ? 46 : 30}" ry="3.4" fill="#000" opacity=".18"/>` + (esp.semPes ? "" : `
       <ellipse cx="46" cy="133" rx="10" ry="5" fill="${membros}" ${contorno}/><ellipse cx="74" cy="133" rx="10" ry="5" fill="${membros}" ${contorno}/>` +
       (calcado.d && !calcado.aberto ? "" : `<ellipse cx="46" cy="134.5" rx="5" ry="2" fill="${almofada}"/><ellipse cx="74" cy="134.5" rx="5" ry="2" fill="${almofada}"/>
       <g fill="${almofada}"><circle cx="40" cy="131.6" r="1.3"/><circle cx="44" cy="130.6" r="1.3"/><circle cx="76" cy="130.6" r="1.3"/><circle cx="80" cy="131.6" r="1.3"/></g>`) +
-      (calcado.d || "");
-    const barriga = esp.robo ? esp.peito() : esp.humano ? "" : `<ellipse cx="60" cy="115" rx="18" ry="15" fill="${esp.membros ? "#fff" : p.creme}"/>`;
+      (calcado.d || ""));
+    const barriga = esp.barriga ? esp.barriga(p) : esp.robo ? esp.peito() : esp.humano ? "" : `<ellipse cx="60" cy="115" rx="18" ry="15" fill="${esp.membros ? "#fff" : p.creme}"/>`;
     const corpo = `<ellipse cx="60" cy="111" rx="30" ry="24" fill="${p.pelo}" ${contorno}/>${barriga}`;
     const sombraCabeca = `<g clip-path="url(#corpo-${uid})"><ellipse cx="60" cy="88" rx="30" ry="9" fill="#000" opacity=".16"/></g>`;
     const veste = roupa.tronco ? `<g clip-path="url(#corpo-${uid})">${roupa.tronco(corRoupa).replace("ROUPA_GRAD", `url(#roupa-${uid})`)}</g>` : "";
     const calcaCor = calca.cor || "#555";
-    const calcaSvg = !calca.d ? "" : calca.saia ? calca.d(calcaCor)
+    const calcaSvg = esp.cintura ? esp.cintura(p) : !calca.d ? "" : calca.saia ? calca.d(calcaCor)
       : (calca.pernas ? pernas(`url(#calca-${uid})`) : "") +
         `<g clip-path="url(#corpo-${uid})"><rect x="20" y="117" width="80" height="24" fill="url(#calca-${uid})"/>${calca.d(calcaCor)}</g>`;
     const bracos = `<ellipse cx="33" cy="106" rx="7.5" ry="11.5" transform="rotate(22 33 106)" fill="${membros}" ${contorno}/>
@@ -558,20 +802,24 @@
       <ellipse cx="29.5" cy="115" rx="3.2" ry="2.4" fill="${almofada}"/><ellipse cx="90.5" cy="115" rx="3.2" ry="2.4" fill="${almofada}"/>`;
     const manga = roupa.tronco && roupa.manga !== null
       ? `<g clip-path="url(#bracos-${uid})"><rect x="20" y="88" width="80" height="${roupa.nome === "Vestido" ? 12 : 21}" fill="url(#roupa-${uid})"/></g>` : "";
-    const frente = (roupa.frente ? roupa.frente(corRoupa) : "") + (LUVAS[cfg.luvas] || LUVAS.nenhuma).d;
+    const item = (MAOS[cfg.mao] || MAOS.nenhum).d;
+    const luvas = (LUVAS[cfg.luvas] || LUVAS.nenhuma).d;
+    const punho = item && !luvas ? `<ellipse cx="90.5" cy="114.6" rx="4.4" ry="3.8" fill="${membros}" ${contorno}/>` : "";
+    const frente = (roupa.frente ? roupa.frente(corRoupa) : "") + item + luvas + punho;
     const pescoco = (PESCOCOS[cfg.pescoco] || PESCOCOS.nenhum).d;
 
     const orelhas = `<g class="orelhas">${esp.orelhas ? esp.orelhas(p) : ""}</g>`;
     const forma = esp.robo ? `<rect x="20" y="18" width="80" height="72" rx="26" fill="${p.pelo}" ${contorno}/>`
       : `<ellipse cx="60" cy="54" rx="40" ry="35" fill="${p.pelo}" ${contorno}/>`;
-    const cabeca = (esp.bochechas ? `<ellipse cx="31" cy="69" rx="15" ry="13" fill="${p.pelo}"/><ellipse cx="89" cy="69" rx="15" ry="13" fill="${p.pelo}"/>` : "") +
+    const cabeca = (esp.nuca ? esp.nuca(p) : "") + (esp.bochechas ? `<ellipse cx="31" cy="69" rx="15" ry="13" fill="${p.pelo}"/><ellipse cx="89" cy="69" rx="15" ry="13" fill="${p.pelo}"/>` : "") +
       forma + `<ellipse cx="60" cy="40" rx="30" ry="18" fill="url(#luz-${uid})"/>` +
       (esp.topete ? `<path d="M54 20 Q60 12 66 20 Q60 17 54 20Z" fill="${escuro}" opacity=".7"/>` : "") +
       (esp.testa ? esp.testa(p) : "") + (esp.antena ? esp.antena() : "") + (esp.focinho ? esp.focinho(p) : "") +
       (esp.manchas ? esp.manchas() : "") + (esp.orelhasFrente ? esp.orelhasFrente(p) : "") +
       `<ellipse cx="45" cy="34" rx="12" ry="6" fill="#fff" opacity=".13" transform="rotate(-20 45 34)"/>`;
     const corSobr = esp.robo ? "#5fe3ff" : esp.humano ? tom(corCabelo, -0.1) : tom(cor, -0.5);
-    const sob = (SOBRANCELHAS[expr] || []).map(([x1, y1, x2, y2]) =>
+    const sobr = SOBRANCELHAS[expr] || [];
+    const sob = esp.ciclope ? (sobr.length ? `<path d="M46 ${sobr[0][1] - 4} L60 ${sobr[0][3] - 4} L74 ${sobr[0][1] - 4}" stroke="${corSobr}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : "") : sobr.map(([x1, y1, x2, y2]) =>
       `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${corSobr}" stroke-width="2.4" stroke-linecap="round"/>`).join("");
     const nariz = esp.robo ? "" : esp.nariz || '<path d="M56 67 Q60 64.6 64 67 Q60 71.6 56 67Z" fill="#d9776a"/><ellipse cx="59" cy="66.6" rx="1.3" ry=".7" fill="#fff" opacity=".7"/>';
     const bigodes = !esp.bigodes ? "" : esp.bigodesLongos
@@ -580,7 +828,7 @@
     const barba = (BARBAS[cfg.barba] || BARBAS.nenhuma);
     const barbaSvg = barba.d ? `<path d="${barba.d}" ${cabeloCor}${barba.rala ? ' opacity=".45"' : ""}/>` : "";
     const rosto = `<ellipse cx="36" cy="72" rx="9" ry="6" fill="url(#rubor-${uid})"/><ellipse cx="84" cy="72" rx="9" ry="6" fill="url(#rubor-${uid})"/>
-      <g class="olhos">${olho(44, expr, cfg.olhos, uid, feminino)}${olho(76, expr, cfg.olhos, uid, feminino)}</g>${sob}
+      <g class="olhos">${esp.ciclope ? `<g transform="translate(60 56) scale(1.5) translate(-60 -58)">${olho(60, expr, cfg.olhos, uid, feminino)}</g>` : olho(44, expr, cfg.olhos, uid, feminino) + olho(76, expr, cfg.olhos, uid, feminino)}</g>${sob}
       ${nariz}${bigodes}${barbaSvg}<g class="boca">${mascara.cobreBoca ? "" : boca(expr, visema, paletaBoca(cfg))}</g>`;
     const cabeloFrente = cabelo.frente ? `<path d="${cabelo.frente}" ${cabeloCor}/><path d="M34 26 Q46 18 58 18" stroke="#fff" stroke-opacity=".28" stroke-width="2.4" fill="none" stroke-linecap="round"/>` + (cabelo.enfeite || "") : "";
     const enfeiteRosto = (ROSTOS[cfg.rosto] || ROSTOS.nenhum).d;
@@ -602,7 +850,7 @@
     const nome = String(cfg.nome || (PERSONAGENS[cfg.personagem] || {}).nome || "Optimus").replace(/[<>&"]/g, "");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cfg.recorte === "busto" ? "-8 -30 136 136" : "-6 -32 132 174"}" class="optimus-avatar expr-${expr} especie-${cfg.especie}" role="img" aria-label="${nome}: ${expr}">${defs}
       <g class="corpo-todo" filter="url(#sombra-${uid})"><g class="atras">${atras}</g>${pes}<g class="tronco">${corpo}${sombraCabeca}${veste}${calcaSvg}${bracos}${manga}${frente}${pescoco}</g>
-      <g class="olhar"><g class="cabeca">${orelhas}${cabeca}${rosto}${mascara.d}${cabeloFrente}${enfeiteRosto}${enfeiteCabeca}</g>${capacete}</g>${extras}</g></svg>`;
+      <g class="olhar"><g class="cabeca">${orelhas}${cabeca}${rosto}${mascara.d}${cabeloFrente}${enfeiteRosto}${enfeiteCabeca}</g>${capacete}</g>${extras}</g></svg>`.replace(/-UID\)/g, `-${uid})`);
   }
 
   const ESTILO = `
@@ -900,5 +1148,5 @@
   }
 
   window.OptimusAvatar = { criar, svg, normalizar, EXPRESSOES, OLHOS, ROUPAS, CHAPEUS, ROSTOS, PESCOCOS,
-    VISUAIS, ACESSORIOS, ESPECIES, CABELOS, BARBAS, MASCARAS, CALCAS, CALCADOS, LUVAS, PERSONAGENS, tom };
+    VISUAIS, ACESSORIOS, ESPECIES, CABELOS, BARBAS, MASCARAS, CALCAS, CALCADOS, LUVAS, MAOS, ESTILOS, PERSONAGENS, tom };
 })();
